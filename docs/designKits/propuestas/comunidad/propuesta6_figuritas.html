@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comunidad e historia · propuesta 6: mazo de figuritas</title>
+  <meta name="description" content="Propuesta 6 de diseño para la sección Comunidad e historia de la web de Gaucho: mazo de figuritas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Propuesta para "Comunidad e historia". Mismo look que la web (src/styles/global.css). Spec: specs/comunidadPropuestas.md */
+    :root {
+      --gaucho-taller: #0B0F14;
+      --gaucho-azul-omnibot: #0A2B46;
+      --gaucho-azul-tinta: #133A51;
+      --gaucho-crema-tomy: #F4E2C4;
+      --gaucho-crema-sucio: #E8C69D;
+      --gaucho-rojo-ojos: #F3462E;
+      --gaucho-rojo-glow: #FF6A55;
+      --gaucho-sol: #EAA540;
+      --gaucho-celeste: #74ACDF;
+      --gaucho-naranja-sunset: #F28409;
+      --gaucho-marron-sombrero: #523823;
+      --gaucho-noche: #000320;
+
+      --superficie-carta: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+      --borde-suave: color-mix(in srgb, var(--gaucho-marron-sombrero) 40%, transparent);
+      --puntitos-de-tinta: color-mix(in srgb, var(--gaucho-marron-sombrero) 15%, transparent);
+      --texto-tenue: var(--gaucho-marron-sombrero);
+      --tipografia-texto: "Geist", Arial, sans-serif;
+      --tipografia-mono: "Geist Mono", ui-monospace, monospace;
+      --tipografia-condensada: "Anton", "Arial Narrow", sans-serif;
+      --radio-panel: 27px;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; padding: 10px;
+      background-color: var(--gaucho-crema-tomy);
+      background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px);
+      background-size: 5px 7px;
+      color: var(--gaucho-azul-omnibot);
+      font-family: var(--tipografia-texto); font-size: 17px; line-height: 1.35; letter-spacing: -0.01em;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--gaucho-rojo-ojos); outline-offset: 3px; }
+    .etiqueta { font-family: var(--tipografia-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .enlace { text-decoration: underline; text-decoration-color: var(--gaucho-rojo-ojos); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .enlace:hover { text-decoration-color: var(--gaucho-azul-omnibot); }
+    .panel-claro {
+      max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px;
+      border-radius: var(--radio-panel); border: 1px solid var(--gaucho-marron-sombrero);
+      background: var(--gaucho-crema-tomy); color: var(--gaucho-azul-omnibot);
+    }
+    .panel-encabezado { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 56px; }
+    .panel-encabezado span:nth-child(2) { display: none; }
+    .panel-titulo { font-size: clamp(34px, 6vw, 54px); font-weight: 500; line-height: 1.02; letter-spacing: -0.04em; margin: 0 0 36px; }
+    .panel-titulo span { color: var(--texto-tenue); display: block; }
+    .subtitulo { margin: 0 0 16px; font-weight: 400; color: var(--texto-tenue); }
+    .foto-pendiente { border-style: dashed; background: transparent; color: var(--texto-tenue); text-align: center; }
+    .foto-pendiente p { margin: 0; }
+    @media (min-width: 760px) {
+      body { padding: 14px; }
+      .panel-claro { padding: 24px 24px 48px; }
+      .panel-encabezado span:nth-child(2) { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    .filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .filtro { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--gaucho-marron-sombrero); background: transparent; font-size: 15px; }
+    .filtro:hover { background: var(--gaucho-crema-sucio); }
+    .filtro[aria-pressed="true"] { background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy); }
+
+    /* ---------- El mazo: las figuritas apiladas, una sobre otra ---------- */
+    .mazo-zona { display: grid; place-items: center; padding: 22px 0 34px; border-radius: 20px; background-color: var(--gaucho-crema-sucio); background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px); background-size: 5px 7px; border: 1px solid var(--borde-suave); overflow: hidden; }
+    .mazo { position: relative; width: min(74vw, 310px); aspect-ratio: 5 / 7.4; perspective: 1200px; touch-action: pan-y; user-select: none; }
+    .figurita { position: absolute; inset: 0; transform-origin: 50% 90%; will-change: transform; cursor: grab; }
+    .figurita.arrastrando { cursor: grabbing; transition: none !important; }
+    .figurita-giro { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--volteo, 0deg))); }
+    .figurita.volteada { --volteo: 180deg; }
+    .cara { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; border: 6px solid var(--color-del-grupo); background: var(--gaucho-crema-tomy); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 22px 30px -18px color-mix(in srgb, var(--gaucho-taller) 75%, transparent); }
+    .figurita-historia { --color-del-grupo: var(--gaucho-celeste); }
+    .figurita-pelis { --color-del-grupo: var(--gaucho-rojo-ojos); }
+    .figurita-arte { --color-del-grupo: var(--gaucho-sol); }
+
+    /* Brillo holográfico: sigue al puntero */
+    .cara-frente::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.9;
+      background: radial-gradient(circle at var(--mx, 25%) var(--my, 18%), color-mix(in srgb, var(--gaucho-crema-tomy) 85%, transparent), transparent 46%),
+                  linear-gradient(115deg, transparent 28%, color-mix(in srgb, var(--gaucho-celeste) 55%, transparent) 42%, color-mix(in srgb, var(--gaucho-sol) 55%, transparent) 52%, color-mix(in srgb, var(--gaucho-rojo-ojos) 40%, transparent) 60%, transparent 74%); }
+    .figurita-numero { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 5px 10px; border-radius: 999px; background: var(--color-del-grupo); color: var(--gaucho-taller); }
+    .figurita-grande { flex: 1; display: grid; place-items: center; padding: 38px 10px 8px; font-family: var(--tipografia-condensada); font-size: clamp(84px, 24vw, 112px); line-height: 0.9; text-align: center; text-transform: uppercase; color: var(--gaucho-azul-tinta); }
+    .figurita-pelis .figurita-grande { font-size: clamp(70px, 20vw, 92px); }
+    .figurita-pelis .cara-frente { background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy); }
+    .figurita-pelis .figurita-grande { color: var(--gaucho-sol); }
+    .figurita-foto { position: relative; flex: 1; min-height: 0; display: block; background: var(--gaucho-azul-omnibot); }
+    .figurita-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .figurita-foto.foto-pendiente { display: grid; place-items: center; margin: 44px 14px 8px; padding: 10px; border: 2px dashed var(--borde-suave); background: transparent; color: var(--texto-tenue); text-align: center; }
+    .figurita-nombre { display: block; padding: 12px 16px 16px; font-size: 20px; font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; background: color-mix(in srgb, var(--gaucho-crema-tomy) 90%, transparent); color: var(--gaucho-azul-omnibot); position: relative; z-index: 1; }
+    .figurita-pelis .figurita-nombre { background: color-mix(in srgb, var(--gaucho-taller) 55%, transparent); color: var(--gaucho-crema-tomy); }
+
+    /* Dorso con el texto */
+    .cara-dorso { transform: rotateY(180deg); justify-content: center; gap: 10px; padding: 26px 22px; background-color: var(--gaucho-crema-tomy); background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px); background-size: 5px 7px; }
+    .cara-dorso p, .cara-dorso h3 { margin: 0; }
+    .dorso-grupo { color: var(--texto-tenue); }
+    .dorso-titulo { font-size: 28px; font-weight: 500; line-height: 1.04; letter-spacing: -0.03em; }
+    .dorso-texto { font-size: 17px; }
+    .dorso-link { align-self: flex-start; margin-top: 6px; padding: 11px 20px; border-radius: 999px; background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); font-weight: 500; }
+    .dorso-link:hover { background: var(--gaucho-rojo-glow); }
+
+    .mazo-controles { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 18px; }
+    .boton-redondo { width: 52px; height: 52px; margin-right: 6px; border: 1px solid var(--gaucho-marron-sombrero); border-radius: 999px; background: var(--gaucho-crema-sucio); font-size: 18px; }
+    .boton-redondo:hover { background: var(--gaucho-sol); }
+    .boton-redondo:disabled { opacity: 0.45; cursor: not-allowed; }
+    .contador, .mazo-ayuda { margin: 0; color: var(--texto-tenue); }
+    .mazo-ayuda { margin-top: 12px; }
+
+    @media (min-width: 760px) { .mazo { width: 360px; } .mazo-zona { padding: 34px 0 48px; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .figurita { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease; }
+      .figurita-giro { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .figurita.inclinando .figurita-giro { transition: transform 0.08s linear; }
+    }
+  </style>
+</head>
+<body>
+  <section class="panel-claro" id="comunidad" aria-labelledby="comunidad-titulo">
+    <div class="panel-encabezado etiqueta">
+      <span>Mi gente</span>
+      <span>Pelis, juegos y arte que me hicieron</span>
+      <span>Desde agosto de 2026</span>
+    </div>
+    <h2 class="panel-titulo" id="comunidad-titulo">Comunidad e historia.<span>Lo que se armó alrededor de un robot chiquito.</span></h2>
+
+    <div class="filtros" role="group" aria-label="Saltar a un grupo">
+      <button type="button" class="filtro" data-grupo="historia" aria-pressed="true">Historia</button>
+      <button type="button" class="filtro" data-grupo="pelis" aria-pressed="false">Pelis y juegos</button>
+      <button type="button" class="filtro" data-grupo="arte" aria-pressed="false">Arte</button>
+    </div>
+
+    <div class="mazo-zona">
+      <div class="mazo" id="mazo" tabindex="0" aria-label="Mazo de figuritas: arrastrá para pasar, tocá para dar vuelta">
+        <article class="figurita figurita-historia" data-i="0" aria-label="SLA Live, Ep. 10.">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-texto"><span class="figurita-numero etiqueta">01 / 17</span><span class="figurita-grande" aria-hidden="true">12/08</span><span class="figurita-nombre">SLA Live, Ep. 10.</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Mi historia, versión corta</p>
+            <p class="dorso-etiqueta etiqueta"><time datetime="2026-08-12">12/08/2026</time></p>
+            <h3 class="dorso-titulo">SLA Live, Ep. 10.</h3>
+            <p class="dorso-texto">Con Sofi contamos desde Paisanos cómo y por qué me recuperaron.</p>
+            <a class="dorso-link" href="https://x.com/search?q=Hackware%20paisanos&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-historia" data-i="1" aria-label="Gaucho: El Origen.">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-texto"><span class="figurita-numero etiqueta">02 / 17</span><span class="figurita-grande" aria-hidden="true">18/08</span><span class="figurita-nombre">Gaucho: El Origen.</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Mi historia, versión corta</p>
+            <p class="dorso-etiqueta etiqueta"><time datetime="2026-08-18">18/08/2026</time></p>
+            <h3 class="dorso-titulo">Gaucho: El Origen.</h3>
+            <p class="dorso-texto">Mi precuela oficial (o… más o menos). 40 mil visualizaciones.</p>
+            <a class="dorso-link" href="https://x.com/nays1_/status/2089865919849812091" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-historia" data-i="2" aria-label="Gaucho Adventures">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-texto"><span class="figurita-numero etiqueta">03 / 17</span><span class="figurita-grande" aria-hidden="true">26/08</span><span class="figurita-nombre">Gaucho Adventures</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Mi historia, versión corta</p>
+            <p class="dorso-etiqueta etiqueta"><time datetime="2026-08-26">26/08/2026</time></p>
+            <h3 class="dorso-titulo">Gaucho Adventures</h3>
+            <p class="dorso-texto">Mi juego corre en una Retropie y se juega en las ofis de Paisanos.</p>
+            <a class="dorso-link" href="https://x.com/search?q=%22Gaucho%20Adventures%22&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-historia" data-i="3" aria-label="Misión Despertar.">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-texto"><span class="figurita-numero etiqueta">04 / 17</span><span class="figurita-grande" aria-hidden="true">10/09</span><span class="figurita-nombre">Misión Despertar.</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Mi historia, versión corta</p>
+            <p class="dorso-etiqueta etiqueta"><time datetime="2026-09-10">10/09/2026</time></p>
+            <h3 class="dorso-titulo">Misión Despertar.</h3>
+            <p class="dorso-texto">El proyecto de Notion donde documentaron cómo un Omnibot de 1984 terminó siendo yo.</p>
+            <a class="dorso-link" href="https://x.com/search?q=from%3Asvfonx%20gaucho&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-historia" data-i="4" aria-label="Gauchomentary, Ep. 1.">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-texto"><span class="figurita-numero etiqueta">05 / 17</span><span class="figurita-grande" aria-hidden="true">30/10</span><span class="figurita-nombre">Gauchomentary, Ep. 1.</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Mi historia, versión corta</p>
+            <p class="dorso-etiqueta etiqueta"><time datetime="2026-10-30">30/10/2026</time></p>
+            <h3 class="dorso-titulo">Gauchomentary, Ep. 1.</h3>
+            <p class="dorso-texto">El documental de SLA TV sobre mi vida: por fin una producción donde el protagonista tiene ruedas y opiniones.</p>
+            <a class="dorso-link" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-pelis" data-i="5" aria-label="Gaucho: El Origen">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-texto"><span class="figurita-numero etiqueta">06 / 17</span><span class="figurita-grande" aria-hidden="true">PELI</span><span class="figurita-nombre">Gaucho: El Origen</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Mis pelis y mis juegos</p>
+            <p class="dorso-etiqueta etiqueta">Mi peli · 18/08/2026</p>
+            <h3 class="dorso-titulo">Gaucho: El Origen</h3>
+            <p class="dorso-texto">La historia oficial (o… más o menos) de cómo llegué a la oficina. La dirigió y publicó Nahue, de Paisanos.</p>
+            <a class="dorso-link" href="https://x.com/nays1_/status/2089479891246813296" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-pelis" data-i="6" aria-label="Gauchomentary">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-texto"><span class="figurita-numero etiqueta">07 / 17</span><span class="figurita-grande" aria-hidden="true">DOC</span><span class="figurita-nombre">Gauchomentary</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Mis pelis y mis juegos</p>
+            <p class="dorso-etiqueta etiqueta">Mi documental · 30/10/2026</p>
+            <h3 class="dorso-titulo">Gauchomentary</h3>
+            <p class="dorso-texto">El documental de SLA TV sobre mi vida. Episodio 1: "El robot que cobró vida".</p>
+            <a class="dorso-link" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-pelis" data-i="7" aria-label="Gaucho Adventures">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-texto"><span class="figurita-numero etiqueta">08 / 17</span><span class="figurita-grande" aria-hidden="true">JUEGO</span><span class="figurita-nombre">Gaucho Adventures</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Mis pelis y mis juegos</p>
+            <p class="dorso-etiqueta etiqueta">Mi juego · Sega Megadrive</p>
+            <h3 class="dorso-titulo">Gaucho Adventures</h3>
+            <p class="dorso-texto">Mi juego para Sega Megadrive. Lo hizo Gonzalo Martinese con SGDK, el kit de desarrollo de Sega. Se juega en la oficina y pronto en cartucho.</p>
+            <a class="dorso-link" href="https://x.com/search?q=%22Gaucho%20Adventures%22&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="8" aria-label="Gaucho Adventures">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-foto"><span class="figurita-numero etiqueta">09 / 17</span><span class="figurita-foto"><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_adventures_juego_sega_gonzalo_martinese.png" alt="Portada estilo Sega Genesis de Gaucho Adventures, con Gaucho cowboy" loading="lazy" draggable="false"></span><span class="figurita-nombre">Gaucho Adventures</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Mi portada · Gonzalo Martinese</p>
+            <h3 class="dorso-titulo">Gaucho Adventures</h3>
+            
+            
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="9" aria-label="Press start">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-foto"><span class="figurita-numero etiqueta">10 / 17</span><span class="figurita-foto"><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_junto_a_tv_gaucho_adventures_press_start.png" alt="Gaucho al lado de un televisor con la pantalla PRESS START" loading="lazy" draggable="false"></span><span class="figurita-nombre">Press start</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Dale, jugá · En la ofi</p>
+            <h3 class="dorso-titulo">Press start</h3>
+            
+            
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="10" aria-label="San Gaucho">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-foto"><span class="figurita-numero etiqueta">11 / 17</span><span class="figurita-foto"><img src="../../../../assets/Gaucho/fotitos/arte/san_gaucho_estampita_patrono_del_codigo.jpeg" alt="Estampita de San Gaucho, patrono del código y los fierros, con la bandera argentina" loading="lazy" draggable="false"></span><span class="figurita-nombre">San Gaucho</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Mi estampita · Patrono del código</p>
+            <h3 class="dorso-titulo">San Gaucho</h3>
+            
+            
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="11" aria-label="La creación del Gaucho">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-foto"><span class="figurita-numero etiqueta">12 / 17</span><span class="figurita-foto"><img src="../../../../assets/Gaucho/fotitos/arte/la_creacion_del_gaucho_dibujo_facundo_burgos.png" alt="Dibujo a birome azul titulado La creación del Gaucho" loading="lazy" draggable="false"></span><span class="figurita-nombre">La creación del Gaucho</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Me dibujó a birome · Facundo Burgos</p>
+            <h3 class="dorso-titulo">La creación del Gaucho</h3>
+            
+            
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="12" aria-label="GauchoStudio">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-foto"><span class="figurita-numero etiqueta">13 / 17</span><span class="figurita-foto"><img src="../../../../assets/Gaucho/fotitos/render3d/gaucho_studio_render_3d_sombrero_pajilla_poncho_y_escopeta.png" alt="Render 3D de Gaucho con sombrero de paja, poncho marrón y una escopeta roja" loading="lazy" draggable="false"></span><span class="figurita-nombre">GauchoStudio</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Me renderizaron · Versión chaqueña</p>
+            <h3 class="dorso-titulo">GauchoStudio</h3>
+            
+            <a class="dorso-link" href="https://gaucho-studio.vercel.app" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="13" aria-label="Merch oficial">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-foto"><span class="figurita-numero etiqueta">14 / 17</span><span class="figurita-foto"><img src="../../../../assets/Gaucho/fotitos/arte/merch_oficial_gaucho_omnibot_tomy_1984.png" alt="Póster de merch oficial de Gaucho, Omnibot TOMY 1984, con rayas de colores" loading="lazy" draggable="false"></span><span class="figurita-nombre">Merch oficial</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Mi póster · 11/09/2026</p>
+            <h3 class="dorso-titulo">Merch oficial</h3>
+            
+            
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="14" aria-label="Pixel art">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-foto"><span class="figurita-numero etiqueta">15 / 17</span><span class="figurita-foto"><img src="../../../../assets/Gaucho/fotitos/arte/gaucho_pixel_art_sombrero_y_saco.png" alt="Retrato en pixel art de Gaucho con sombrero y saco marrón" loading="lazy" draggable="false"></span><span class="figurita-nombre">Pixel art</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Mi retrato 16-bit · Sombrero y saco</p>
+            <h3 class="dorso-titulo">Pixel art</h3>
+            
+            
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="15" aria-label="Do it for him">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-foto"><span class="figurita-numero etiqueta">16 / 17</span><span class="figurita-foto"><img src="../../../../assets/Gaucho/fotitos/arte/do_it_for_him_thecualcaexperience.png" alt="Tarjeta azul con Gaucho y el texto do it for him, sobre un escritorio de programador" loading="lazy" draggable="false"></span><span class="figurita-nombre">Do it for him</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Mi tarjeta · @thecualcaexperience</p>
+            <h3 class="dorso-titulo">Do it for him</h3>
+            
+            
+            </div>
+          </div>
+        </article>
+        <article class="figurita figurita-arte" data-i="16" aria-label="Mavi y la chinita">
+          <div class="figurita-giro">
+            <div class="cara cara-frente tipo-pendiente"><span class="figurita-numero etiqueta">17 / 17</span><span class="figurita-foto foto-pendiente"><span class="etiqueta">Acá va la foto con la chinita<br>(todavía no está)</span></span><span class="figurita-nombre">Mavi y la chinita</span></div>
+            <div class="cara cara-dorso" inert>
+            <p class="dorso-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+            <p class="dorso-etiqueta etiqueta">Estampita · Falta la foto</p>
+            <h3 class="dorso-titulo">Mavi y la chinita</h3>
+            
+            
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="mazo-controles">
+      <div class="flechas">
+        <button type="button" class="boton-redondo" id="anterior" aria-label="Figurita anterior">←</button>
+        <button type="button" class="boton-redondo" id="siguiente" aria-label="Figurita siguiente">→</button>
+      </div>
+      <p class="contador etiqueta" id="contador" role="status">1 / 17</p>
+    </div>
+    <p class="mazo-ayuda etiqueta">Arrastrá para pasar · Tocá para darla vuelta</p>
+  </section>
+
+  <script>
+    'use strict';
+    // Mazo de figuritas: arrastrar para pasar, tocar para dar vuelta, brillo y leve inclinación con el puntero.
+    const DISTANCIA_PARA_PASAR_EN_PX = 90;
+    const DISTANCIA_PARA_CONSIDERAR_ARRASTRE_EN_PX = 6;
+    const INCLINACION_MAXIMA_EN_GRADOS = 9;
+
+    const mazo = document.querySelector('#mazo');
+    const figuritas = [...mazo.querySelectorAll('.figurita')];
+    const botonAnterior = document.querySelector('#anterior');
+    const botonSiguiente = document.querySelector('#siguiente');
+    const contador = document.querySelector('#contador');
+    const botonesDeGrupo = [...document.querySelectorAll('.filtro')];
+    let figuritaDeArriba = 0;
+
+    const grupoDe = (figurita) => ['historia', 'pelis', 'arte'].find((nombre) => figurita.classList.contains('figurita-' + nombre));
+    const primeraFiguritaDeCadaGrupo = {};
+    figuritas.forEach((figurita, i) => { const g = grupoDe(figurita); if (!(g in primeraFiguritaDeCadaGrupo)) primeraFiguritaDeCadaGrupo[g] = i; });
+
+    /** Acomoda el mazo: la de arriba al frente, dos más asomando atrás y las ya pasadas fuera de escena. */
+    function acomodarMazo() {
+      figuritas.forEach((figurita, i) => {
+        const posicion = i - figuritaDeArriba;
+        figurita.classList.remove('arrastrando');
+        figurita.style.zIndex = String(posicion >= 0 ? 100 - posicion : 0);
+        if (posicion < 0) {
+          figurita.style.transform = 'translateX(-130%) rotate(-14deg)';
+          figurita.style.opacity = '0';
+          figurita.style.pointerEvents = 'none';
+        } else {
+          const escondida = Math.min(posicion, 3);
+          figurita.style.transform = 'translateY(' + escondida * 14 + 'px) scale(' + (1 - escondida * 0.045) + ')';
+          figurita.style.opacity = posicion > 2 ? '0' : '1';
+          figurita.style.pointerEvents = posicion === 0 ? 'auto' : 'none';
+        }
+        const caraDelDorso = figurita.querySelector('.cara-dorso');
+        caraDelDorso.inert = !figurita.classList.contains('volteada') || posicion !== 0;
+        figurita.tabIndex = posicion === 0 ? 0 : -1;
+      });
+      contador.textContent = (figuritaDeArriba + 1) + ' / ' + figuritas.length;
+      botonAnterior.disabled = figuritaDeArriba === 0;
+      botonSiguiente.disabled = figuritaDeArriba === figuritas.length - 1;
+      const grupoActual = grupoDe(figuritas[figuritaDeArriba]);
+      botonesDeGrupo.forEach((boton) => boton.setAttribute('aria-pressed', String(boton.dataset.grupo === grupoActual)));
+    }
+
+    /** Pasa a la figurita pedida (las que quedan atrás se dan vuelta de nuevo al frente). */
+    function irAFigurita(indice) {
+      figuritaDeArriba = Math.min(Math.max(indice, 0), figuritas.length - 1);
+      figuritas.forEach((figurita) => figurita.classList.remove('volteada'));
+      acomodarMazo();
+    }
+
+    /** Da vuelta la figurita de arriba. */
+    function darVueltaLaDeArriba() {
+      const figurita = figuritas[figuritaDeArriba];
+      figurita.classList.toggle('volteada');
+      figurita.querySelector('.cara-dorso').inert = !figurita.classList.contains('volteada');
+    }
+
+    botonAnterior.addEventListener('click', () => irAFigurita(figuritaDeArriba - 1));
+    botonSiguiente.addEventListener('click', () => irAFigurita(figuritaDeArriba + 1));
+    botonesDeGrupo.forEach((boton) => boton.addEventListener('click', () => irAFigurita(primeraFiguritaDeCadaGrupo[boton.dataset.grupo])));
+    figuritas.forEach((figurita) => figurita.addEventListener('keydown', (evento) => {
+      if (evento.target !== figurita) return;
+      if (evento.key === 'Enter' || evento.key === ' ') { evento.preventDefault(); darVueltaLaDeArriba(); }
+      if (evento.key === 'ArrowRight') { evento.preventDefault(); irAFigurita(figuritaDeArriba + 1); figuritas[figuritaDeArriba].focus(); }
+      if (evento.key === 'ArrowLeft') { evento.preventDefault(); irAFigurita(figuritaDeArriba - 1); figuritas[figuritaDeArriba].focus(); }
+    }));
+
+    // ---- Arrastrar la de arriba: si se la suelta lejos, se va y pasa la siguiente; si no, vuelve ----
+    let arrastre = null;
+    mazo.addEventListener('pointerdown', (evento) => {
+      const figurita = figuritas[figuritaDeArriba];
+      if (!figurita.contains(evento.target) || evento.target.closest('a') || (evento.pointerType === 'mouse' && evento.button !== 0)) return;
+      arrastre = { figurita, x: evento.clientX, y: evento.clientY, empezo: false };
+    });
+    // El arrastre se sigue en toda la ventana: al tirar lejos, el puntero sale del mazo
+    window.addEventListener('pointermove', (evento) => {
+      if (arrastre) {
+        const dx = evento.clientX - arrastre.x;
+        const dy = evento.clientY - arrastre.y;
+        if (!arrastre.empezo && Math.hypot(dx, dy) < DISTANCIA_PARA_CONSIDERAR_ARRASTRE_EN_PX) return;
+        if (!arrastre.empezo) { arrastre.empezo = true; arrastre.figurita.classList.add('arrastrando'); }
+        arrastre.figurita.style.transform = 'translate(' + dx + 'px, ' + dy * 0.35 + 'px) rotate(' + dx / 16 + 'deg)';
+      }
+    });
+    // Sin arrastrar, con mouse: brillo e inclinación según dónde está el puntero
+    mazo.addEventListener('pointermove', (evento) => {
+      if (arrastre || evento.pointerType !== 'mouse') return;
+      const figurita = figuritas[figuritaDeArriba];
+      const caja = figurita.getBoundingClientRect();
+      const x = (evento.clientX - caja.left) / caja.width;
+      const y = (evento.clientY - caja.top) / caja.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      figurita.classList.add('inclinando');
+      figurita.style.setProperty('--mx', x * 100 + '%');
+      figurita.style.setProperty('--my', y * 100 + '%');
+      figurita.style.setProperty('--ry', (x - 0.5) * 2 * INCLINACION_MAXIMA_EN_GRADOS + 'deg');
+      figurita.style.setProperty('--rx', -(y - 0.5) * 2 * INCLINACION_MAXIMA_EN_GRADOS + 'deg');
+    });
+    mazo.addEventListener('pointerleave', () => {
+      const figurita = figuritas[figuritaDeArriba];
+      figurita.classList.remove('inclinando');
+      ['--rx', '--ry'].forEach((variable) => figurita.style.removeProperty(variable));
+    });
+    const soltar = (evento) => {
+      if (!arrastre) return;
+      const { figurita, empezo } = arrastre;
+      const dx = evento.clientX - arrastre.x;
+      arrastre = null;
+      if (!empezo) { darVueltaLaDeArriba(); return; } // un toque sin arrastre la da vuelta (salvo sobre un link)
+      figurita.classList.remove('arrastrando');
+      if (Math.abs(dx) >= DISTANCIA_PARA_PASAR_EN_PX && figuritaDeArriba < figuritas.length - 1) {
+        figurita.style.transform = 'translateX(' + Math.sign(dx) * 140 + '%) rotate(' + Math.sign(dx) * 18 + 'deg)';
+        figurita.style.opacity = '0';
+        setTimeout(() => irAFigurita(figuritaDeArriba + 1), 180);
+      } else {
+        acomodarMazo(); // volvió a su lugar
+      }
+    };
+    window.addEventListener('pointerup', soltar);
+    window.addEventListener('pointercancel', () => { arrastre = null; acomodarMazo(); });
+
+    acomodarMazo();
+  </script>
+</body>
+</html>

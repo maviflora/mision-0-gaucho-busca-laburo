@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colección de figuritas de Gaucho: 17 figuritas</title>
+  <style>
+    :root {
+      --gaucho-taller: #0B0F14;
+      --gaucho-azul-omnibot: #0A2B46;
+      --gaucho-crema-tomy: #F4E2C4;
+      --gaucho-crema-sucio: #E8C69D;
+      --gaucho-rojo-ojos: #F3462E;
+      --gaucho-sol: #EAA540;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 48px; background: var(--gaucho-crema-tomy); color: var(--gaucho-azul-omnibot); font-family: system-ui, sans-serif; }
+    h1 { margin: 0 0 4px; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+    p.intro { margin: 0 0 24px; max-width: 60ch; }
+    .grilla { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    figure { margin: 0; background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy); border-radius: 14px; padding: 12px; }
+    figure button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    figcaption { padding: 10px 4px 2px; font-size: .95rem; }
+    figcaption strong { color: var(--gaucho-sol); }
+    dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+    dialog::backdrop { background: rgba(11, 15, 20, .85); }
+    dialog img { display: block; max-width: 96vw; max-height: 92vh; width: auto; height: auto; border-radius: 12px; }
+    dialog button { position: fixed; top: 12px; right: 12px; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Colección de figuritas de Gaucho: 17 figuritas</h1>
+  <p class="intro">Tocá una figurita para verla en grande. Estilo Foil especial. 01 a 05 historia, 06 a 08 pelis y juegos, 09 a 17 arte de fans.</p>
+  <div class="grilla" id="grilla"></div>
+  <dialog id="visor"><button type="button" id="cerrar">Cerrar</button><img id="visorImg" alt=""></dialog>
+  <script>
+    const opciones = [
+      ['figurita01_slaLive.png', '01 · SLA Live, Ep. 10.', 'Hito · 12/08/2026'],
+      ['figurita02_elOrigenHito.png', '02 · Gaucho: El Origen.', 'Hito · 18/08/2026'],
+      ['figurita03_gauchoAdventuresHito.png', '03 · Gaucho Adventures', 'Hito · 26/08/2026'],
+      ['figurita04_misionDespertar.png', '04 · Misión Despertar.', 'Hito · 10/09/2026'],
+      ['figurita05_gauchomentaryHito.png', '05 · Gauchomentary, Ep. 1.', 'Hito · 30/10/2026'],
+      ['figurita06_elOrigenPeli.png', '06 · Gaucho: El Origen', 'Mi peli'],
+      ['figurita07_gauchomentaryDoc.png', '07 · Gauchomentary', 'Mi documental'],
+      ['figurita08_gauchoAdventuresJuego.png', '08 · Gaucho Adventures', 'Mi juego'],
+      ['figurita09_portada.png', '09 · Gaucho Adventures', 'Mi portada'],
+      ['figurita10_pressStart.png', '10 · Press start', 'Dale, jugá'],
+      ['figurita11_sanGaucho.png', '11 · San Gaucho', 'Mi estampita'],
+      ['figurita12_creacionDelGaucho.png', '12 · La creación del Gaucho', 'Me dibujó a birome'],
+      ['figurita13_gauchoStudio.png', '13 · GauchoStudio', 'Me renderizaron'],
+      ['figurita14_merchOficial.png', '14 · Merch oficial', 'Mi póster'],
+      ['figurita15_pixelArt.png', '15 · Pixel art', 'Mi retrato 16-bit'],
+      ['figurita16_doItForHim.png', '16 · Do it for him', 'Mi tarjeta'],
+      ['figurita17_laChinita.png', '17 · Mavi y la chinita', 'Por descubrir']
+    ];
+    const grilla = document.getElementById('grilla');
+    const visor = document.getElementById('visor');
+    const visorImg = document.getElementById('visorImg');
+    for (const [archivo, titulo, detalle] of opciones) {
+      const figura = document.createElement('figure');
+      figura.innerHTML = `<button type="button" aria-label="Ver ${titulo} en grande"><img src="coleccion/${archivo}" alt="${titulo}" loading="lazy"></button><figcaption><strong>${titulo}</strong><br>${detalle}</figcaption>`;
+      figura.querySelector('button').addEventListener('click', () => { visorImg.src = `coleccion/${archivo}`; visorImg.alt = titulo; visor.showModal(); });
+      grilla.appendChild(figura);
+    }
+    document.getElementById('cerrar').addEventListener('click', () => visor.close());
+    visor.addEventListener('click', (e) => { if (e.target === visor) visor.close(); });
+  </script>
+</body>
+</html>

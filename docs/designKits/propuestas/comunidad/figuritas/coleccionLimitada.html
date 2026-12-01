@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Figuritas de Gaucho: edición limitada (11)</title>
+  <style>
+    :root {
+      --gaucho-taller: #0B0F14;
+      --gaucho-azul-omnibot: #0A2B46;
+      --gaucho-crema-tomy: #F4E2C4;
+      --gaucho-crema-sucio: #E8C69D;
+      --gaucho-rojo-ojos: #F3462E;
+      --gaucho-sol: #EAA540;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 48px; background: var(--gaucho-crema-tomy); color: var(--gaucho-azul-omnibot); font-family: system-ui, sans-serif; }
+    h1 { margin: 0 0 4px; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+    p.intro { margin: 0 0 24px; max-width: 60ch; }
+    .grilla { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    figure { margin: 0; background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy); border-radius: 14px; padding: 12px; }
+    figure button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    figcaption { padding: 10px 4px 2px; font-size: .95rem; }
+    figcaption strong { color: var(--gaucho-sol); }
+    dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+    dialog::backdrop { background: rgba(11, 15, 20, .85); }
+    dialog img { display: block; max-width: 96vw; max-height: 92vh; width: auto; height: auto; border-radius: 12px; }
+    dialog button { position: fixed; top: 12px; right: 12px; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Figuritas de Gaucho: edición limitada (11)</h1>
+  <p class="intro">Tocá una figurita para verla en grande. Cada una con su propio acabado. Son las 11 que quedaron en la web.</p>
+  <div class="grilla" id="grilla"></div>
+  <dialog id="visor"><button type="button" id="cerrar">Cerrar</button><img id="visorImg" alt=""></dialog>
+  <script>
+    const opciones = [
+      ['figurita01_slaLive.png', '01 · SLA Live, Ep. 10.', 'Mi historia · 12/08/2026'],
+      ['figurita02_gauchomentaryHito.png', '02 · Gauchomentary, Ep. 1.', 'Mi historia · 30/10/2026'],
+      ['figurita03_elOrigenPeli.png', '03 · Gaucho: El Origen', 'Mi peli'],
+      ['figurita04_gauchoAdventuresJuego.png', '04 · Gaucho Adventures', 'Mi juego'],
+      ['figurita05_sanGaucho.png', '05 · San Gaucho', 'Mi estampita'],
+      ['figurita06_creacionDelGaucho.png', '06 · La creación del Gaucho', 'Me dibujó a birome'],
+      ['figurita07_gauchoStudio.png', '07 · GauchoStudio', 'Me renderizaron'],
+      ['figurita08_merchOficial.png', '08 · Merch oficial', 'Mi póster'],
+      ['figurita09_pixelArt.png', '09 · Pixel art', 'Mi retrato 16-bit'],
+      ['figurita10_laChinita.png', '10 · Gaucho y la chinita', 'Omnibot 2000'],
+      ['figurita11_wallbit.png', '11 · Wallbit', 'Delivery de alto voltaje']
+    ];
+    const grilla = document.getElementById('grilla');
+    const visor = document.getElementById('visor');
+    const visorImg = document.getElementById('visorImg');
+    for (const [archivo, titulo, detalle] of opciones) {
+      const figura = document.createElement('figure');
+      figura.innerHTML = `<button type="button" aria-label="Ver ${titulo} en grande"><img src="coleccionLimitada/${archivo}" alt="${titulo}" loading="lazy"></button><figcaption><strong>${titulo}</strong><br>${detalle}</figcaption>`;
+      figura.querySelector('button').addEventListener('click', () => { visorImg.src = `coleccionLimitada/${archivo}`; visorImg.alt = titulo; visor.showModal(); });
+      grilla.appendChild(figura);
+    }
+    document.getElementById('cerrar').addEventListener('click', () => visor.close());
+    visor.addEventListener('click', (e) => { if (e.target === visor) visor.close(); });
+  </script>
+</body>
+</html>

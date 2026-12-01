@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comunidad e historia · propuesta 1: menú de DVD de los 2000</title>
+  <meta name="description" content="Propuesta 1 de diseño para la sección Comunidad e historia de la web de Gaucho: menú de DVD de los 2000.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Propuesta para "Comunidad e historia". Mismo look que la web (src/styles/global.css). Spec: specs/comunidadPropuestas.md */
+    :root {
+      --gaucho-taller: #0B0F14;
+      --gaucho-azul-omnibot: #0A2B46;
+      --gaucho-azul-tinta: #133A51;
+      --gaucho-crema-tomy: #F4E2C4;
+      --gaucho-crema-sucio: #E8C69D;
+      --gaucho-rojo-ojos: #F3462E;
+      --gaucho-rojo-glow: #FF6A55;
+      --gaucho-sol: #EAA540;
+      --gaucho-celeste: #74ACDF;
+      --gaucho-naranja-sunset: #F28409;
+      --gaucho-marron-sombrero: #523823;
+      --gaucho-noche: #000320;
+
+      --superficie-carta: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+      --borde-suave: color-mix(in srgb, var(--gaucho-marron-sombrero) 40%, transparent);
+      --puntitos-de-tinta: color-mix(in srgb, var(--gaucho-marron-sombrero) 15%, transparent);
+      --texto-tenue: var(--gaucho-marron-sombrero);
+      --tipografia-texto: "Geist", Arial, sans-serif;
+      --tipografia-mono: "Geist Mono", ui-monospace, monospace;
+      --tipografia-condensada: "Anton", "Arial Narrow", sans-serif;
+      --radio-panel: 27px;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; padding: 10px;
+      background-color: var(--gaucho-crema-tomy);
+      background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px);
+      background-size: 5px 7px;
+      color: var(--gaucho-azul-omnibot);
+      font-family: var(--tipografia-texto); font-size: 17px; line-height: 1.35; letter-spacing: -0.01em;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--gaucho-rojo-ojos); outline-offset: 3px; }
+    .etiqueta { font-family: var(--tipografia-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .enlace { text-decoration: underline; text-decoration-color: var(--gaucho-rojo-ojos); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .enlace:hover { text-decoration-color: var(--gaucho-azul-omnibot); }
+    .panel-claro {
+      max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px;
+      border-radius: var(--radio-panel); border: 1px solid var(--gaucho-marron-sombrero);
+      background: var(--gaucho-crema-tomy); color: var(--gaucho-azul-omnibot);
+    }
+    .panel-encabezado { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 56px; }
+    .panel-encabezado span:nth-child(2) { display: none; }
+    .panel-titulo { font-size: clamp(34px, 6vw, 54px); font-weight: 500; line-height: 1.02; letter-spacing: -0.04em; margin: 0 0 36px; }
+    .panel-titulo span { color: var(--texto-tenue); display: block; }
+    .subtitulo { margin: 0 0 16px; font-weight: 400; color: var(--texto-tenue); }
+    .foto-pendiente { border-style: dashed; background: transparent; color: var(--texto-tenue); text-align: center; }
+    .foto-pendiente p { margin: 0; }
+    @media (min-width: 760px) {
+      body { padding: 14px; }
+      .panel-claro { padding: 24px 24px 48px; }
+      .panel-encabezado span:nth-child(2) { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    /* ---------- Marco de TV (única parte oscura: es una pantalla) ---------- */
+    .dvd { padding: 12px; border-radius: 30px; background: var(--gaucho-taller); border: 3px solid var(--gaucho-azul-omnibot); box-shadow: 0 0 0 2px var(--gaucho-marron-sombrero), 0 26px 40px -26px color-mix(in srgb, var(--gaucho-marron-sombrero) 70%, transparent); }
+    .dvd-pantalla {
+      position: relative; overflow: hidden; border-radius: 20px; padding: 16px; min-height: 520px;
+      color: var(--gaucho-crema-tomy);
+      background: radial-gradient(120% 90% at 50% 0%, var(--gaucho-azul-tinta), var(--gaucho-azul-omnibot) 55%, var(--gaucho-noche));
+    }
+    /* Líneas de barrido de un televisor de tubo */
+    .dvd-pantalla::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 2px, color-mix(in srgb, var(--gaucho-taller) 22%, transparent) 2px 3px); }
+    .dvd-barra { position: relative; z-index: 1; display: grid; gap: 12px; margin-bottom: 18px; }
+    .dvd-menu-principal { margin: 0; color: var(--gaucho-sol); }
+    .dvd-escenas { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dvd-escena { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gaucho-crema-tomy) 45%, transparent); background: transparent; font-size: 15px; text-align: left; }
+    .dvd-cursor { visibility: hidden; color: var(--gaucho-sol); font-size: 12px; }
+    .dvd-escena[aria-selected="true"] { background: var(--gaucho-sol); color: var(--gaucho-taller); border-color: var(--gaucho-sol); }
+    .dvd-escena[aria-selected="true"] .dvd-cursor { visibility: visible; color: var(--gaucho-taller); }
+    .dvd-escena:hover { border-color: var(--gaucho-sol); }
+    .dvd :focus-visible { outline-color: var(--gaucho-sol); }
+
+    .dvd-cuerpo { position: relative; z-index: 1; display: grid; gap: 18px; }
+    .dvd-grupo { display: grid; gap: 6px; align-content: start; }
+    .dvd-grupo[hidden], .dvd-detalle[hidden] { display: none; }
+    /* Items del menú: se resaltan como el cursor de un menú de DVD */
+    .dvd-item { border: 2px solid transparent; border-radius: 10px; background: color-mix(in srgb, var(--gaucho-crema-tomy) 8%, transparent); text-align: left; }
+    .dvd-item:hover { border-color: color-mix(in srgb, var(--gaucho-sol) 60%, transparent); }
+    .dvd-item[aria-pressed="true"] { border-color: var(--gaucho-sol); background: color-mix(in srgb, var(--gaucho-sol) 22%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--gaucho-sol) 45%, transparent); }
+    .dvd-item-texto { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: baseline; padding: 12px 14px; }
+    .dvd-item-numero { grid-row: span 2; font-family: var(--tipografia-condensada); font-size: 30px; line-height: 1; color: var(--gaucho-sol); }
+    .dvd-item-nombre { font-weight: 500; font-size: 18px; }
+    .dvd-item-sub { color: var(--gaucho-crema-sucio); }
+    .dvd-grupo-fotos { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .dvd-item-foto { aspect-ratio: 1 / 1; padding: 4px; overflow: hidden; display: grid; place-items: center; }
+    .dvd-item-foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
+    .dvd-item-foto.foto-pendiente { border: 2px dashed color-mix(in srgb, var(--gaucho-crema-tomy) 55%, transparent); color: var(--gaucho-crema-sucio); }
+    .dvd-item-foto.foto-pendiente[aria-pressed="true"] { border-color: var(--gaucho-sol); border-style: dashed; }
+
+    /* Pantalla de detalle (el "capítulo" elegido) */
+    .dvd-visor { min-height: 260px; padding: 18px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gaucho-crema-tomy) 35%, transparent); background: color-mix(in srgb, var(--gaucho-taller) 45%, transparent); }
+    .dvd-detalle { display: grid; gap: 10px; align-content: start; }
+    .dvd-detalle-etiqueta { margin: 0; color: var(--gaucho-crema-sucio); }
+    .dvd-detalle-grande { margin: 0; font-family: var(--tipografia-condensada); font-size: clamp(64px, 14vw, 120px); line-height: 0.9; color: var(--gaucho-sol); text-transform: uppercase; }
+    .dvd-detalle-titulo { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+    .dvd-detalle-texto { margin: 0; font-size: 18px; max-width: 46ch; }
+    .dvd-detalle-foto { aspect-ratio: 4 / 3; max-height: 340px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; background: color-mix(in srgb, var(--gaucho-taller) 55%, transparent); }
+    .dvd-detalle-foto img { width: 100%; height: 100%; object-fit: contain; }
+    .dvd-detalle-foto.foto-pendiente { border: 2px dashed color-mix(in srgb, var(--gaucho-crema-tomy) 55%, transparent); }
+    .dvd-play { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 12px 22px; border-radius: 999px; background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); font-weight: 500; }
+    .dvd-play:hover { background: var(--gaucho-rojo-glow); }
+    .dvd-ayuda { position: relative; z-index: 1; margin: 18px 0 0; color: var(--gaucho-crema-sucio); }
+    .dvd-franja { position: relative; z-index: 1; height: 14px; width: 120px; margin-top: 14px; border-radius: 3px; background: linear-gradient(var(--gaucho-rojo-ojos) 0 25%, var(--gaucho-naranja-sunset) 25% 50%, var(--gaucho-sol) 50% 75%, var(--gaucho-celeste) 75% 100%); }
+
+    @media (min-width: 860px) {
+      .dvd-pantalla { padding: 26px 28px; }
+      .dvd-cuerpo { grid-template-columns: minmax(300px, 380px) 1fr; gap: 26px; }
+      .dvd-grupo-fotos { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .dvd-item, .dvd-escena { transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+    }
+  </style>
+</head>
+<body>
+  <section class="panel-claro" id="comunidad" aria-labelledby="comunidad-titulo">
+    <div class="panel-encabezado etiqueta">
+      <span>Mi gente</span>
+      <span>Pelis, juegos y arte que me hicieron</span>
+      <span>Desde agosto de 2026</span>
+    </div>
+    <h2 class="panel-titulo" id="comunidad-titulo">Comunidad e historia.<span>Lo que se armó alrededor de un robot chiquito.</span></h2>
+
+    <div class="dvd" aria-label="Menú de selección de escenas, estilo DVD">
+      <div class="dvd-pantalla">
+        <div class="dvd-barra">
+          <p class="dvd-menu-principal etiqueta">Menú principal</p>
+          <div class="dvd-escenas" role="tablist" aria-label="Escenas">
+            <button type="button" class="dvd-escena" role="tab" id="escena-historia" aria-controls="grupo-historia" aria-selected="true"><span class="dvd-cursor" aria-hidden="true">▶</span>Mi historia, versión corta</button>
+            <button type="button" class="dvd-escena" role="tab" id="escena-pelis" aria-controls="grupo-pelis" aria-selected="false" tabindex="-1"><span class="dvd-cursor" aria-hidden="true">▶</span>Mis pelis y mis juegos</button>
+            <button type="button" class="dvd-escena" role="tab" id="escena-arte" aria-controls="grupo-arte" aria-selected="false" tabindex="-1"><span class="dvd-cursor" aria-hidden="true">▶</span>Lo que me dibujaron, renderizaron y estamparon</button>
+          </div>
+        </div>
+
+        <div class="dvd-cuerpo">
+          <div class="dvd-menu">
+            <div class="dvd-grupo" id="grupo-historia" role="tabpanel" aria-labelledby="escena-historia">
+            <button type="button" class="dvd-item dvd-item-texto" data-detalle="detalle-hito-0" aria-pressed="false">
+              <span class="dvd-item-numero" aria-hidden="true">01</span>
+              <span class="dvd-item-nombre">SLA Live, Ep. 10.</span>
+              <span class="dvd-item-sub etiqueta">12/08/2026</span>
+            </button>
+            <button type="button" class="dvd-item dvd-item-texto" data-detalle="detalle-hito-1" aria-pressed="false">
+              <span class="dvd-item-numero" aria-hidden="true">02</span>
+              <span class="dvd-item-nombre">Gaucho: El Origen.</span>
+              <span class="dvd-item-sub etiqueta">18/08/2026</span>
+            </button>
+            <button type="button" class="dvd-item dvd-item-texto" data-detalle="detalle-hito-2" aria-pressed="false">
+              <span class="dvd-item-numero" aria-hidden="true">03</span>
+              <span class="dvd-item-nombre">Gaucho Adventures</span>
+              <span class="dvd-item-sub etiqueta">26/08/2026</span>
+            </button>
+            <button type="button" class="dvd-item dvd-item-texto" data-detalle="detalle-hito-3" aria-pressed="false">
+              <span class="dvd-item-numero" aria-hidden="true">04</span>
+              <span class="dvd-item-nombre">Misión Despertar.</span>
+              <span class="dvd-item-sub etiqueta">10/09/2026</span>
+            </button>
+            <button type="button" class="dvd-item dvd-item-texto" data-detalle="detalle-hito-4" aria-pressed="false">
+              <span class="dvd-item-numero" aria-hidden="true">05</span>
+              <span class="dvd-item-nombre">Gauchomentary, Ep. 1.</span>
+              <span class="dvd-item-sub etiqueta">30/10/2026</span>
+            </button>
+            </div>
+            <div class="dvd-grupo" id="grupo-pelis" role="tabpanel" aria-labelledby="escena-pelis" hidden>
+            <button type="button" class="dvd-item dvd-item-texto" data-detalle="detalle-obra-0" aria-pressed="false">
+              <span class="dvd-item-numero" aria-hidden="true">01</span>
+              <span class="dvd-item-nombre">Gaucho: El Origen</span>
+              <span class="dvd-item-sub etiqueta">PELI</span>
+            </button>
+            <button type="button" class="dvd-item dvd-item-texto" data-detalle="detalle-obra-1" aria-pressed="false">
+              <span class="dvd-item-numero" aria-hidden="true">02</span>
+              <span class="dvd-item-nombre">Gauchomentary</span>
+              <span class="dvd-item-sub etiqueta">DOC</span>
+            </button>
+            <button type="button" class="dvd-item dvd-item-texto" data-detalle="detalle-obra-2" aria-pressed="false">
+              <span class="dvd-item-numero" aria-hidden="true">03</span>
+              <span class="dvd-item-nombre">Gaucho Adventures</span>
+              <span class="dvd-item-sub etiqueta">JUEGO</span>
+            </button>
+            </div>
+            <div class="dvd-grupo dvd-grupo-fotos" id="grupo-arte" role="tabpanel" aria-labelledby="escena-arte" hidden>
+            <button type="button" class="dvd-item dvd-item-foto" data-detalle="detalle-pieza-0" aria-pressed="false" aria-label="Gaucho Adventures">
+              <img src="../../../../assets/Gaucho/fotitos/juego/gaucho_adventures_juego_sega_gonzalo_martinese.png" alt="Portada estilo Sega Genesis de Gaucho Adventures, con Gaucho cowboy" loading="lazy">
+            </button>
+            <button type="button" class="dvd-item dvd-item-foto" data-detalle="detalle-pieza-1" aria-pressed="false" aria-label="Press start">
+              <img src="../../../../assets/Gaucho/fotitos/juego/gaucho_junto_a_tv_gaucho_adventures_press_start.png" alt="Gaucho al lado de un televisor con la pantalla PRESS START" loading="lazy">
+            </button>
+            <button type="button" class="dvd-item dvd-item-foto" data-detalle="detalle-pieza-2" aria-pressed="false" aria-label="San Gaucho">
+              <img src="../../../../assets/Gaucho/fotitos/arte/san_gaucho_estampita_patrono_del_codigo.jpeg" alt="Estampita de San Gaucho, patrono del código y los fierros, con la bandera argentina" loading="lazy">
+            </button>
+            <button type="button" class="dvd-item dvd-item-foto" data-detalle="detalle-pieza-3" aria-pressed="false" aria-label="La creación del Gaucho">
+              <img src="../../../../assets/Gaucho/fotitos/arte/la_creacion_del_gaucho_dibujo_facundo_burgos.png" alt="Dibujo a birome azul titulado La creación del Gaucho" loading="lazy">
+            </button>
+            <button type="button" class="dvd-item dvd-item-foto" data-detalle="detalle-pieza-4" aria-pressed="false" aria-label="GauchoStudio">
+              <img src="../../../../assets/Gaucho/fotitos/render3d/gaucho_studio_render_3d_sombrero_pajilla_poncho_y_escopeta.png" alt="Render 3D de Gaucho con sombrero de paja, poncho marrón y una escopeta roja" loading="lazy">
+            </button>
+            <button type="button" class="dvd-item dvd-item-foto" data-detalle="detalle-pieza-5" aria-pressed="false" aria-label="Merch oficial">
+              <img src="../../../../assets/Gaucho/fotitos/arte/merch_oficial_gaucho_omnibot_tomy_1984.png" alt="Póster de merch oficial de Gaucho, Omnibot TOMY 1984, con rayas de colores" loading="lazy">
+            </button>
+            <button type="button" class="dvd-item dvd-item-foto" data-detalle="detalle-pieza-6" aria-pressed="false" aria-label="Pixel art">
+              <img src="../../../../assets/Gaucho/fotitos/arte/gaucho_pixel_art_sombrero_y_saco.png" alt="Retrato en pixel art de Gaucho con sombrero y saco marrón" loading="lazy">
+            </button>
+            <button type="button" class="dvd-item dvd-item-foto" data-detalle="detalle-pieza-7" aria-pressed="false" aria-label="Do it for him">
+              <img src="../../../../assets/Gaucho/fotitos/arte/do_it_for_him_thecualcaexperience.png" alt="Tarjeta azul con Gaucho y el texto do it for him, sobre un escritorio de programador" loading="lazy">
+            </button>
+            <button type="button" class="dvd-item dvd-item-foto foto-pendiente" data-detalle="detalle-chinita" aria-pressed="false" aria-label="Mavi y la chinita (falta la foto)">
+              <span class="etiqueta">Falta la foto</span>
+            </button>
+            </div>
+          </div>
+
+          <div class="dvd-visor" aria-live="polite">
+          <div class="dvd-detalle" id="detalle-hito-0" hidden>
+            <p class="dvd-detalle-etiqueta etiqueta"><time datetime="2026-08-12">12/08/2026</time></p>
+            <p class="dvd-detalle-grande" aria-hidden="true">12/08</p>
+            <h3 class="dvd-detalle-titulo">SLA Live, Ep. 10.</h3>
+            <p class="dvd-detalle-texto">Con Sofi contamos desde Paisanos cómo y por qué me recuperaron.</p>
+            <a class="dvd-play" href="https://x.com/search?q=Hackware%20paisanos&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle" id="detalle-hito-1" hidden>
+            <p class="dvd-detalle-etiqueta etiqueta"><time datetime="2026-08-18">18/08/2026</time></p>
+            <p class="dvd-detalle-grande" aria-hidden="true">18/08</p>
+            <h3 class="dvd-detalle-titulo">Gaucho: El Origen.</h3>
+            <p class="dvd-detalle-texto">Mi precuela oficial (o… más o menos). 40 mil visualizaciones.</p>
+            <a class="dvd-play" href="https://x.com/nays1_/status/2089865919849812091" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle" id="detalle-hito-2" hidden>
+            <p class="dvd-detalle-etiqueta etiqueta"><time datetime="2026-08-26">26/08/2026</time></p>
+            <p class="dvd-detalle-grande" aria-hidden="true">26/08</p>
+            <h3 class="dvd-detalle-titulo">Gaucho Adventures</h3>
+            <p class="dvd-detalle-texto">Mi juego corre en una Retropie y se juega en las ofis de Paisanos.</p>
+            <a class="dvd-play" href="https://x.com/search?q=%22Gaucho%20Adventures%22&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle" id="detalle-hito-3" hidden>
+            <p class="dvd-detalle-etiqueta etiqueta"><time datetime="2026-09-10">10/09/2026</time></p>
+            <p class="dvd-detalle-grande" aria-hidden="true">10/09</p>
+            <h3 class="dvd-detalle-titulo">Misión Despertar.</h3>
+            <p class="dvd-detalle-texto">El proyecto de Notion donde documentaron cómo un Omnibot de 1984 terminó siendo yo.</p>
+            <a class="dvd-play" href="https://x.com/search?q=from%3Asvfonx%20gaucho&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle" id="detalle-hito-4" hidden>
+            <p class="dvd-detalle-etiqueta etiqueta"><time datetime="2026-10-30">30/10/2026</time></p>
+            <p class="dvd-detalle-grande" aria-hidden="true">30/10</p>
+            <h3 class="dvd-detalle-titulo">Gauchomentary, Ep. 1.</h3>
+            <p class="dvd-detalle-texto">El documental de SLA TV sobre mi vida: por fin una producción donde el protagonista tiene ruedas y opiniones.</p>
+            <a class="dvd-play" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle" id="detalle-obra-0" hidden>
+            <p class="dvd-detalle-etiqueta etiqueta">Mi peli · 18/08/2026</p>
+            <p class="dvd-detalle-grande" aria-hidden="true">PELI</p>
+            <h3 class="dvd-detalle-titulo">Gaucho: El Origen</h3>
+            <p class="dvd-detalle-texto">La historia oficial (o… más o menos) de cómo llegué a la oficina. La dirigió y publicó Nahue, de Paisanos.</p>
+            <a class="dvd-play" href="https://x.com/nays1_/status/2089479891246813296" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle" id="detalle-obra-1" hidden>
+            <p class="dvd-detalle-etiqueta etiqueta">Mi documental · 30/10/2026</p>
+            <p class="dvd-detalle-grande" aria-hidden="true">DOC</p>
+            <h3 class="dvd-detalle-titulo">Gauchomentary</h3>
+            <p class="dvd-detalle-texto">El documental de SLA TV sobre mi vida. Episodio 1: "El robot que cobró vida".</p>
+            <a class="dvd-play" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle" id="detalle-obra-2" hidden>
+            <p class="dvd-detalle-etiqueta etiqueta">Mi juego · Sega Megadrive</p>
+            <p class="dvd-detalle-grande" aria-hidden="true">JUEGO</p>
+            <h3 class="dvd-detalle-titulo">Gaucho Adventures</h3>
+            <p class="dvd-detalle-texto">Mi juego para Sega Megadrive. Lo hizo Gonzalo Martinese con SGDK, el kit de desarrollo de Sega. Se juega en la oficina y pronto en cartucho.</p>
+            <a class="dvd-play" href="https://x.com/search?q=%22Gaucho%20Adventures%22&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-pieza-0" hidden>
+            <div class="dvd-detalle-foto" data-foto-de="0"></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Mi portada · Gonzalo Martinese</p>
+            <h3 class="dvd-detalle-titulo">Gaucho Adventures</h3>
+            
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-pieza-1" hidden>
+            <div class="dvd-detalle-foto" data-foto-de="1"></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Dale, jugá · En la ofi</p>
+            <h3 class="dvd-detalle-titulo">Press start</h3>
+            
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-pieza-2" hidden>
+            <div class="dvd-detalle-foto" data-foto-de="2"></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Mi estampita · Patrono del código</p>
+            <h3 class="dvd-detalle-titulo">San Gaucho</h3>
+            
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-pieza-3" hidden>
+            <div class="dvd-detalle-foto" data-foto-de="3"></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Me dibujó a birome · Facundo Burgos</p>
+            <h3 class="dvd-detalle-titulo">La creación del Gaucho</h3>
+            
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-pieza-4" hidden>
+            <div class="dvd-detalle-foto" data-foto-de="4"></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Me renderizaron · Versión chaqueña</p>
+            <h3 class="dvd-detalle-titulo">GauchoStudio</h3>
+            <a class="dvd-play" href="https://gaucho-studio.vercel.app" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-pieza-5" hidden>
+            <div class="dvd-detalle-foto" data-foto-de="5"></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Mi póster · 11/09/2026</p>
+            <h3 class="dvd-detalle-titulo">Merch oficial</h3>
+            
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-pieza-6" hidden>
+            <div class="dvd-detalle-foto" data-foto-de="6"></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Mi retrato 16-bit · Sombrero y saco</p>
+            <h3 class="dvd-detalle-titulo">Pixel art</h3>
+            
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-pieza-7" hidden>
+            <div class="dvd-detalle-foto" data-foto-de="7"></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Mi tarjeta · @thecualcaexperience</p>
+            <h3 class="dvd-detalle-titulo">Do it for him</h3>
+            
+          </div>
+          <div class="dvd-detalle dvd-detalle-arte" id="detalle-chinita" hidden>
+            <div class="dvd-detalle-foto foto-pendiente"><p class="etiqueta">Acá va la foto con la chinita<br>(todavía no está)</p></div>
+            <p class="dvd-detalle-etiqueta etiqueta">Estampita · Falta la foto</p>
+            <h3 class="dvd-detalle-titulo">Mavi y la chinita</h3>
+          </div>
+          </div>
+        </div>
+
+        <p class="dvd-ayuda etiqueta">Flechas para moverte · Enter para elegir · Play para ir al link</p>
+        <div class="dvd-franja" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    'use strict';
+    // Menú de DVD: elegir una escena (grupo) y un capítulo (item); el detalle aparece a la derecha.
+    const botonesDeEscena = [...document.querySelectorAll('.dvd-escena')];
+    const gruposDeItems = [...document.querySelectorAll('.dvd-grupo')];
+    const todosLosDetalles = [...document.querySelectorAll('.dvd-detalle')];
+
+    /** Muestra el detalle del item elegido y lo marca como seleccionado en el menú. */
+    function elegirItem(botonDelItem) {
+      document.querySelectorAll('.dvd-item').forEach((boton) => boton.setAttribute('aria-pressed', String(boton === botonDelItem)));
+      todosLosDetalles.forEach((detalle) => { detalle.hidden = detalle.id !== botonDelItem.dataset.detalle; });
+      // En el arte, la foto grande es la misma de la miniatura
+      const detalleActivo = document.getElementById(botonDelItem.dataset.detalle);
+      const contenedorDeFoto = detalleActivo.querySelector('.dvd-detalle-foto[data-foto-de]');
+      const miniatura = botonDelItem.querySelector('img');
+      if (contenedorDeFoto && miniatura) {
+        contenedorDeFoto.replaceChildren(miniatura.cloneNode());
+        contenedorDeFoto.firstElementChild.removeAttribute('loading');
+      }
+    }
+
+    /** En pantallas chicas el detalle queda debajo del menú: si no se ve, se lo trae a la vista. */
+    function mostrarElDetalleSiNoSeVe() {
+      const visorDelDetalle = document.querySelector('.dvd-visor');
+      const caja = visorDelDetalle.getBoundingClientRect();
+      if (caja.top >= 0 && caja.bottom <= innerHeight) return;
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      visorDelDetalle.scrollIntoView({ block: 'nearest', behavior: reducido ? 'auto' : 'smooth' });
+    }
+
+    /** Cambia de escena (grupo) y deja elegido su primer capítulo. */
+    function elegirEscena(indiceDeEscena, moverElFoco) {
+      botonesDeEscena.forEach((boton, i) => {
+        boton.setAttribute('aria-selected', String(i === indiceDeEscena));
+        boton.tabIndex = i === indiceDeEscena ? 0 : -1;
+      });
+      gruposDeItems.forEach((grupo, i) => { grupo.hidden = i !== indiceDeEscena; });
+      elegirItem(gruposDeItems[indiceDeEscena].querySelector('.dvd-item'));
+      if (moverElFoco) botonesDeEscena[indiceDeEscena].focus();
+    }
+
+    botonesDeEscena.forEach((boton, i) => {
+      boton.addEventListener('click', () => elegirEscena(i, false));
+      boton.addEventListener('keydown', (evento) => {
+        const cantidad = botonesDeEscena.length;
+        if (evento.key === 'ArrowRight' || evento.key === 'ArrowDown') { evento.preventDefault(); elegirEscena((i + 1) % cantidad, true); }
+        if (evento.key === 'ArrowLeft' || evento.key === 'ArrowUp') { evento.preventDefault(); elegirEscena((i - 1 + cantidad) % cantidad, true); }
+      });
+    });
+
+    gruposDeItems.forEach((grupo) => {
+      const items = [...grupo.querySelectorAll('.dvd-item')];
+      items.forEach((boton, i) => {
+        boton.addEventListener('click', () => { elegirItem(boton); mostrarElDetalleSiNoSeVe(); });
+        boton.addEventListener('focus', () => elegirItem(boton));
+        boton.addEventListener('keydown', (evento) => {
+          const siguiente = ['ArrowDown', 'ArrowRight'].includes(evento.key) ? i + 1 : ['ArrowUp', 'ArrowLeft'].includes(evento.key) ? i - 1 : null;
+          if (siguiente === null) return;
+          evento.preventDefault();
+          items[(siguiente + items.length) % items.length].focus();
+        });
+      });
+    });
+
+    elegirEscena(0, false);
+  </script>
+</body>
+</html>

@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comunidad e historia · propuesta 4: DVD, una pantalla por vez</title>
+  <meta name="description" content="Propuesta 4 de diseño para la sección Comunidad e historia de la web de Gaucho: DVD, una pantalla por vez.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Propuesta para "Comunidad e historia". Mismo look que la web (src/styles/global.css). Spec: specs/comunidadPropuestas.md */
+    :root {
+      --gaucho-taller: #0B0F14;
+      --gaucho-azul-omnibot: #0A2B46;
+      --gaucho-azul-tinta: #133A51;
+      --gaucho-crema-tomy: #F4E2C4;
+      --gaucho-crema-sucio: #E8C69D;
+      --gaucho-rojo-ojos: #F3462E;
+      --gaucho-rojo-glow: #FF6A55;
+      --gaucho-sol: #EAA540;
+      --gaucho-celeste: #74ACDF;
+      --gaucho-naranja-sunset: #F28409;
+      --gaucho-marron-sombrero: #523823;
+      --gaucho-noche: #000320;
+
+      --superficie-carta: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+      --borde-suave: color-mix(in srgb, var(--gaucho-marron-sombrero) 40%, transparent);
+      --puntitos-de-tinta: color-mix(in srgb, var(--gaucho-marron-sombrero) 15%, transparent);
+      --texto-tenue: var(--gaucho-marron-sombrero);
+      --tipografia-texto: "Geist", Arial, sans-serif;
+      --tipografia-mono: "Geist Mono", ui-monospace, monospace;
+      --tipografia-condensada: "Anton", "Arial Narrow", sans-serif;
+      --radio-panel: 27px;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; padding: 10px;
+      background-color: var(--gaucho-crema-tomy);
+      background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px);
+      background-size: 5px 7px;
+      color: var(--gaucho-azul-omnibot);
+      font-family: var(--tipografia-texto); font-size: 17px; line-height: 1.35; letter-spacing: -0.01em;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--gaucho-rojo-ojos); outline-offset: 3px; }
+    .etiqueta { font-family: var(--tipografia-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .enlace { text-decoration: underline; text-decoration-color: var(--gaucho-rojo-ojos); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .enlace:hover { text-decoration-color: var(--gaucho-azul-omnibot); }
+    .panel-claro {
+      max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px;
+      border-radius: var(--radio-panel); border: 1px solid var(--gaucho-marron-sombrero);
+      background: var(--gaucho-crema-tomy); color: var(--gaucho-azul-omnibot);
+    }
+    .panel-encabezado { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 56px; }
+    .panel-encabezado span:nth-child(2) { display: none; }
+    .panel-titulo { font-size: clamp(34px, 6vw, 54px); font-weight: 500; line-height: 1.02; letter-spacing: -0.04em; margin: 0 0 36px; }
+    .panel-titulo span { color: var(--texto-tenue); display: block; }
+    .subtitulo { margin: 0 0 16px; font-weight: 400; color: var(--texto-tenue); }
+    .foto-pendiente { border-style: dashed; background: transparent; color: var(--texto-tenue); text-align: center; }
+    .foto-pendiente p { margin: 0; }
+    @media (min-width: 760px) {
+      body { padding: 14px; }
+      .panel-claro { padding: 24px 24px 48px; }
+      .panel-encabezado span:nth-child(2) { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    /* ---------- Marco de TV ---------- */
+    .dvd { max-width: 920px; margin: 0 auto; padding: 10px; border-radius: 28px; background: var(--gaucho-taller); border: 3px solid var(--gaucho-azul-omnibot); box-shadow: 0 0 0 2px var(--gaucho-marron-sombrero), 0 26px 40px -26px color-mix(in srgb, var(--gaucho-marron-sombrero) 70%, transparent); }
+    .dvd-pantalla { position: relative; overflow: hidden; min-height: 560px; padding: 16px; border-radius: 20px; color: var(--gaucho-crema-tomy); background: radial-gradient(120% 90% at 50% 0%, var(--gaucho-azul-tinta), var(--gaucho-azul-omnibot) 55%, var(--gaucho-noche)); }
+    .dvd-pantalla::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 2px, color-mix(in srgb, var(--gaucho-taller) 22%, transparent) 2px 3px); }
+    .dvd :focus-visible { outline-color: var(--gaucho-sol); }
+    .vista { position: relative; z-index: 1; display: grid; gap: 14px; align-content: start; }
+    .vista[hidden] { display: none; }
+
+    /* ---------- Menú principal ---------- */
+    .menu-etiqueta { margin: 6px 0 4px; color: var(--gaucho-sol); }
+    .menu-escenas { display: grid; gap: 12px; }
+    .menu-escena { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; align-items: center; padding: 20px 18px; text-align: left; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--gaucho-crema-tomy) 28%, transparent); background: color-mix(in srgb, var(--gaucho-crema-tomy) 8%, transparent); }
+    .menu-escena-numero { grid-row: span 2; font-family: var(--tipografia-condensada); font-size: 64px; line-height: 0.9; color: var(--gaucho-sol); }
+    .menu-escena-nombre { font-size: 21px; font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; }
+    .menu-escena-cantidad { color: var(--gaucho-crema-sucio); }
+    .menu-escena:hover, .menu-escena:focus-visible, .capitulo:hover, .paso:hover:not(:disabled) { border-color: var(--gaucho-sol); background: color-mix(in srgb, var(--gaucho-sol) 20%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--gaucho-sol) 40%, transparent); }
+
+    /* ---------- Barra de arriba y de abajo de cada pantalla ---------- */
+    .vista-barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .volver, .paso { padding: 10px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gaucho-crema-tomy) 50%, transparent); background: transparent; font-size: 15px; }
+    .volver:hover { background: var(--gaucho-sol); color: var(--gaucho-taller); }
+    .paso:disabled { opacity: 0.35; cursor: not-allowed; }
+    .vista-posicion { color: var(--gaucho-crema-sucio); }
+    .vista-titulo { margin: 4px 0 0; color: var(--gaucho-sol); font-size: 13px; }
+    .vista-pie { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+
+    /* ---------- Lista de capítulos ---------- */
+    .capitulos { display: grid; gap: 8px; }
+    .capitulo { border: 2px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--gaucho-crema-tomy) 8%, transparent); text-align: left; }
+    .capitulo-texto { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: baseline; padding: 14px 16px; }
+    .capitulo-numero { grid-row: span 2; font-family: var(--tipografia-condensada); font-size: 34px; line-height: 1; color: var(--gaucho-sol); }
+    .capitulo-nombre { font-size: 19px; font-weight: 500; }
+    .capitulo-sub { color: var(--gaucho-crema-sucio); }
+    .capitulos-fotos { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .capitulo-foto { aspect-ratio: 1 / 1; padding: 5px; overflow: hidden; display: grid; place-items: center; }
+    .capitulo-foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .capitulo-foto.foto-pendiente { border: 2px dashed color-mix(in srgb, var(--gaucho-crema-tomy) 55%, transparent); color: var(--gaucho-crema-sucio); }
+
+    /* ---------- Detalle ---------- */
+    .detalle { display: grid; gap: 14px; }
+    .detalle-grande { margin: 0; font-family: var(--tipografia-condensada); font-size: clamp(88px, 28vw, 150px); line-height: 0.88; color: var(--gaucho-sol); text-transform: uppercase; }
+    .detalle-foto { aspect-ratio: 4 / 3; max-height: 46vh; width: 100%; display: grid; place-items: center; overflow: hidden; border-radius: 14px; background: color-mix(in srgb, var(--gaucho-taller) 55%, transparent); }
+    .detalle-foto img { width: 100%; height: 100%; object-fit: contain; }
+    .detalle-foto.foto-pendiente { border: 2px dashed color-mix(in srgb, var(--gaucho-crema-tomy) 55%, transparent); padding: 12px; text-align: center; }
+    .detalle-texto { display: grid; gap: 10px; align-content: start; }
+    .detalle-etiqueta { margin: 0; color: var(--gaucho-crema-sucio); }
+    .detalle-titulo { margin: 0; font-size: clamp(28px, 7vw, 40px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.04; }
+    .detalle-parrafo { margin: 0; font-size: 18px; max-width: 46ch; }
+    .dvd-play { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 13px 24px; border-radius: 999px; background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); font-weight: 500; }
+    .dvd-play:hover { background: var(--gaucho-rojo-glow); }
+    .dvd-ayuda { position: relative; z-index: 1; margin: 18px 0 0; color: var(--gaucho-crema-sucio); }
+    .dvd-franja { position: relative; z-index: 1; height: 14px; width: 120px; margin-top: 12px; border-radius: 3px; background: linear-gradient(var(--gaucho-rojo-ojos) 0 25%, var(--gaucho-naranja-sunset) 25% 50%, var(--gaucho-sol) 50% 75%, var(--gaucho-celeste) 75% 100%); }
+
+    @media (min-width: 560px) { .capitulos-fotos { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 760px) {
+      .dvd { padding: 14px; }
+      .dvd-pantalla { min-height: 600px; padding: 30px 34px; }
+      .menu-escenas { grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+      .menu-escena { grid-template-columns: 1fr; align-content: space-between; min-height: 280px; padding: 24px; }
+      .menu-escena-numero { grid-row: auto; font-size: 120px; }
+      .menu-escena-nombre { font-size: 24px; }
+      .capitulos-fotos { grid-template-columns: repeat(4, 1fr); }
+      .detalle { grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; margin-top: 8px; }
+    }
+
+    /* ---------- Cambio de pantalla: sale y entra como un cambio de canal ---------- */
+    @keyframes entra-adelante { from { opacity: 0; transform: translateX(28px); filter: brightness(1.8); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes entra-atras { from { opacity: 0; transform: translateX(-28px); filter: brightness(1.8); } to { opacity: 1; transform: none; filter: none; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .vista.entra-adelante { animation: entra-adelante 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .vista.entra-atras { animation: entra-atras 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .menu-escena, .capitulo, .volver, .paso { transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+    }
+  </style>
+</head>
+<body>
+  <section class="panel-claro" id="comunidad" aria-labelledby="comunidad-titulo">
+    <div class="panel-encabezado etiqueta">
+      <span>Mi gente</span>
+      <span>Pelis, juegos y arte que me hicieron</span>
+      <span>Desde agosto de 2026</span>
+    </div>
+    <h2 class="panel-titulo" id="comunidad-titulo">Comunidad e historia.<span>Lo que se armó alrededor de un robot chiquito.</span></h2>
+
+    <div class="dvd" aria-label="Menú de DVD, una pantalla por vez">
+      <div class="dvd-pantalla" id="pantalla">
+      <section class="vista" id="vista-menu" aria-label="Menú principal">
+        <p class="menu-etiqueta etiqueta">Menú principal</p>
+        <div class="menu-escenas">
+        <button type="button" class="menu-escena" data-ir="vista-capitulos-historia" data-sentido="1">
+          <span class="menu-escena-numero" aria-hidden="true">01</span>
+          <span class="menu-escena-nombre">Mi historia, versión corta</span>
+          <span class="menu-escena-cantidad etiqueta">5 capítulos</span>
+        </button>
+        <button type="button" class="menu-escena" data-ir="vista-capitulos-pelis" data-sentido="1">
+          <span class="menu-escena-numero" aria-hidden="true">02</span>
+          <span class="menu-escena-nombre">Mis pelis y mis juegos</span>
+          <span class="menu-escena-cantidad etiqueta">3 capítulos</span>
+        </button>
+        <button type="button" class="menu-escena" data-ir="vista-capitulos-arte" data-sentido="1">
+          <span class="menu-escena-numero" aria-hidden="true">03</span>
+          <span class="menu-escena-nombre">Lo que me dibujaron, renderizaron y estamparon</span>
+          <span class="menu-escena-cantidad etiqueta">9 capítulos</span>
+        </button>
+        </div>
+      </section>
+      <section class="vista" id="vista-capitulos-historia" aria-label="Mi historia, versión corta" hidden>
+        <div class="vista-barra"><button type="button" class="volver" data-ir="vista-menu" data-sentido="-1">◀ Volver al menú</button></div>
+        <h3 class="vista-titulo subtitulo etiqueta">Mi historia, versión corta</h3>
+        <div class="capitulos">
+          <button type="button" class="capitulo capitulo-texto" data-ir="vista-h0" data-sentido="1">
+            <span class="capitulo-numero" aria-hidden="true">01</span>
+            <span class="capitulo-nombre">SLA Live, Ep. 10.</span>
+            <span class="capitulo-sub etiqueta">12/08/2026</span>
+          </button>
+          <button type="button" class="capitulo capitulo-texto" data-ir="vista-h1" data-sentido="1">
+            <span class="capitulo-numero" aria-hidden="true">02</span>
+            <span class="capitulo-nombre">Gaucho: El Origen.</span>
+            <span class="capitulo-sub etiqueta">18/08/2026</span>
+          </button>
+          <button type="button" class="capitulo capitulo-texto" data-ir="vista-h2" data-sentido="1">
+            <span class="capitulo-numero" aria-hidden="true">03</span>
+            <span class="capitulo-nombre">Gaucho Adventures</span>
+            <span class="capitulo-sub etiqueta">26/08/2026</span>
+          </button>
+          <button type="button" class="capitulo capitulo-texto" data-ir="vista-h3" data-sentido="1">
+            <span class="capitulo-numero" aria-hidden="true">04</span>
+            <span class="capitulo-nombre">Misión Despertar.</span>
+            <span class="capitulo-sub etiqueta">10/09/2026</span>
+          </button>
+          <button type="button" class="capitulo capitulo-texto" data-ir="vista-h4" data-sentido="1">
+            <span class="capitulo-numero" aria-hidden="true">05</span>
+            <span class="capitulo-nombre">Gauchomentary, Ep. 1.</span>
+            <span class="capitulo-sub etiqueta">30/10/2026</span>
+          </button>
+        </div>
+      </section>
+      <section class="vista" id="vista-capitulos-pelis" aria-label="Mis pelis y mis juegos" hidden>
+        <div class="vista-barra"><button type="button" class="volver" data-ir="vista-menu" data-sentido="-1">◀ Volver al menú</button></div>
+        <h3 class="vista-titulo subtitulo etiqueta">Mis pelis y mis juegos</h3>
+        <div class="capitulos">
+          <button type="button" class="capitulo capitulo-texto" data-ir="vista-o0" data-sentido="1">
+            <span class="capitulo-numero" aria-hidden="true">01</span>
+            <span class="capitulo-nombre">Gaucho: El Origen</span>
+            <span class="capitulo-sub etiqueta">PELI</span>
+          </button>
+          <button type="button" class="capitulo capitulo-texto" data-ir="vista-o1" data-sentido="1">
+            <span class="capitulo-numero" aria-hidden="true">02</span>
+            <span class="capitulo-nombre">Gauchomentary</span>
+            <span class="capitulo-sub etiqueta">DOC</span>
+          </button>
+          <button type="button" class="capitulo capitulo-texto" data-ir="vista-o2" data-sentido="1">
+            <span class="capitulo-numero" aria-hidden="true">03</span>
+            <span class="capitulo-nombre">Gaucho Adventures</span>
+            <span class="capitulo-sub etiqueta">JUEGO</span>
+          </button>
+        </div>
+      </section>
+      <section class="vista" id="vista-capitulos-arte" aria-label="Lo que me dibujaron, renderizaron y estamparon" hidden>
+        <div class="vista-barra"><button type="button" class="volver" data-ir="vista-menu" data-sentido="-1">◀ Volver al menú</button></div>
+        <h3 class="vista-titulo subtitulo etiqueta">Lo que me dibujaron, renderizaron y estamparon</h3>
+        <div class="capitulos capitulos-fotos">
+          <button type="button" class="capitulo capitulo-foto" data-ir="vista-a0" data-sentido="1" aria-label="Gaucho Adventures">
+            <img src="../../../../assets/Gaucho/fotitos/juego/gaucho_adventures_juego_sega_gonzalo_martinese.png" alt="Portada estilo Sega Genesis de Gaucho Adventures, con Gaucho cowboy" loading="lazy">
+          </button>
+          <button type="button" class="capitulo capitulo-foto" data-ir="vista-a1" data-sentido="1" aria-label="Press start">
+            <img src="../../../../assets/Gaucho/fotitos/juego/gaucho_junto_a_tv_gaucho_adventures_press_start.png" alt="Gaucho al lado de un televisor con la pantalla PRESS START" loading="lazy">
+          </button>
+          <button type="button" class="capitulo capitulo-foto" data-ir="vista-a2" data-sentido="1" aria-label="San Gaucho">
+            <img src="../../../../assets/Gaucho/fotitos/arte/san_gaucho_estampita_patrono_del_codigo.jpeg" alt="Estampita de San Gaucho, patrono del código y los fierros, con la bandera argentina" loading="lazy">
+          </button>
+          <button type="button" class="capitulo capitulo-foto" data-ir="vista-a3" data-sentido="1" aria-label="La creación del Gaucho">
+            <img src="../../../../assets/Gaucho/fotitos/arte/la_creacion_del_gaucho_dibujo_facundo_burgos.png" alt="Dibujo a birome azul titulado La creación del Gaucho" loading="lazy">
+          </button>
+          <button type="button" class="capitulo capitulo-foto" data-ir="vista-a4" data-sentido="1" aria-label="GauchoStudio">
+            <img src="../../../../assets/Gaucho/fotitos/render3d/gaucho_studio_render_3d_sombrero_pajilla_poncho_y_escopeta.png" alt="Render 3D de Gaucho con sombrero de paja, poncho marrón y una escopeta roja" loading="lazy">
+          </button>
+          <button type="button" class="capitulo capitulo-foto" data-ir="vista-a5" data-sentido="1" aria-label="Merch oficial">
+            <img src="../../../../assets/Gaucho/fotitos/arte/merch_oficial_gaucho_omnibot_tomy_1984.png" alt="Póster de merch oficial de Gaucho, Omnibot TOMY 1984, con rayas de colores" loading="lazy">
+          </button>
+          <button type="button" class="capitulo capitulo-foto" data-ir="vista-a6" data-sentido="1" aria-label="Pixel art">
+            <img src="../../../../assets/Gaucho/fotitos/arte/gaucho_pixel_art_sombrero_y_saco.png" alt="Retrato en pixel art de Gaucho con sombrero y saco marrón" loading="lazy">
+          </button>
+          <button type="button" class="capitulo capitulo-foto" data-ir="vista-a7" data-sentido="1" aria-label="Do it for him">
+            <img src="../../../../assets/Gaucho/fotitos/arte/do_it_for_him_thecualcaexperience.png" alt="Tarjeta azul con Gaucho y el texto do it for him, sobre un escritorio de programador" loading="lazy">
+          </button>
+          <button type="button" class="capitulo capitulo-foto foto-pendiente" data-ir="vista-chinita" data-sentido="1" aria-label="Mavi y la chinita (falta la foto)">
+            <span class="etiqueta">Falta la foto</span>
+          </button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-h0" aria-label="SLA Live, Ep. 10." hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-historia" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">1 / 5</span>
+        </div>
+        <div class="detalle">
+          <p class="detalle-grande" aria-hidden="true">12/08</p>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta"><time datetime="2026-08-12">12/08/2026</time></p>
+            <h3 class="detalle-titulo">SLA Live, Ep. 10.</h3>
+            <p class="detalle-parrafo">Con Sofi contamos desde Paisanos cómo y por qué me recuperaron.</p>
+            <a class="dvd-play" href="https://x.com/search?q=Hackware%20paisanos&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" disabled>◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-h1" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-h1" aria-label="Gaucho: El Origen." hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-historia" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">2 / 5</span>
+        </div>
+        <div class="detalle">
+          <p class="detalle-grande" aria-hidden="true">18/08</p>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta"><time datetime="2026-08-18">18/08/2026</time></p>
+            <h3 class="detalle-titulo">Gaucho: El Origen.</h3>
+            <p class="detalle-parrafo">Mi precuela oficial (o… más o menos). 40 mil visualizaciones.</p>
+            <a class="dvd-play" href="https://x.com/nays1_/status/2089865919849812091" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-h0" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-h2" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-h2" aria-label="Gaucho Adventures" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-historia" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">3 / 5</span>
+        </div>
+        <div class="detalle">
+          <p class="detalle-grande" aria-hidden="true">26/08</p>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta"><time datetime="2026-08-26">26/08/2026</time></p>
+            <h3 class="detalle-titulo">Gaucho Adventures</h3>
+            <p class="detalle-parrafo">Mi juego corre en una Retropie y se juega en las ofis de Paisanos.</p>
+            <a class="dvd-play" href="https://x.com/search?q=%22Gaucho%20Adventures%22&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-h1" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-h3" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-h3" aria-label="Misión Despertar." hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-historia" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">4 / 5</span>
+        </div>
+        <div class="detalle">
+          <p class="detalle-grande" aria-hidden="true">10/09</p>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta"><time datetime="2026-09-10">10/09/2026</time></p>
+            <h3 class="detalle-titulo">Misión Despertar.</h3>
+            <p class="detalle-parrafo">El proyecto de Notion donde documentaron cómo un Omnibot de 1984 terminó siendo yo.</p>
+            <a class="dvd-play" href="https://x.com/search?q=from%3Asvfonx%20gaucho&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-h2" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-h4" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-h4" aria-label="Gauchomentary, Ep. 1." hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-historia" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">5 / 5</span>
+        </div>
+        <div class="detalle">
+          <p class="detalle-grande" aria-hidden="true">30/10</p>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta"><time datetime="2026-10-30">30/10/2026</time></p>
+            <h3 class="detalle-titulo">Gauchomentary, Ep. 1.</h3>
+            <p class="detalle-parrafo">El documental de SLA TV sobre mi vida: por fin una producción donde el protagonista tiene ruedas y opiniones.</p>
+            <a class="dvd-play" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-h3" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" disabled>Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-o0" aria-label="Gaucho: El Origen" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-pelis" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">1 / 3</span>
+        </div>
+        <div class="detalle">
+          <p class="detalle-grande" aria-hidden="true">PELI</p>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Mi peli · 18/08/2026</p>
+            <h3 class="detalle-titulo">Gaucho: El Origen</h3>
+            <p class="detalle-parrafo">La historia oficial (o… más o menos) de cómo llegué a la oficina. La dirigió y publicó Nahue, de Paisanos.</p>
+            <a class="dvd-play" href="https://x.com/nays1_/status/2089479891246813296" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" disabled>◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-o1" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-o1" aria-label="Gauchomentary" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-pelis" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">2 / 3</span>
+        </div>
+        <div class="detalle">
+          <p class="detalle-grande" aria-hidden="true">DOC</p>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Mi documental · 30/10/2026</p>
+            <h3 class="detalle-titulo">Gauchomentary</h3>
+            <p class="detalle-parrafo">El documental de SLA TV sobre mi vida. Episodio 1: "El robot que cobró vida".</p>
+            <a class="dvd-play" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-o0" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-o2" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-o2" aria-label="Gaucho Adventures" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-pelis" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">3 / 3</span>
+        </div>
+        <div class="detalle">
+          <p class="detalle-grande" aria-hidden="true">JUEGO</p>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Mi juego · Sega Megadrive</p>
+            <h3 class="detalle-titulo">Gaucho Adventures</h3>
+            <p class="detalle-parrafo">Mi juego para Sega Megadrive. Lo hizo Gonzalo Martinese con SGDK, el kit de desarrollo de Sega. Se juega en la oficina y pronto en cartucho.</p>
+            <a class="dvd-play" href="https://x.com/search?q=%22Gaucho%20Adventures%22&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-o1" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" disabled>Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-a0" aria-label="Gaucho Adventures" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">1 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto"><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_adventures_juego_sega_gonzalo_martinese.png" alt="Portada estilo Sega Genesis de Gaucho Adventures, con Gaucho cowboy" loading="lazy"></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Mi portada · Gonzalo Martinese</p>
+            <h3 class="detalle-titulo">Gaucho Adventures</h3>
+            
+            
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" disabled>◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-a1" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-a1" aria-label="Press start" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">2 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto"><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_junto_a_tv_gaucho_adventures_press_start.png" alt="Gaucho al lado de un televisor con la pantalla PRESS START" loading="lazy"></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Dale, jugá · En la ofi</p>
+            <h3 class="detalle-titulo">Press start</h3>
+            
+            
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-a0" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-a2" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-a2" aria-label="San Gaucho" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">3 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto"><img src="../../../../assets/Gaucho/fotitos/arte/san_gaucho_estampita_patrono_del_codigo.jpeg" alt="Estampita de San Gaucho, patrono del código y los fierros, con la bandera argentina" loading="lazy"></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Mi estampita · Patrono del código</p>
+            <h3 class="detalle-titulo">San Gaucho</h3>
+            
+            
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-a1" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-a3" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-a3" aria-label="La creación del Gaucho" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">4 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto"><img src="../../../../assets/Gaucho/fotitos/arte/la_creacion_del_gaucho_dibujo_facundo_burgos.png" alt="Dibujo a birome azul titulado La creación del Gaucho" loading="lazy"></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Me dibujó a birome · Facundo Burgos</p>
+            <h3 class="detalle-titulo">La creación del Gaucho</h3>
+            
+            
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-a2" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-a4" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-a4" aria-label="GauchoStudio" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">5 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto"><img src="../../../../assets/Gaucho/fotitos/render3d/gaucho_studio_render_3d_sombrero_pajilla_poncho_y_escopeta.png" alt="Render 3D de Gaucho con sombrero de paja, poncho marrón y una escopeta roja" loading="lazy"></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Me renderizaron · Versión chaqueña</p>
+            <h3 class="detalle-titulo">GauchoStudio</h3>
+            
+            <a class="dvd-play" href="https://gaucho-studio.vercel.app" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-a3" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-a5" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-a5" aria-label="Merch oficial" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">6 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto"><img src="../../../../assets/Gaucho/fotitos/arte/merch_oficial_gaucho_omnibot_tomy_1984.png" alt="Póster de merch oficial de Gaucho, Omnibot TOMY 1984, con rayas de colores" loading="lazy"></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Mi póster · 11/09/2026</p>
+            <h3 class="detalle-titulo">Merch oficial</h3>
+            
+            
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-a4" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-a6" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-a6" aria-label="Pixel art" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">7 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto"><img src="../../../../assets/Gaucho/fotitos/arte/gaucho_pixel_art_sombrero_y_saco.png" alt="Retrato en pixel art de Gaucho con sombrero y saco marrón" loading="lazy"></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Mi retrato 16-bit · Sombrero y saco</p>
+            <h3 class="detalle-titulo">Pixel art</h3>
+            
+            
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-a5" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-a7" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-a7" aria-label="Do it for him" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">8 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto"><img src="../../../../assets/Gaucho/fotitos/arte/do_it_for_him_thecualcaexperience.png" alt="Tarjeta azul con Gaucho y el texto do it for him, sobre un escritorio de programador" loading="lazy"></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Mi tarjeta · @thecualcaexperience</p>
+            <h3 class="detalle-titulo">Do it for him</h3>
+            
+            
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-a6" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" data-ir="vista-chinita" data-sentido="1">Siguiente ▶</button>
+        </div>
+      </section>
+      <section class="vista vista-detalle" id="vista-chinita" aria-label="Mavi y la chinita" hidden>
+        <div class="vista-barra">
+          <button type="button" class="volver" data-ir="vista-capitulos-arte" data-sentido="-1">◀ Capítulos</button>
+          <span class="vista-posicion etiqueta">9 / 9</span>
+        </div>
+        <div class="detalle">
+          <div class="detalle-foto foto-pendiente"><p class="etiqueta">Acá va la foto con la chinita<br>(todavía no está)</p></div>
+          <div class="detalle-texto">
+            <p class="detalle-etiqueta etiqueta">Estampita · Falta la foto</p>
+            <h3 class="detalle-titulo">Mavi y la chinita</h3>
+            
+            
+          </div>
+        </div>
+        <div class="vista-pie">
+          <button type="button" class="paso" data-ir="vista-a7" data-sentido="-1">◀ Anterior</button>
+          <button type="button" class="paso" disabled>Siguiente ▶</button>
+        </div>
+      </section>
+        <p class="dvd-ayuda etiqueta">Tocá una opción · Esc para volver</p>
+        <div class="dvd-franja" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    'use strict';
+    // DVD de una pantalla por vez: menú principal -> capítulos -> detalle. Cada botón con data-ir lleva a otra pantalla.
+    const pantallaDeLaTv = document.querySelector('#pantalla');
+    const todasLasVistas = [...pantallaDeLaTv.querySelectorAll('.vista')];
+
+    /** Muestra solo la pantalla pedida, con una entrada que depende de si vas hacia adelante o hacia atrás. */
+    function irAVista(idDeLaVista, sentido) {
+      todasLasVistas.forEach((vista) => {
+        vista.hidden = vista.id !== idDeLaVista;
+        vista.classList.remove('entra-adelante', 'entra-atras');
+      });
+      const vistaActual = document.getElementById(idDeLaVista);
+      void vistaActual.offsetWidth; // reinicia la animación aunque se repita
+      vistaActual.classList.add(sentido > 0 ? 'entra-adelante' : 'entra-atras');
+      // El foco pasa a la primera opción para poder seguir con el teclado
+      const primeraOpcion = vistaActual.querySelector('[data-ir]:not([disabled]):not(.volver)') || vistaActual.querySelector('[data-ir]:not([disabled])');
+      if (primeraOpcion) primeraOpcion.focus({ preventScroll: true });
+    }
+
+    /** Devuelve la pantalla que se está viendo ahora. */
+    const vistaVisible = () => todasLasVistas.find((vista) => !vista.hidden);
+
+    pantallaDeLaTv.addEventListener('click', (evento) => {
+      const boton = evento.target.closest('[data-ir]');
+      if (!boton || boton.disabled) return;
+      irAVista(boton.dataset.ir, Number(boton.dataset.sentido));
+    });
+
+    // Teclado: flechas para moverte entre opciones, Esc o Backspace para volver
+    document.addEventListener('keydown', (evento) => {
+      const vista = vistaVisible();
+      if (!vista) return;
+      if (evento.key === 'Escape' || evento.key === 'Backspace') {
+        const botonVolver = vista.querySelector('.volver');
+        if (botonVolver && document.activeElement.tagName !== 'INPUT') { evento.preventDefault(); botonVolver.click(); }
+        return;
+      }
+      const hacia = ['ArrowDown', 'ArrowRight'].includes(evento.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(evento.key) ? -1 : 0;
+      if (!hacia) return;
+      const opciones = [...vista.querySelectorAll('button:not([disabled]), a.dvd-play')];
+      const posicion = opciones.indexOf(document.activeElement);
+      if (posicion === -1) { opciones[0]?.focus(); evento.preventDefault(); return; }
+      evento.preventDefault();
+      opciones[(posicion + hacia + opciones.length) % opciones.length].focus();
+    });
+
+    irAVista('vista-menu', 1);
+  </script>
+</body>
+</html>

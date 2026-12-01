@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comunidad e historia · propuesta 5: estantería de cajas de DVD en 3D</title>
+  <meta name="description" content="Propuesta 5 de diseño para la sección Comunidad e historia de la web de Gaucho: estantería de cajas de DVD en 3D.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Propuesta para "Comunidad e historia". Mismo look que la web (src/styles/global.css). Spec: specs/comunidadPropuestas.md */
+    :root {
+      --gaucho-taller: #0B0F14;
+      --gaucho-azul-omnibot: #0A2B46;
+      --gaucho-azul-tinta: #133A51;
+      --gaucho-crema-tomy: #F4E2C4;
+      --gaucho-crema-sucio: #E8C69D;
+      --gaucho-rojo-ojos: #F3462E;
+      --gaucho-rojo-glow: #FF6A55;
+      --gaucho-sol: #EAA540;
+      --gaucho-celeste: #74ACDF;
+      --gaucho-naranja-sunset: #F28409;
+      --gaucho-marron-sombrero: #523823;
+      --gaucho-noche: #000320;
+
+      --superficie-carta: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+      --borde-suave: color-mix(in srgb, var(--gaucho-marron-sombrero) 40%, transparent);
+      --puntitos-de-tinta: color-mix(in srgb, var(--gaucho-marron-sombrero) 15%, transparent);
+      --texto-tenue: var(--gaucho-marron-sombrero);
+      --tipografia-texto: "Geist", Arial, sans-serif;
+      --tipografia-mono: "Geist Mono", ui-monospace, monospace;
+      --tipografia-condensada: "Anton", "Arial Narrow", sans-serif;
+      --radio-panel: 27px;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; padding: 10px;
+      background-color: var(--gaucho-crema-tomy);
+      background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px);
+      background-size: 5px 7px;
+      color: var(--gaucho-azul-omnibot);
+      font-family: var(--tipografia-texto); font-size: 17px; line-height: 1.35; letter-spacing: -0.01em;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--gaucho-rojo-ojos); outline-offset: 3px; }
+    .etiqueta { font-family: var(--tipografia-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .enlace { text-decoration: underline; text-decoration-color: var(--gaucho-rojo-ojos); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .enlace:hover { text-decoration-color: var(--gaucho-azul-omnibot); }
+    .panel-claro {
+      max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px;
+      border-radius: var(--radio-panel); border: 1px solid var(--gaucho-marron-sombrero);
+      background: var(--gaucho-crema-tomy); color: var(--gaucho-azul-omnibot);
+    }
+    .panel-encabezado { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 56px; }
+    .panel-encabezado span:nth-child(2) { display: none; }
+    .panel-titulo { font-size: clamp(34px, 6vw, 54px); font-weight: 500; line-height: 1.02; letter-spacing: -0.04em; margin: 0 0 36px; }
+    .panel-titulo span { color: var(--texto-tenue); display: block; }
+    .subtitulo { margin: 0 0 16px; font-weight: 400; color: var(--texto-tenue); }
+    .foto-pendiente { border-style: dashed; background: transparent; color: var(--texto-tenue); text-align: center; }
+    .foto-pendiente p { margin: 0; }
+    @media (min-width: 760px) {
+      body { padding: 14px; }
+      .panel-claro { padding: 24px 24px 48px; }
+      .panel-encabezado span:nth-child(2) { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    .filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .filtro { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--gaucho-marron-sombrero); background: transparent; font-size: 15px; }
+    .filtro:hover { background: var(--gaucho-crema-sucio); }
+    .filtro[aria-pressed="true"] { background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy); }
+
+    /* ---------- Escenario 3D: las cajas se acomodan en perspectiva ---------- */
+    .estanteria { --ancho-caja: clamp(190px, 56vw, 250px); position: relative; margin-inline: -16px; padding-top: 10px; overflow: hidden; }
+    .escenario { position: relative; height: calc(var(--ancho-caja) * 1.4 + 44px); perspective: 1100px; perspective-origin: 50% 40%; touch-action: pan-y; user-select: none; cursor: grab; outline-offset: -4px; }
+    .escenario.arrastrando { cursor: grabbing; }
+    .caja {
+      position: absolute; left: 50%; top: 14px; width: var(--ancho-caja); aspect-ratio: 5 / 7; padding: 0; border: 0; background: none;
+      transform-style: preserve-3d; transform: translateX(-50%); transition: none;
+    }
+    .caja-frente {
+      position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 5px 10px 10px 5px;
+      border-left: 12px solid var(--gaucho-taller); background: var(--gaucho-crema-tomy);
+      box-shadow: 0 18px 28px -14px color-mix(in srgb, var(--gaucho-taller) 70%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--gaucho-marron-sombrero) 35%, transparent);
+    }
+    /* Brillo de plástico sobre la tapa */
+    .caja-frente::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, color-mix(in srgb, var(--gaucho-crema-tomy) 38%, transparent) 0%, transparent 32%, transparent 62%, color-mix(in srgb, var(--gaucho-crema-tomy) 16%, transparent) 100%); }
+    .caja-tira { display: block; padding: 7px 12px; background: var(--gaucho-taller); color: var(--gaucho-crema-tomy); }
+    .caja-historia .caja-tira { border-bottom: 3px solid var(--gaucho-celeste); }
+    .caja-pelis .caja-tira { border-bottom: 3px solid var(--gaucho-rojo-ojos); }
+    .caja-arte .caja-tira { border-bottom: 3px solid var(--gaucho-sol); }
+    .caja-grande { flex: 1; display: grid; place-items: center; padding: 8px; font-family: var(--tipografia-condensada); font-size: 76px; line-height: 0.9; text-transform: uppercase; color: var(--gaucho-azul-tinta); text-align: center; }
+    .caja-pelis .caja-frente { background: var(--gaucho-azul-omnibot); }
+    .caja-pelis .caja-grande { color: var(--gaucho-sol); font-size: 66px; }
+    .caja-pelis .caja-nombre { color: var(--gaucho-crema-tomy); }
+    .caja-foto { position: relative; flex: 1; min-height: 0; display: block; background: var(--gaucho-azul-omnibot); }
+    .caja-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .caja-foto.foto-pendiente { display: grid; place-items: center; margin: 10px; border: 2px dashed var(--borde-suave); background: transparent; color: var(--texto-tenue); text-align: center; }
+    .caja-nombre { display: block; padding: 10px 12px 12px; font-weight: 500; font-size: 16px; line-height: 1.1; letter-spacing: -0.02em; text-align: left; }
+
+    /* El estante: una tabla de madera con la sombra de las cajas */
+    .tabla-del-estante { height: 22px; margin: -18px 18px 0; border-radius: 4px; background: linear-gradient(var(--gaucho-marron-sombrero), color-mix(in srgb, var(--gaucho-marron-sombrero) 70%, var(--gaucho-taller))); box-shadow: 0 16px 20px -10px color-mix(in srgb, var(--gaucho-taller) 55%, transparent); position: relative; z-index: 0; }
+
+    .estanteria-controles { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 18px 0 8px; }
+    .boton-redondo { width: 52px; height: 52px; margin-right: 6px; border: 1px solid var(--gaucho-marron-sombrero); border-radius: 999px; background: var(--gaucho-crema-sucio); font-size: 18px; }
+    .boton-redondo:hover { background: var(--gaucho-sol); }
+    .boton-redondo:disabled { opacity: 0.45; cursor: not-allowed; }
+    .contador { margin: 0; color: var(--texto-tenue); }
+
+    /* ---------- Ficha del elemento del centro ---------- */
+    .fichas { min-height: 200px; margin-top: 8px; padding: 22px; border-radius: 20px; border: 1px solid var(--borde-suave); background: var(--superficie-carta); }
+    .ficha[hidden] { display: none; }
+    .ficha { display: grid; gap: 8px; justify-items: start; }
+    .ficha p { margin: 0; }
+    .ficha-grupo { color: var(--texto-tenue); }
+    .ficha-titulo { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.04; }
+    .ficha-texto { font-size: 19px; max-width: 54ch; }
+    .dvd-play { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 13px 24px; border-radius: 999px; background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); font-weight: 500; }
+    .dvd-play:hover { background: var(--gaucho-rojo-glow); }
+
+    @media (min-width: 760px) {
+      .estanteria { margin-inline: -24px; }
+      .estanteria { --ancho-caja: 260px; }
+      .fichas { padding: 28px 34px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .caja { transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease; }
+      .escenario.arrastrando .caja { transition: none; }
+      .ficha:not([hidden]) { animation: aparece 0.35s ease; }
+      @keyframes aparece { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    }
+  </style>
+</head>
+<body>
+  <section class="panel-claro" id="comunidad" aria-labelledby="comunidad-titulo">
+    <div class="panel-encabezado etiqueta">
+      <span>Mi gente</span>
+      <span>Pelis, juegos y arte que me hicieron</span>
+      <span>Desde agosto de 2026</span>
+    </div>
+    <h2 class="panel-titulo" id="comunidad-titulo">Comunidad e historia.<span>Lo que se armó alrededor de un robot chiquito.</span></h2>
+
+    <div class="filtros" role="group" aria-label="Saltar a un grupo">
+      <button type="button" class="filtro" data-grupo="historia" aria-pressed="true">Historia</button>
+      <button type="button" class="filtro" data-grupo="pelis" aria-pressed="false">Pelis y juegos</button>
+      <button type="button" class="filtro" data-grupo="arte" aria-pressed="false">Arte</button>
+    </div>
+
+    <div class="estanteria">
+      <div class="escenario" id="escenario" tabindex="0" aria-label="Estantería de cajas de DVD: deslizá o usá las flechas">
+          <button type="button" class="caja caja-historia" data-i="0" aria-label="SLA Live, Ep. 10.">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Historia</span><span class="caja-grande" aria-hidden="true">12/08</span><span class="caja-nombre">SLA Live, Ep. 10.</span></span>
+          </button>
+          <button type="button" class="caja caja-historia" data-i="1" aria-label="Gaucho: El Origen.">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Historia</span><span class="caja-grande" aria-hidden="true">18/08</span><span class="caja-nombre">Gaucho: El Origen.</span></span>
+          </button>
+          <button type="button" class="caja caja-historia" data-i="2" aria-label="Gaucho Adventures">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Historia</span><span class="caja-grande" aria-hidden="true">26/08</span><span class="caja-nombre">Gaucho Adventures</span></span>
+          </button>
+          <button type="button" class="caja caja-historia" data-i="3" aria-label="Misión Despertar.">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Historia</span><span class="caja-grande" aria-hidden="true">10/09</span><span class="caja-nombre">Misión Despertar.</span></span>
+          </button>
+          <button type="button" class="caja caja-historia" data-i="4" aria-label="Gauchomentary, Ep. 1.">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Historia</span><span class="caja-grande" aria-hidden="true">30/10</span><span class="caja-nombre">Gauchomentary, Ep. 1.</span></span>
+          </button>
+          <button type="button" class="caja caja-pelis" data-i="5" aria-label="Gaucho: El Origen">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Pelis y juegos</span><span class="caja-grande" aria-hidden="true">PELI</span><span class="caja-nombre">Gaucho: El Origen</span></span>
+          </button>
+          <button type="button" class="caja caja-pelis" data-i="6" aria-label="Gauchomentary">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Pelis y juegos</span><span class="caja-grande" aria-hidden="true">DOC</span><span class="caja-nombre">Gauchomentary</span></span>
+          </button>
+          <button type="button" class="caja caja-pelis" data-i="7" aria-label="Gaucho Adventures">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Pelis y juegos</span><span class="caja-grande" aria-hidden="true">JUEGO</span><span class="caja-nombre">Gaucho Adventures</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="8" aria-label="Gaucho Adventures">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto"><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_adventures_juego_sega_gonzalo_martinese.png" alt="Portada estilo Sega Genesis de Gaucho Adventures, con Gaucho cowboy" loading="lazy" draggable="false"></span><span class="caja-nombre">Gaucho Adventures</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="9" aria-label="Press start">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto"><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_junto_a_tv_gaucho_adventures_press_start.png" alt="Gaucho al lado de un televisor con la pantalla PRESS START" loading="lazy" draggable="false"></span><span class="caja-nombre">Press start</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="10" aria-label="San Gaucho">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto"><img src="../../../../assets/Gaucho/fotitos/arte/san_gaucho_estampita_patrono_del_codigo.jpeg" alt="Estampita de San Gaucho, patrono del código y los fierros, con la bandera argentina" loading="lazy" draggable="false"></span><span class="caja-nombre">San Gaucho</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="11" aria-label="La creación del Gaucho">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto"><img src="../../../../assets/Gaucho/fotitos/arte/la_creacion_del_gaucho_dibujo_facundo_burgos.png" alt="Dibujo a birome azul titulado La creación del Gaucho" loading="lazy" draggable="false"></span><span class="caja-nombre">La creación del Gaucho</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="12" aria-label="GauchoStudio">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto"><img src="../../../../assets/Gaucho/fotitos/render3d/gaucho_studio_render_3d_sombrero_pajilla_poncho_y_escopeta.png" alt="Render 3D de Gaucho con sombrero de paja, poncho marrón y una escopeta roja" loading="lazy" draggable="false"></span><span class="caja-nombre">GauchoStudio</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="13" aria-label="Merch oficial">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto"><img src="../../../../assets/Gaucho/fotitos/arte/merch_oficial_gaucho_omnibot_tomy_1984.png" alt="Póster de merch oficial de Gaucho, Omnibot TOMY 1984, con rayas de colores" loading="lazy" draggable="false"></span><span class="caja-nombre">Merch oficial</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="14" aria-label="Pixel art">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto"><img src="../../../../assets/Gaucho/fotitos/arte/gaucho_pixel_art_sombrero_y_saco.png" alt="Retrato en pixel art de Gaucho con sombrero y saco marrón" loading="lazy" draggable="false"></span><span class="caja-nombre">Pixel art</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="15" aria-label="Do it for him">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto"><img src="../../../../assets/Gaucho/fotitos/arte/do_it_for_him_thecualcaexperience.png" alt="Tarjeta azul con Gaucho y el texto do it for him, sobre un escritorio de programador" loading="lazy" draggable="false"></span><span class="caja-nombre">Do it for him</span></span>
+          </button>
+          <button type="button" class="caja caja-arte" data-i="16" aria-label="Mavi y la chinita">
+            <span class="caja-frente"><span class="caja-tira etiqueta">Arte</span><span class="caja-foto foto-pendiente"><span class="etiqueta">Falta la foto</span></span><span class="caja-nombre">Mavi y la chinita</span></span>
+          </button>
+      </div>
+      <div class="tabla-del-estante" aria-hidden="true"></div>
+    </div>
+
+    <div class="estanteria-controles">
+      <div class="flechas">
+        <button type="button" class="boton-redondo" id="anterior" aria-label="Anterior">←</button>
+        <button type="button" class="boton-redondo" id="siguiente" aria-label="Siguiente">→</button>
+      </div>
+      <p class="contador etiqueta" id="contador" role="status">1 / 17</p>
+    </div>
+
+    <div class="fichas" aria-live="polite">
+        <div class="ficha" data-i="0" hidden>
+          <p class="ficha-grupo etiqueta">Mi historia, versión corta</p>
+          <p class="ficha-etiqueta etiqueta"><time datetime="2026-08-12">12/08/2026</time></p>
+          <h3 class="ficha-titulo">SLA Live, Ep. 10.</h3>
+          <p class="ficha-texto">Con Sofi contamos desde Paisanos cómo y por qué me recuperaron.</p>
+          
+          <a class="dvd-play" href="https://x.com/search?q=Hackware%20paisanos&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="1" hidden>
+          <p class="ficha-grupo etiqueta">Mi historia, versión corta</p>
+          <p class="ficha-etiqueta etiqueta"><time datetime="2026-08-18">18/08/2026</time></p>
+          <h3 class="ficha-titulo">Gaucho: El Origen.</h3>
+          <p class="ficha-texto">Mi precuela oficial (o… más o menos). 40 mil visualizaciones.</p>
+          
+          <a class="dvd-play" href="https://x.com/nays1_/status/2089865919849812091" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="2" hidden>
+          <p class="ficha-grupo etiqueta">Mi historia, versión corta</p>
+          <p class="ficha-etiqueta etiqueta"><time datetime="2026-08-26">26/08/2026</time></p>
+          <h3 class="ficha-titulo">Gaucho Adventures</h3>
+          <p class="ficha-texto">Mi juego corre en una Retropie y se juega en las ofis de Paisanos.</p>
+          
+          <a class="dvd-play" href="https://x.com/search?q=%22Gaucho%20Adventures%22&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="3" hidden>
+          <p class="ficha-grupo etiqueta">Mi historia, versión corta</p>
+          <p class="ficha-etiqueta etiqueta"><time datetime="2026-09-10">10/09/2026</time></p>
+          <h3 class="ficha-titulo">Misión Despertar.</h3>
+          <p class="ficha-texto">El proyecto de Notion donde documentaron cómo un Omnibot de 1984 terminó siendo yo.</p>
+          
+          <a class="dvd-play" href="https://x.com/search?q=from%3Asvfonx%20gaucho&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="4" hidden>
+          <p class="ficha-grupo etiqueta">Mi historia, versión corta</p>
+          <p class="ficha-etiqueta etiqueta"><time datetime="2026-10-30">30/10/2026</time></p>
+          <h3 class="ficha-titulo">Gauchomentary, Ep. 1.</h3>
+          <p class="ficha-texto">El documental de SLA TV sobre mi vida: por fin una producción donde el protagonista tiene ruedas y opiniones.</p>
+          
+          <a class="dvd-play" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="5" hidden>
+          <p class="ficha-grupo etiqueta">Mis pelis y mis juegos</p>
+          <p class="ficha-etiqueta etiqueta">Mi peli · 18/08/2026</p>
+          <h3 class="ficha-titulo">Gaucho: El Origen</h3>
+          <p class="ficha-texto">La historia oficial (o… más o menos) de cómo llegué a la oficina. La dirigió y publicó Nahue, de Paisanos.</p>
+          
+          <a class="dvd-play" href="https://x.com/nays1_/status/2089479891246813296" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="6" hidden>
+          <p class="ficha-grupo etiqueta">Mis pelis y mis juegos</p>
+          <p class="ficha-etiqueta etiqueta">Mi documental · 30/10/2026</p>
+          <h3 class="ficha-titulo">Gauchomentary</h3>
+          <p class="ficha-texto">El documental de SLA TV sobre mi vida. Episodio 1: "El robot que cobró vida".</p>
+          
+          <a class="dvd-play" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="7" hidden>
+          <p class="ficha-grupo etiqueta">Mis pelis y mis juegos</p>
+          <p class="ficha-etiqueta etiqueta">Mi juego · Sega Megadrive</p>
+          <h3 class="ficha-titulo">Gaucho Adventures</h3>
+          <p class="ficha-texto">Mi juego para Sega Megadrive. Lo hizo Gonzalo Martinese con SGDK, el kit de desarrollo de Sega. Se juega en la oficina y pronto en cartucho.</p>
+          
+          <a class="dvd-play" href="https://x.com/search?q=%22Gaucho%20Adventures%22&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="8" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Mi portada · Gonzalo Martinese</p>
+          <h3 class="ficha-titulo">Gaucho Adventures</h3>
+          
+          
+          
+        </div>
+        <div class="ficha" data-i="9" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Dale, jugá · En la ofi</p>
+          <h3 class="ficha-titulo">Press start</h3>
+          
+          
+          
+        </div>
+        <div class="ficha" data-i="10" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Mi estampita · Patrono del código</p>
+          <h3 class="ficha-titulo">San Gaucho</h3>
+          
+          
+          
+        </div>
+        <div class="ficha" data-i="11" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Me dibujó a birome · Facundo Burgos</p>
+          <h3 class="ficha-titulo">La creación del Gaucho</h3>
+          
+          
+          
+        </div>
+        <div class="ficha" data-i="12" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Me renderizaron · Versión chaqueña</p>
+          <h3 class="ficha-titulo">GauchoStudio</h3>
+          
+          
+          <a class="dvd-play" href="https://gaucho-studio.vercel.app" target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>
+        </div>
+        <div class="ficha" data-i="13" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Mi póster · 11/09/2026</p>
+          <h3 class="ficha-titulo">Merch oficial</h3>
+          
+          
+          
+        </div>
+        <div class="ficha" data-i="14" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Mi retrato 16-bit · Sombrero y saco</p>
+          <h3 class="ficha-titulo">Pixel art</h3>
+          
+          
+          
+        </div>
+        <div class="ficha" data-i="15" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Mi tarjeta · @thecualcaexperience</p>
+          <h3 class="ficha-titulo">Do it for him</h3>
+          
+          
+          
+        </div>
+        <div class="ficha" data-i="16" hidden>
+          <p class="ficha-grupo etiqueta">Lo que me dibujaron, renderizaron y estamparon</p>
+          <p class="ficha-etiqueta etiqueta">Estampita · Falta la foto</p>
+          <h3 class="ficha-titulo">Mavi y la chinita</h3>
+          
+          <p class="ficha-texto">Acá va la foto con la chinita (todavía no está)</p>
+          
+        </div>
+    </div>
+  </section>
+
+  <script>
+    'use strict';
+    // Estantería de DVD: las cajas se acomodan en 3D alrededor de la que está al centro.
+    const ANGULO_DE_LAS_CAJAS_LATERALES = 52;   // grados que giran las cajas de los costados
+    const PROFUNDIDAD_POR_CAJA_EN_PX = 95;      // cuánto se alejan hacia el fondo
+    const CAJAS_VISIBLES_A_CADA_LADO = 4;
+    const DISTANCIA_PARA_CAMBIAR_DE_CAJA_EN_PX = 45;
+
+    const escenario = document.querySelector('#escenario');
+    const cajas = [...escenario.querySelectorAll('.caja')];
+    const fichas = [...document.querySelectorAll('.ficha')];
+    const botonAnterior = document.querySelector('#anterior');
+    const botonSiguiente = document.querySelector('#siguiente');
+    const contador = document.querySelector('#contador');
+    const botonesDeGrupo = [...document.querySelectorAll('.filtro')];
+    let cajaDelCentro = 0;
+
+    // La primera caja de cada grupo, para los botones de salto
+    const primeraCajaDeCadaGrupo = {};
+    cajas.forEach((caja, i) => {
+      const grupo = ['historia', 'pelis', 'arte'].find((nombre) => caja.classList.contains('caja-' + nombre));
+      if (!(grupo in primeraCajaDeCadaGrupo)) primeraCajaDeCadaGrupo[grupo] = i;
+    });
+
+    /** Acomoda cada caja en 3D según su distancia a la del centro. */
+    function acomodarCajas() {
+      const anchoDeUnaCaja = cajas[0].offsetWidth;
+      const huecoAlCentro = anchoDeUnaCaja * 0.62;
+      const separacion = anchoDeUnaCaja * 0.2;
+      cajas.forEach((caja, i) => {
+        const distancia = i - cajaDelCentro;
+        const lejania = Math.abs(distancia);
+        const lado = Math.sign(distancia);
+        const x = lado === 0 ? 0 : lado * (huecoAlCentro + (lejania - 1) * separacion);
+        const giro = -lado * ANGULO_DE_LAS_CAJAS_LATERALES;
+        caja.style.transform = 'translateX(calc(-50% + ' + x + 'px)) translateZ(' + (-lejania * PROFUNDIDAD_POR_CAJA_EN_PX) + 'px) rotateY(' + giro + 'deg)';
+        caja.style.zIndex = String(100 - lejania);
+        const visible = lejania <= CAJAS_VISIBLES_A_CADA_LADO;
+        caja.style.opacity = visible ? String(1 - lejania * 0.14) : '0';
+        caja.style.pointerEvents = visible ? 'auto' : 'none';
+        caja.tabIndex = lejania === 0 ? 0 : -1;
+        caja.setAttribute('aria-current', String(lejania === 0));
+      });
+    }
+
+    /** Muestra la ficha de la caja del centro, el contador y el grupo activo. */
+    function actualizarFicha() {
+      fichas.forEach((ficha, i) => { ficha.hidden = i !== cajaDelCentro; });
+      contador.textContent = (cajaDelCentro + 1) + ' / ' + cajas.length;
+      botonAnterior.disabled = cajaDelCentro === 0;
+      botonSiguiente.disabled = cajaDelCentro === cajas.length - 1;
+      const grupoActual = ['historia', 'pelis', 'arte'].find((nombre) => cajas[cajaDelCentro].classList.contains('caja-' + nombre));
+      botonesDeGrupo.forEach((boton) => boton.setAttribute('aria-pressed', String(boton.dataset.grupo === grupoActual)));
+    }
+
+    /** Lleva la caja pedida al centro. */
+    function irACaja(indice) {
+      cajaDelCentro = Math.min(Math.max(indice, 0), cajas.length - 1);
+      acomodarCajas();
+      actualizarFicha();
+    }
+
+    botonAnterior.addEventListener('click', () => irACaja(cajaDelCentro - 1));
+    botonSiguiente.addEventListener('click', () => irACaja(cajaDelCentro + 1));
+    botonesDeGrupo.forEach((boton) => boton.addEventListener('click', () => irACaja(primeraCajaDeCadaGrupo[boton.dataset.grupo])));
+    // Tocar una caja de los costados la trae al centro
+    cajas.forEach((caja, i) => caja.addEventListener('click', () => { if (!seArrastro) irACaja(i); }));
+    escenario.addEventListener('keydown', (evento) => {
+      if (evento.key === 'ArrowRight') { evento.preventDefault(); irACaja(cajaDelCentro + 1); }
+      if (evento.key === 'ArrowLeft') { evento.preventDefault(); irACaja(cajaDelCentro - 1); }
+    });
+    cajas.forEach((caja) => caja.addEventListener('keydown', (evento) => {
+      if (evento.key === 'ArrowRight') { evento.preventDefault(); irACaja(cajaDelCentro + 1); cajas[cajaDelCentro].focus(); }
+      if (evento.key === 'ArrowLeft') { evento.preventDefault(); irACaja(cajaDelCentro - 1); cajas[cajaDelCentro].focus(); }
+    }));
+
+    // ---- Deslizar con el mouse o el dedo ----
+    let inicioDelArrastre = null;
+    let seArrastro = false;
+    escenario.addEventListener('pointerdown', (evento) => { inicioDelArrastre = { x: evento.clientX, centro: cajaDelCentro }; seArrastro = false; });
+    window.addEventListener('pointermove', (evento) => {
+      if (!inicioDelArrastre) return;
+      const recorrido = evento.clientX - inicioDelArrastre.x;
+      if (Math.abs(recorrido) > DISTANCIA_PARA_CAMBIAR_DE_CAJA_EN_PX) {
+        seArrastro = true;
+        escenario.classList.add('arrastrando');
+        // Cada tanto de recorrido avanza una caja (arrastrar a la izquierda trae las siguientes)
+        const cajasRecorridas = Math.round(-recorrido / (cajas[0].offsetWidth * 0.5));
+        const destino = inicioDelArrastre.centro + cajasRecorridas;
+        if (destino !== cajaDelCentro) irACaja(destino);
+      }
+    });
+    const terminarArrastre = () => { inicioDelArrastre = null; escenario.classList.remove('arrastrando'); setTimeout(() => { seArrastro = false; }, 0); };
+    window.addEventListener('pointerup', terminarArrastre);
+    window.addEventListener('pointercancel', terminarArrastre);
+
+    window.addEventListener('resize', acomodarCajas);
+    irACaja(0);
+  </script>
+</body>
+</html>
