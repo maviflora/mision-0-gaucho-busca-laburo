@@ -11,6 +11,10 @@ Producir 6 diseños de un mousepad de Gaucho para mandar a imprimir. Todos compa
 - Margen de seguridad: 3 cm (2,5 % del ancho) hacia adentro, sin texto ni detalles importantes. Sangrado: el fondo de cómic llega hasta el borde.
 - Zonas de uso: el teclado ocupa la parte baja de la izquierda y el mouse se mueve a la derecha. El personaje principal va en el centro o centro-derecha. Los easter eggs chicos se reparten por todo el lienzo para que se descubran de a poco.
 
+## Subir el arte a notmid.ar
+
+El editor de https://notmid.ar/paginas/crea-tu-mousepad corta el pad con esquinas redondeadas, así que un borde de papel gastado en la imagen queda a la vista. Para el diseño 3 oficial, `python tools/recortarBordeMousepad.py` genera `docs/mousepad/resultados/disenio3_realista_oficial_notmid.png`: sin el borde (16 px por lado) y en 2:1 exacto (1710 x 855). Esa es la que se sube al editor.
+
 ## Estilos
 
 | N | Estilo | Base visual |

@@ -89,3 +89,5 @@ npm test           # construye y corre todos los tests
 
 - Base de datos relacional (Postgres): va en una etapa siguiente, con su propia spec. Astro deja la puerta abierta (rutas de API + adaptador de Vercel).
 - Optimizar las imágenes con `astro:assets`: se puede hacer después; hoy se sirven tal cual para no cambiar cómo se ven.
+
+Actualización del 01/12/2026: la base de datos y la entrevista por videollamada tienen su propia spec en [`specs/entrevistaVideollamada.md`](entrevistaVideollamada.md).

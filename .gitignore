@@ -8,3 +8,10 @@ dist/
 
 # Derivado: fotos que copia scripts/sincronizarAssets.mjs desde assets/ (ver specs/migracionAstro.md)
 public/assets/
+
+# Secretos locales (claves de Neon y Gemini): nunca se suben
+.env
+.env.*
+!.env.example
+.vercel/
+.neon

@@ -35,3 +35,5 @@ export const fotoDeLaChinita = fotos.chinita;
 export const fotoDelContacto = fotos.render;
 /** Foto de la llamada de la entrevista. */
 export const fotoDeLaLlamada = fotos.neon;
+/** Foto de Gaucho que ocupa todo el tile de la videollamada de la entrevista (la de la campera de cuero). */
+export const fotoDeLaVideollamada = fotos.campera;

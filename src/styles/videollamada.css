@@ -1,0 +1,155 @@
+/* Videollamada con Gaucho (sección #entrevista): sala oscura con el tile de Gaucho a pantalla completa,
+   barra de controles abajo y panel de chat. Mobile first; todos los colores salen de los tokens de global.css.
+   Los estados los maneja src/scripts/entrevista.js con data-fase y data-subestado en #sala-videollamada.
+   Spec: specs/videollamadaGaucho.md */
+
+/* ---------- La sala ---------- */
+.sala {
+  position: relative;
+  height: 88svh;
+  min-height: 560px;
+  margin: 0 12px;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background: var(--gaucho-taller);
+  color: var(--gaucho-crema-tomy);
+}
+.escenario-sala { position: absolute; inset: 0 0 72px; }
+.tile-gaucho, .tile-cv { position: absolute; inset: 0; overflow: hidden; background: var(--gaucho-azul-omnibot); }
+.tile-cv { z-index: 2; }
+.tile-cv img { object-fit: contain; background: var(--gaucho-crema-tomy); }
+.tile-cv[hidden] { display: none; }
+.nombre-participante {
+  position: absolute; left: 16px; bottom: 16px; z-index: 1;
+  padding: 6px 12px; border-radius: 8px;
+  background: color-mix(in srgb, var(--gaucho-taller) 55%, transparent);
+  font-size: 14px; font-weight: 500;
+}
+
+/* Anillo que pulsa cuando Gaucho habla (y respira despacio cuando piensa) */
+.anillo-voz {
+  position: absolute; left: 50%; top: 50%; z-index: 1;
+  width: 40%; aspect-ratio: 1; min-width: 160px; transform: translate(-50%, -50%);
+  border: 3px solid var(--gaucho-sol); border-radius: 50%;
+  opacity: 0; pointer-events: none;
+}
+.sala[data-subestado="hablando"] .anillo-voz { opacity: 1; animation: pulso-de-voz 1.1s ease-in-out infinite; }
+.sala[data-subestado="pensando"] .anillo-voz { opacity: 0.7; border-color: var(--gaucho-celeste); animation: pulso-de-voz 2.4s ease-in-out infinite; }
+.sala[data-subestado="escuchando"] .anillo-voz { opacity: 0.25; border-color: var(--gaucho-celeste); }
+@keyframes pulso-de-voz {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.92); }
+  50% { transform: translate(-50%, -50%) scale(1.08); }
+}
+
+/* Subtítulos (CC) y aviso de tiempo */
+.subtitulos {
+  position: absolute; left: 50%; bottom: 64px; z-index: 1; transform: translateX(-50%);
+  max-width: min(90%, 640px); padding: 8px 14px; border-radius: 8px; text-align: center;
+  background: color-mix(in srgb, var(--gaucho-taller) 78%, transparent); font-size: 16px;
+}
+.subtitulos[hidden], .aviso-de-tiempo[hidden], .detalles-llamada[hidden] { display: none; }
+.aviso-de-tiempo {
+  position: absolute; top: 16px; left: 50%; z-index: 3; transform: translateX(-50%);
+  max-width: 90%; padding: 10px 16px; border-radius: 999px; text-align: center;
+  background: var(--gaucho-sol); color: var(--gaucho-taller); font-size: 14px; font-weight: 600;
+}
+
+/* ---------- Capas según la fase: lobby, conectando y terminada tapan el tile con un velo ---------- */
+.capa {
+  position: absolute; inset: 0; z-index: 4; display: none; place-items: center; padding: 16px; overflow-y: auto;
+  background: color-mix(in srgb, var(--gaucho-taller) 72%, transparent);
+  backdrop-filter: blur(6px);
+}
+.sala[data-fase="lobby"] .capa-lobby,
+.sala[data-fase="conectando"] .capa-conectando,
+.sala[data-fase="terminada"] .capa-terminada { display: grid; }
+.tarjeta-sala {
+  display: grid; gap: 12px; width: min(100%, 420px); padding: 24px; border-radius: var(--radio);
+  background: var(--gaucho-crema-tomy); color: var(--gaucho-taller);
+}
+.tarjeta-sala h3 { font-size: 20px; font-weight: 600; }
+.tarjeta-sala label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
+.tarjeta-sala input:not([type="checkbox"]) {
+  min-height: 44px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--borde); background: var(--fondo);
+}
+.consentimiento { grid-template-columns: 24px 1fr; align-items: start; gap: 10px; font-weight: 400; line-height: 1.4; }
+.consentimiento input { width: 24px; height: 24px; margin: 0; }
+.error-campo, .error-general { min-height: 0; font-size: 13px; font-weight: 500; color: var(--gaucho-taller); }
+.error-campo:not(:empty)::before, .error-general::before { content: "! "; font-weight: 700; }
+.error-campo:empty::before { content: none; }
+.error-general { padding: 10px 12px; border-radius: 12px; background: var(--gaucho-sol); }
+.error-general[hidden] { display: none; }
+.mensaje-grande { font-size: 24px; font-weight: 500; text-align: center; }
+
+/* ---------- Barra inferior: hora | sala, controles al centro, info a la derecha ---------- */
+.barra-de-controles {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: 72px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px;
+  background: var(--gaucho-taller);
+}
+.barra-izquierda { display: none; align-items: center; gap: 10px; font-size: 14px; }
+.barra-centro, .barra-derecha { display: flex; align-items: center; gap: 8px; }
+.barra-centro { flex: 1; justify-content: center; }
+.barra-derecha { display: none; }
+.separador { opacity: 0.5; }
+.boton-icono {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--gaucho-crema-tomy) 14%, var(--gaucho-taller)); color: var(--gaucho-crema-tomy);
+}
+.boton-icono:not(:disabled):hover { background: color-mix(in srgb, var(--gaucho-crema-tomy) 26%, var(--gaucho-taller)); }
+.boton-icono[aria-pressed="true"] { background: var(--gaucho-celeste); color: var(--gaucho-taller); }
+.boton-icono:disabled { opacity: 0.4; cursor: not-allowed; }
+.boton-cortar { min-width: 60px; background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); }
+.boton-cortar:not(:disabled):hover { background: var(--gaucho-rojo-glow); }
+.icono-texto { font-size: 13px; font-weight: 700; }
+.contador { position: absolute; top: 2px; right: 0; padding: 0 5px; border-radius: 999px; background: var(--gaucho-sol); color: var(--gaucho-taller); font-size: 11px; font-weight: 700; }
+.sala:focus-within :focus-visible, .sala :focus-visible { outline: 2px solid var(--gaucho-celeste); outline-offset: 3px; }
+/* Fuera de la llamada los controles no hacen nada: se ven apagados */
+.sala:not([data-fase="enLlamada"]):not([data-fase="modoRespaldo"]) .barra-centro { opacity: 0.45; }
+.detalles-llamada {
+  position: absolute; left: 12px; right: 12px; bottom: 84px; z-index: 6; padding: 12px 16px; border-radius: 12px;
+  background: var(--gaucho-crema-tomy); color: var(--gaucho-taller); font-size: 14px;
+}
+
+/* ---------- Panel de chat: en celu es una hoja que cubre la sala ---------- */
+.panel-chat {
+  position: fixed; inset: 12px 12px 88px; z-index: 40; display: flex; flex-direction: column; gap: 12px;
+  padding: 16px; border-radius: var(--radio); background: var(--gaucho-crema-tomy); color: var(--gaucho-taller);
+}
+.panel-chat[hidden] { display: none; }
+.panel-chat header { display: flex; align-items: center; justify-content: space-between; }
+.panel-chat h3 { font-size: 18px; font-weight: 600; }
+.panel-chat .boton-icono { background: var(--superficie); color: var(--gaucho-taller); }
+.aviso-chat { padding: 10px 12px; border-radius: 12px; background: var(--superficie); font-size: 13px; color: var(--tenue); }
+.lista-mensajes { flex: 1; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.mensaje { max-width: 88%; font-size: 14px; }
+.mensaje .autor { display: block; font-size: 12px; font-weight: 600; color: var(--tenue); }
+.mensaje.es-visitante { align-self: flex-end; text-align: right; }
+.mensaje.es-sistema { align-self: center; font-size: 13px; color: var(--tenue); text-align: center; }
+.enviar-mensaje { display: flex; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 999px; background: var(--superficie); }
+.enviar-mensaje input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; }
+.enviar-mensaje input:focus-visible { outline: none; }
+.enviar-mensaje .boton-icono:not(:disabled) { background: var(--gaucho-taller); color: var(--gaucho-crema-tomy); }
+
+/* ---------- Desde 760 px: barra completa y chat como panel lateral dentro de la sala ---------- */
+@media (min-width: 760px) {
+  .sala { height: min(78svh, 720px); margin: 0 48px; }
+  .barra-de-controles { padding: 0 24px; }
+  .barra-izquierda, .barra-derecha { display: flex; flex: 1; }
+  .barra-derecha { justify-content: flex-end; }
+  .barra-centro { flex: 0 0 auto; gap: 12px; }
+  .panel-chat { position: absolute; inset: 12px 12px 84px auto; width: 360px; z-index: 6; }
+  .nombre-participante { left: 24px; bottom: 24px; }
+}
+
+@media (min-width: 1024px) {
+  .sala { margin: 0 80px; }
+}
+
+/* Sin movimiento: el anillo no late, solo se prende */
+@media (prefers-reduced-motion: reduce) {
+  .sala .anillo-voz { animation: none; }
+  .sala[data-subestado="hablando"] .anillo-voz { transform: translate(-50%, -50%) scale(1); }
+}

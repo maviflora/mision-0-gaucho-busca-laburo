@@ -32,8 +32,8 @@ src/
   data/                   los datos de las tarjetas: laburos (con su relato), línea de tiempo, pelis y
                           juegos, arte de fans, taller, links del pie, contacto y fotos de los escenarios
   scripts/                JS del navegador: mecánicas de scroll (escenarios, tarjetas laterales, texto que
-                          se prende, galería, nav), entrevista simulada y contratación
-  styles/global.css       todo el CSS de la página
+                          se prende, galería, nav), videollamada con Gaucho (estadoLlamada, gauchoBrain, voz, entrevista) y contratación
+  styles/                global.css (la página) y videollamada.css (la sala de la entrevista)
 public/                   favicon-16.png, favicon-32.png, favicon.ico, apple-touch-icon.png
 scripts/                  sincronizarAssets.mjs
 assets/                   fotos y videos originales (no se mueven: los usan docs y tools)
@@ -57,6 +57,10 @@ Desde el 01/12/2026 la web copia el template de **EVASION** (estructura y mecán
 **Las figuritas de la comunidad están pausadas** desde el 01/12/2026: siguen guardadas (`src/data/figuritas.js`, `src/scripts/figuritas.js`, `public/figuritas/`, `tools/optimizarFiguritas.py`) para usarlas después. El diseño anterior (108 Supply: componentes, scripts, CSS) quedó archivado en `docs/designKits/archivo/web108Supply/`.
 
 La página es clara (colores del CV real y de `docs/designKits/paletas.md`), usa Inter y todo el texto está en la voz de Gaucho. Las reglas completas y verificables, con las fórmulas de scroll, están en la spec.
+
+## Entrevista por videollamada
+
+La sección "Entrevista" se está convirtiendo en una videollamada tipo Google Meet **emulada** con Gaucho: el contratante deja sus datos en un lobby, habla (o escribe) y Gaucho responde con voz. El navegador escucha con Web Speech API y Gaucho habla con `speechSynthesis`; el cerebro es Gemini (free tier) llamado desde funciones serverless de Vercel, y los datos se guardan en Postgres (Neon). Tiene tope de 5 minutos, límite por IP, tope diario y un modo respaldo con excusa del personaje. La personalidad de Gaucho vive en `src/data/personaGaucho.js` (test: `tests/personaGaucho.test.mjs`). Requisitos, API y plan: [`specs/entrevistaVideollamada.md`](specs/entrevistaVideollamada.md).
 
 ## Fotos
 
@@ -108,6 +112,20 @@ Los tests de la web leen la página ya construida (`dist/index.html`), el CSS de
 - **Empresas de "Mi taller"**: contactos y logos sin confirmar (la página lo avisa).
 - **Base de datos relacional (Postgres)**: próxima etapa, con su propia spec. Astro deja la puerta abierta con rutas de API y el adaptador de Vercel.
 
+## Backend de la entrevista
+
+La entrevista es una videollamada hablada con Gaucho. El servidor (rutas `POST /api/entrevista/iniciar`, `/mensaje` y `/finalizar`, en `src/pages/api/entrevista/`) guarda todo en Postgres (Neon) y usa la API de Gemini (free tier, solo texto) como cerebro. La web sigue siendo estática: solo esas tres rutas corren en el servidor (adaptador `@astrojs/vercel`). La lógica vive en `src/api/` y está cubierta por `tests/entrevistaApi.test.mjs` (con base y Gemini falsos). Spec: [`specs/entrevistaBackend.md`](specs/entrevistaBackend.md).
+
+**Pasos manuales (hay que hacerlos una sola vez):**
+
+1. **Crear la base en Neon**: entrar a <https://neon.tech>, crear un proyecto gratis, y copiar la cadena de conexión (botón *Connect*, opción *Pooled connection*). Es la `DATABASE_URL`.
+2. **Sacar la clave de Gemini**: en <https://aistudio.google.com/apikey> crear una API key. Es la `GEMINI_API_KEY`.
+3. **Local**: copiar `.env.example` a `.env` y pegar los dos valores (`.env` está en `.gitignore`, nunca se sube).
+4. **Crear las tablas**: `node --env-file=.env scripts/migrar.mjs` (se puede repetir sin problema).
+5. **Vercel**: en *Project Settings > Environment Variables* cargar `DATABASE_URL` y `GEMINI_API_KEY` (Production y Preview) y redesplegar. Opcionales: `GEMINI_MODEL` (por defecto `gemini-3.1-flash-lite`) y `GEMINI_DAILY_LIMIT` (tope diario de pedidos a Gemini, por defecto 150; ajustarlo al cupo real que muestre AI Studio).
+
+Sin esas variables las rutas responden 503 con un mensaje que nombra cuáles faltan. Si se agota el cupo diario o Gemini falla, Gaucho "pierde señal" (`modoRespaldo: true`) y pide que le escriban por mail. Los límites (5 minutos de llamada, rate limit por IP, largos máximos) están en `src/api/configuracion.js`.
+
 ## Specs
 
 - Migración a Astro: [`specs/migracionAstro.md`](specs/migracionAstro.md)
@@ -121,3 +139,5 @@ Los tests de la web leen la página ya construida (`dist/index.html`), el CSS de
 - Diseño 108 Supply archivado: [`docs/designKits/archivo/web108Supply/README.md`](docs/designKits/archivo/web108Supply/README.md)
 
 Guía de la propuesta original: [`docs/designKits/propuestas/paginaGaucho/guiaDePaginaGaucho.md`](docs/designKits/propuestas/paginaGaucho/guiaDePaginaGaucho.md).
+- Backend de la entrevista: [`specs/entrevistaBackend.md`](specs/entrevistaBackend.md)
+- Interfaz de la videollamada con Gaucho: [`specs/videollamadaGaucho.md`](specs/videollamadaGaucho.md)

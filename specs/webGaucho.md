@@ -79,3 +79,7 @@ Medidas sacadas del código del template (zip `evasion-e-commerce-template`, ana
 - Todo: `npm test` (construye la web y corre los tests)
 - Web: `node --test tests/webGaucho.test.mjs` (necesita `dist/`, o sea `npm run build` antes)
 - Despliegue en Vercel: `node --test tests/despliegueVercel.test.mjs` (ver `specs/despliegueVercel.md`)
+
+## Videollamada con Gaucho: interfaz (01/12/2026)
+
+La sección `#entrevista` ahora es una sala de videollamada propia (sin marcas de terceros): lobby con formulario y aviso de que se guarda la transcripción, "Gaucho se está uniendo…", tile con la foto de la campera de cuero a pantalla completa, anillo que pulsa al hablar, barra inferior (reloj | `omnibot-5402`, micrófono, cámara, CC, Ver mi CV, Cortar, info, personas, chat) y panel "Mensajes en la llamada" que sirve de chat y de transcripción en vivo. Tope de 5 minutos con aviso a los 30 s, modo respaldo y pantalla de cierre. Vive en la misma página (no hay ruta aparte). Lógica pura en `src/scripts/estadoLlamada.js`, backend en `gauchoBrain.js`, voz en `voz.js`, orquestación en `entrevista.js` y estilos en `src/styles/videollamada.css`. Los tests de la web siguen pasando: "Llamame", "Ver mi CV" y "Cortar" se mantienen. Detalle, estados y decisiones: [`specs/videollamadaGaucho.md`](videollamadaGaucho.md) (tests: `tests/entrevistaVideollamada.test.mjs`).
