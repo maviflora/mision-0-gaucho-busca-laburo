@@ -1,0 +1,34 @@
+---
+// Hero (el HeroSection de EVASION): escenario sticky donde la foto empieza a pantalla completa con GAUCHO gigante
+// y, al scrollear, se achica y entran dos columnas de fotos por lado. La lógica está en src/scripts/escenarios.js.
+import { escenarioDelHero } from '../data/fotosDelEscenario.js';
+
+const { centro, izquierda, derecha } = escenarioDelHero;
+const letrasDeLaMarca = 'Gaucho'.split('');
+---
+<!-- HERO -->
+<section class="expande" id="inicio" data-expande data-escenario="hero" aria-label="Gaucho, Omnibot 5402, busca laburo">
+  <div class="expande-escenario">
+    <div class="expande-fila">
+      <div class="expande-lado izq">
+        {izquierda.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="eager"></figure>)}
+      </div>
+      <div class="expande-centro">
+        <img src={centro.src} alt={centro.alt} loading="eager">
+        <div class="expande-texto">
+          <h1 class="marca-gigante" aria-label="Gaucho">
+            {letrasDeLaMarca.map((letra, indice) => <span class="letra" style={`--i:${indice}`} aria-hidden="true">{letra}</span>)}
+          </h1>
+        </div>
+      </div>
+      <div class="expande-lado der">
+        {derecha.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="eager"></figure>)}
+      </div>
+    </div>
+  </div>
+  <div class="expande-espacio" aria-hidden="true"></div>
+</section>
+
+<script>
+  import '../scripts/escenarios.js';
+</script>

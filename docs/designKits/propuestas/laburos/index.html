@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laburos: las 6 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Índice de las 6 propuestas de "Mis laburos" (spec: specs/laburosPropuestas.md).
+     Mobile first: lista arriba y vista previa abajo; en pantallas grandes van lado a lado. */
+  :root {
+    --gaucho-azul-omnibot: #0A2B46;
+    --gaucho-crema-tomy: #F4E2C4;
+    --gaucho-crema-sucio: #E8C69D;
+    --gaucho-rojo-ojos: #F3462E;
+    --gaucho-taller: #0B0F14;
+    --gaucho-sol: #EAA540;
+    --gaucho-marron-sombrero: #523823;
+    --superficie-carta: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+    --puntitos-de-tinta: color-mix(in srgb, var(--gaucho-marron-sombrero) 15%, transparent);
+    --texto-tenue: var(--gaucho-marron-sombrero);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px 16px 48px;
+    background-color: var(--gaucho-crema-tomy);
+    background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px);
+    background-size: 5px 7px;
+    color: var(--gaucho-azul-omnibot);
+    font: 16px/1.45 "Geist", Arial, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 400 clamp(1.9rem, 8vw, 3rem)/1 "Anton", "Arial Narrow", sans-serif; text-transform: uppercase; }
+  .etiqueta { font: 0.72rem/1.4 "Geist Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-tenue); }
+  .distribucion { display: grid; gap: 16px; margin-top: 16px; }
+  .lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .propuesta {
+    display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 10px 14px;
+    border: 2px solid var(--gaucho-marron-sombrero); border-radius: 14px;
+    background: var(--superficie-carta); color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .propuesta b { font: 400 1.35rem/1.1 "Anton", "Arial Narrow", sans-serif; text-transform: uppercase; }
+  .propuesta[aria-pressed="true"] { background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy); box-shadow: 0 0 0 3px var(--gaucho-sol); }
+  .propuesta[aria-pressed="true"] .etiqueta { color: var(--gaucho-crema-sucio); }
+  .boton {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px;
+    border: 1.5px solid var(--gaucho-taller); border-radius: 999px;
+    background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); font-weight: 600; text-decoration: none;
+  }
+  :is(a, button):focus-visible { outline: 3px solid var(--gaucho-azul-omnibot); outline-offset: 2px; }
+  .vista { display: grid; justify-items: center; gap: 10px; }
+  /* Marco de celular: 390 x 780, el ancho real con el que se diseñó */
+  .celular { width: 100%; max-width: 410px; padding: 10px; border: 3px solid var(--gaucho-azul-omnibot); border-radius: 34px; background: var(--gaucho-azul-omnibot); }
+  .celular iframe { display: block; width: 100%; height: 72vh; min-height: 520px; max-height: 780px; border: 0; border-radius: 24px; background: var(--gaucho-crema-tomy); }
+  @media (min-width: 900px) {
+    body { padding: 28px 32px 48px; }
+    .distribucion { grid-template-columns: minmax(280px, 380px) 1fr; align-items: start; }
+    .vista { position: sticky; top: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <p class="etiqueta">Mis laburos · 6 propuestas · 29/11/2026</p>
+  <h1>Elegí una y mirala</h1>
+  <p>Tocá una propuesta para verla en un marco de celular (390 px). Podés deslizar, abrir preguntas y probar el cierre de contratación.</p>
+
+  <div class="distribucion">
+    <ul class="lista" aria-label="Las 6 propuestas">
+      <li><button class="propuesta" type="button" data-archivo="propuesta1_carruselDeCasos.html" aria-pressed="true"><span class="etiqueta">Propuesta 1</span><b>Carrusel de casos</b><span>Swipe lateral y pestañas Problema / Qué hice / Final.</span></button></li>
+      <li><button class="propuesta" type="button" data-archivo="propuesta2_tiraDeHistorieta.html" aria-pressed="false"><span class="etiqueta">Propuesta 2</span><b>Tira de historieta</b><span>Cada laburo es una tira de 3 viñetas con onomatopeya.</span></button></li>
+      <li><button class="propuesta" type="button" data-archivo="propuesta3_legajoDeTaller.html" aria-pressed="false"><span class="etiqueta">Propuesta 3</span><b>Legajo de taller</b><span>Acordeón de legajos con solapa y sello.</span></button></li>
+      <li><button class="propuesta" type="button" data-archivo="propuesta4_chatPrimero.html" aria-pressed="false"><span class="etiqueta">Propuesta 4</span><b>Chat primero</b><span>Gaucho cuenta de a un mensaje y después le preguntás.</span></button></li>
+      <li><button class="propuesta" type="button" data-archivo="propuesta5_menuDvd2000s.html" aria-pressed="false"><span class="etiqueta">Propuesta 5</span><b>Menú de DVD 2000s</b><span>Selección de escenas con 3 capítulos (idea de Dieguito).</span></button></li>
+      <li><button class="propuesta" type="button" data-archivo="propuesta6_reciboTermico.html" aria-pressed="false"><span class="etiqueta">Propuesta 6</span><b>Recibo térmico</b><span>Carrusel de recibos de papel térmico (Trofeo Manija).</span></button></li>
+    </ul>
+
+    <section class="vista" aria-label="Vista previa">
+      <div class="celular"><iframe id="vista-previa" title="Vista previa de la propuesta elegida" src="propuesta1_carruselDeCasos.html"></iframe></div>
+      <a class="boton" id="abrir-aparte" href="propuesta1_carruselDeCasos.html" target="_blank" rel="noopener">Abrir en pestaña nueva</a>
+      <!-- Enlaces directos a cada archivo, útiles para compartir o abrir sin JavaScript -->
+      <nav class="etiqueta" aria-label="Enlaces directos">
+        <a href="propuesta1_carruselDeCasos.html">1</a> ·
+        <a href="propuesta2_tiraDeHistorieta.html">2</a> ·
+        <a href="propuesta3_legajoDeTaller.html">3</a> ·
+        <a href="propuesta4_chatPrimero.html">4</a> ·
+        <a href="propuesta5_menuDvd2000s.html">5</a> ·
+        <a href="propuesta6_reciboTermico.html">6</a>
+      </nav>
+    </section>
+  </div>
+
+<script>
+  'use strict';
+  // Al tocar una propuesta se carga en el marco de celular y se actualiza el link de "Abrir en pestaña nueva".
+  const botonesDePropuesta = document.querySelectorAll('.propuesta');
+  const vistaPrevia = document.querySelector('#vista-previa');
+  const enlaceAbrirAparte = document.querySelector('#abrir-aparte');
+
+  botonesDePropuesta.forEach((boton) => {
+    boton.addEventListener('click', () => {
+      botonesDePropuesta.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === boton)));
+      vistaPrevia.src = boton.dataset.archivo;
+      enlaceAbrirAparte.href = boton.dataset.archivo;
+      // En el celu la vista previa queda debajo de la lista: la traemos a la pantalla.
+      if (!matchMedia('(min-width: 900px)').matches) vistaPrevia.scrollIntoView({ block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>

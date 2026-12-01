@@ -1,2 +1,10 @@
 __pycache__/
 *.pyc
+
+# Astro y Node
+node_modules/
+dist/
+.astro/
+
+# Derivado: fotos que copia scripts/sincronizarAssets.mjs desde assets/ (ver specs/migracionAstro.md)
+public/assets/

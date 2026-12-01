@@ -15,4 +15,4 @@ Cada favicon se dibujó en su propia grilla. El archivo de 32 × 32 es el maestr
 
 ## Elegida
 
-Mavi eligió la **opción 1 (Frente)** el 26/11/2026. Ya se usa de favicon en `webGaucho/` (`favicon-16.png`, `favicon-32.png`, `favicon.ico` y `apple-touch-icon.png`, generados con `python tools/generarFaviconGaucho.py`).
+Mavi eligió la **opción 1 (Frente)** el 26/11/2026. Ya se usa de favicon en `public/` (`favicon-16.png`, `favicon-32.png`, `favicon.ico` y `apple-touch-icon.png`, generados con `python tools/generarFaviconGaucho.py`).

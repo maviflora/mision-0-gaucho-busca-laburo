@@ -1,4 +1,4 @@
-# Lo que NO se sube a Vercel: la web solo necesita webGaucho/ y las fotos que usa.
+# Lo que NO se sube a Vercel: el build solo necesita src/, public/, scripts/, package.json, astro.config.mjs y las fotos que usa.
 # Spec: specs/despliegueVercel.md
 
 # Documentación, specs, tests y herramientas del proyecto
@@ -11,6 +11,9 @@ tools
 CLAUDE.md
 AGENTS.md
 README.md
+
+# Exportaciones de diseño sueltas
+exports
 
 # Capturas sueltas de la raíz (pegadas desde Orca)
 orca-paste-*.png

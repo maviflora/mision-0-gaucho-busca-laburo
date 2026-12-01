@@ -1,0 +1,13 @@
+---
+// Pie de página: franja de 4 colores, "Dónde encontrarme" y la firma.
+import EnlaceExterno from './EnlaceExterno.astro';
+import { linksDelPie } from '../data/linksDelPie.js';
+---
+<footer class="pie">
+  <div class="franja-80s" aria-hidden="true"></div>
+  <p class="etiqueta">Dónde encontrarme</p>
+  <nav class="enlaces-pie etiqueta" aria-label="Dónde encontrar a Gaucho">
+    {linksDelPie.map(({ nombre, url }) => <EnlaceExterno href={url}>{nombre}</EnlaceExterno>)}
+  </nav>
+  <p class="etiqueta">Omnibot 5402 · TOMY 1984 · Hecho con fierros, mate y una Raspberry bien ventilada</p>
+</footer>

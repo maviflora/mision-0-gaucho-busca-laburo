@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaucho busca laburo · Evasión nocturno</title>
+<meta name="description" content="La misma estructura en modo oscuro: fondo negro taller, secciones oscuras en azul y la comunidad en un panel crema invertido. Hero con la foto del escenario de LABITCONF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gaucho-taller: #0B0F14;
+  --gaucho-azul-omnibot: #0A2B46;
+  --gaucho-azul-tinta: #133A51;
+  --gaucho-crema-tomy: #F4E2C4;
+  --gaucho-crema-sucio: #E8C69D;
+  --gaucho-rojo-ojos: #F3462E;
+  --gaucho-rojo-glow: #FF6A55;
+  --gaucho-sol: #EAA540;
+  --gaucho-celeste: #74ACDF;
+  --gaucho-naranja-sunset: #F28409;
+  --gaucho-marron-sombrero: #523823;
+  --fondo: var(--gaucho-taller);
+  --texto: var(--gaucho-crema-tomy);
+  --tenue: color-mix(in srgb, var(--gaucho-crema-tomy) 62%, var(--gaucho-taller));
+  --superficie: color-mix(in srgb, var(--gaucho-crema-tomy) 9%, var(--gaucho-taller));
+  --borde: color-mix(in srgb, var(--gaucho-crema-tomy) 22%, transparent);
+  --oscuro: var(--gaucho-azul-omnibot);
+  --texto-oscuro: var(--gaucho-crema-tomy);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font-family: "Inter", Arial, sans-serif; font-size: 16px; line-height: 1.45; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gaucho-celeste); outline-offset: 3px; }
+h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+.etiqueta { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
+.pad { padding-inline: 24px; }
+.subrayado { text-decoration: underline; text-decoration-color: var(--gaucho-rojo-ojos); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* Botones */
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--texto); background: transparent; font-size: 14px; font-weight: 500; }
+.boton-lleno { background: var(--texto); color: var(--fondo); }
+.boton:disabled { opacity: 0.45; cursor: not-allowed; }
+.boton:not(:disabled):hover { background: var(--gaucho-sol); color: var(--gaucho-taller); border-color: var(--gaucho-sol); }
+
+/* Nav en píldora flotante: transparente con letras claras sobre la foto, y después blanca (como EVASION) */
+.nav-pildora { position: fixed; z-index: 50; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: space-between; gap: 4px 24px; width: 90%; max-width: 768px; padding: 8px 8px 8px 20px; border-radius: 999px; background: color-mix(in srgb, var(--fondo) 78%, transparent); color: var(--texto); backdrop-filter: blur(14px); border: 1px solid var(--borde); transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+.nav-pildora.sobre-foto { background: transparent; color: var(--gaucho-crema-tomy); border-color: transparent; backdrop-filter: none; }
+.nav-pildora .logo { font-weight: 500; font-size: 18px; letter-spacing: -0.03em; min-height: 44px; display: inline-flex; align-items: center; }
+.nav-links { display: none; gap: 2px; }
+.nav-links a { font-size: 14px; opacity: 0.7; min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; }
+.nav-links a:hover { opacity: 1; }
+.nav-pildora .boton { background: var(--gaucho-crema-tomy); color: var(--gaucho-taller); border-color: var(--gaucho-crema-tomy); }
+.nav-pildora:not(.sobre-foto) .boton { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
+
+/* ESCENARIO QUE SE EXPANDE (hero y sección oscura): sticky de 100svh + 200svh de recorrido */
+.expande { position: relative; background: var(--fondo); }
+.expande--oscuro { background: var(--oscuro); color: var(--texto-oscuro); }
+.expande-escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.expande-fila { height: 100%; display: flex; align-items: center; justify-content: center; }
+.expande-lado { flex: none; width: 0; height: 100%; display: flex; flex-direction: column; gap: 16px; opacity: 0; will-change: transform; }
+.expande-lado figure { flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: var(--superficie); }
+.expande-centro { position: relative; flex: none; width: 100vw; height: 100%; overflow: hidden; background: var(--superficie); will-change: transform; }
+.expande-centro > img { position: absolute; inset: 0; object-position: 40% 50%; }
+.expande-centro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--gaucho-taller) 30%, transparent), transparent 30%, color-mix(in srgb, var(--gaucho-taller) 55%, transparent)); }
+.expande-espacio { height: 200svh; }
+.marca-gigante { position: absolute; z-index: 1; left: 12px; bottom: -0.04em; margin: 0; font-size: 21vw; line-height: 0.82; font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; color: var(--gaucho-crema-tomy); }
+.hero-sub { position: absolute; z-index: 1; left: 16px; bottom: 22vw; right: 16px; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gaucho-crema-tomy); }
+.centro-etiqueta { position: absolute; z-index: 1; left: 16px; bottom: 16px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--gaucho-taller) 55%, transparent); color: var(--gaucho-crema-tomy); font-size: 13px; font-weight: 500; backdrop-filter: blur(8px); }
+
+/* Frase que se prende palabra por palabra */
+.frase { max-width: 672px; margin-inline: auto; text-align: center; font-size: 24px; line-height: 1.5; font-weight: 400; }
+.frase--grande { max-width: 896px; text-align: left; font-size: clamp(28px, 4.4vw, 40px); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+.palabra { opacity: 0.22; }
+.palabra.prendida { opacity: 1; }
+.bloque-texto { padding: 128px 24px 112px; }
+.bloque-texto .etiqueta { display: block; text-align: center; margin-bottom: 28px; }
+.perfil-pildoras { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 36px; }
+
+/* DOS TARJETAS QUE ENTRAN DESDE LOS COSTADOS sobre una palabra gigante */
+.cartas-pista { position: relative; height: 260svh; }
+.cartas-escenario { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; overflow: hidden; }
+.cartas-caja { position: relative; width: 100%; }
+.palabra-detras { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 21vw; font-weight: 500; letter-spacing: -0.05em; line-height: 0.95; color: color-mix(in srgb, var(--texto) 9%, transparent); text-align: center; }
+.cartas-grilla { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding-inline: 12px; }
+.carta { position: relative; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: var(--superficie); will-change: transform; }
+
+/* Pildora de texto sobre una foto (como el precio de EVASION) */
+.pildora-foto { position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 7px 14px; border-radius: 999px; background: color-mix(in srgb, var(--gaucho-taller) 55%, transparent); color: var(--gaucho-crema-tomy); backdrop-filter: blur(8px); font-size: 13px; font-weight: 500; }
+
+/* Features: título centrado y grilla de tarjetas (foto 4/3, etiqueta chiquita y título) */
+.encabezado-centrado { padding: 80px 24px 56px; text-align: center; }
+.titulo-grande { font-size: clamp(30px, 6vw, 60px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
+.titulo-grande span { display: block; color: var(--tenue); }
+.encabezado-centrado p { max-width: 448px; margin: 24px auto 0; font-size: 14px; color: var(--tenue); }
+.features { display: grid; gap: 16px; padding: 0 24px 80px; }
+.feature-foto { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--superficie); }
+.feature-foto img { transition: transform 0.6s ease; }
+.feature:hover .feature-foto img { transform: scale(1.04); }
+.feature-texto { padding: 20px 0 0; }
+.feature-texto h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin-top: 4px; }
+.feature-texto .meta { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.feature-texto a.ver { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.relato { border-top: 1px solid var(--borde); margin-top: 4px; }
+.relato summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; font-size: 14px; }
+.relato dl { display: grid; gap: 14px; padding-bottom: 8px; }
+.relato h4 { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); margin-bottom: 2px; }
+.relato dd { font-size: 14px; }
+.confirmado { font-size: 12px; color: var(--tenue); }
+
+/* Comunidad: bloque de texto sobre fondo claro, historia y pelis */
+.comunidad-texto { position: relative; background: var(--fondo); padding: 96px 24px; }
+.comunidad-texto .frase--grande { margin-inline: auto; }
+.subtitulo { font-size: 24px; font-weight: 500; letter-spacing: -0.03em; margin: 0 0 20px; }
+.contenedor { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 24px; }
+.historia { display: grid; margin-bottom: 72px; }
+.historia li { display: grid; gap: 4px; padding: 18px 0; border-top: 1px solid var(--borde); }
+.historia a { font-weight: 600; min-height: 24px; }
+.historia p { font-size: 15px; color: var(--tenue); }
+.pelis { display: grid; gap: 16px; }
+.peli { display: flex; flex-direction: column; gap: 8px; min-height: 240px; padding: 22px; border-radius: 16px; background: var(--superficie); }
+.peli .palabra-grande { margin-top: auto; font-size: 56px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+.peli a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.peli p:not(.etiqueta) { font-size: 15px; color: var(--tenue); }
+
+/* GALERÍA HORIZONTAL: la fila avanza hacia el costado mientras se baja (1 px de scroll = 1 px de fila) */
+.galeria { position: relative; background: var(--fondo); }
+.galeria-escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.galeria-titulo { padding-inline: 24px; }
+.galeria-fila { display: flex; gap: 24px; padding-inline: 24px; will-change: transform; }
+.galeria-item { position: relative; flex: none; width: 78vw; height: 62svh; border-radius: 16px; overflow: hidden; background: var(--superficie); }
+
+/* Accesorios (el taller): carrusel con snap en celu, grilla de 3 tarjetas grises en pantalla ancha */
+.accesorios { padding: 80px 0 96px; }
+.accesorios h2 { padding-inline: 24px; margin-bottom: 40px; }
+.accesorios-lista { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 24px 16px; scrollbar-width: none; }
+.accesorios-lista::-webkit-scrollbar { display: none; }
+.accesorio { flex: 0 0 75vw; scroll-snap-align: center; }
+.accesorio-caja { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; border-radius: 16px; background: var(--superficie); }
+.accesorio-caja .numero { font-size: 40vw; font-weight: 500; letter-spacing: -0.06em; line-height: 1; color: color-mix(in srgb, var(--texto) 14%, transparent); }
+.accesorio h3 { margin-top: 16px; font-size: 16px; font-weight: 600; }
+.accesorio p { margin-top: 4px; font-size: 14px; color: var(--tenue); }
+.accesorio .etiqueta { display: block; margin-top: 14px; }
+.nota { padding: 8px 24px 0; font-size: 13px; color: var(--tenue); }
+
+/* Datos en fila */
+.datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 16px; padding: 72px 24px 48px; border-top: 1px solid var(--borde); }
+.dato { text-align: center; }
+.dato .etiqueta { display: block; margin-bottom: 8px; }
+.dato strong { font-size: clamp(32px, 7vw, 56px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+.datos-texto { max-width: 672px; margin: 0 auto; padding: 0 24px 96px; text-align: center; color: var(--tenue); font-size: 17px; }
+
+/* Entrevista y contratación sobre la foto final que se desvanece contra el fondo */
+.final { position: relative; overflow: hidden; padding: 96px 24px 72px; }
+.final-foto { position: absolute; inset: 0 0 auto 0; height: 80%; z-index: 0; opacity: 0.55; -webkit-mask-image: linear-gradient(to bottom, black 20%, transparent); mask-image: linear-gradient(to bottom, black 20%, transparent); }
+.final-grilla { position: relative; z-index: 1; display: grid; gap: 32px; max-width: 1200px; margin-inline: auto; }
+.pantalla { position: relative; aspect-ratio: 16 / 11; border-radius: 16px; overflow: hidden; background: var(--superficie); }
+.pantalla.compartida img { object-fit: contain; background: var(--gaucho-crema-tomy); }
+.pantalla[hidden] { display: none; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 12px; }
+.estado { font-size: 13px; color: var(--tenue); min-height: 1.4em; }
+.contratar { display: grid; gap: 10px; margin-top: 28px; padding: 20px; border-radius: 16px; background: var(--superficie); }
+.contratar label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
+.contratar input, .contratar select { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); }
+.contacto { padding: 64px 24px 72px; }
+.contacto-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.contacto-links .boton { min-height: 52px; padding: 0 26px; font-size: 16px; }
+
+/* Footer de 4 columnas */
+.pie { border-top: 1px solid var(--borde); padding: 56px 24px 24px; }
+.pie-grilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 16px; max-width: 1200px; margin-inline: auto; }
+.columna-pie h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.columna-pie p { font-size: 14px; color: var(--tenue); max-width: 30ch; }
+.columna-pie a { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--tenue); }
+.columna-pie a:hover { color: var(--texto); }
+.pie-final { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; max-width: 1200px; margin: 32px auto 0; padding-top: 20px; border-top: 1px solid var(--borde); font-size: 13px; color: var(--tenue); }
+
+@media (min-width: 760px) {
+  .nav-links { display: flex; }
+  .marca-gigante { font-size: 22.17vw; left: 1vw; }
+  .hero-sub { bottom: 20vw; left: 24px; }
+  .bloque-texto { padding: 192px 48px 144px; }
+  .frase { font-size: 24px; }
+  .cartas-grilla { gap: 16px; padding-inline: 24px; }
+  .carta { aspect-ratio: 4 / 3; }
+  .palabra-detras { font-size: 12vw; }
+  .features { grid-template-columns: repeat(3, 1fr); padding-inline: 48px; }
+  .encabezado-centrado { padding: 112px 48px 72px; }
+  .comunidad-texto { padding: 128px 48px; }
+  .contenedor { padding-inline: 48px; }
+  .historia li { grid-template-columns: 140px 1fr 1.4fr; gap: 24px; align-items: baseline; }
+  .pelis { grid-template-columns: repeat(3, 1fr); }
+  .galeria-titulo { padding-inline: 48px; }
+  .galeria-fila { padding-inline: 24px; }
+  .galeria-item { width: 45vw; height: 70svh; }
+  .accesorios h2 { padding-inline: 48px; }
+  .accesorios-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; overflow: visible; padding-inline: 48px; }
+  .accesorio { flex: initial; }
+  .accesorio-caja { aspect-ratio: 3 / 4; }
+  .accesorio-caja .numero { font-size: 16vw; }
+  .datos { grid-template-columns: repeat(4, 1fr); padding-inline: 48px; }
+  .final { padding: 144px 48px 96px; }
+  .final-grilla { grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: start; }
+  .contacto { padding-inline: 48px; }
+  .pie { padding-inline: 48px; }
+  .pie-grilla { grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .boton { transition: background 0.2s ease, color 0.2s ease; }
+  .palabra { transition: opacity 0.25s ease; }
+}
+/* Movimiento reducido: sin escenarios sticky, sin tarjetas que viajan y con la galería scrolleable a mano */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+  .palabra { opacity: 1; }
+  .expande-escenario { position: relative; height: auto; }
+  .expande-fila { flex-direction: column; height: auto; gap: 8px; padding: 8px; }
+  .expande-lado { width: 100%; height: auto; opacity: 1; flex-direction: row; }
+  .expande-lado figure { aspect-ratio: 4 / 5; }
+  .expande-centro { width: 100%; height: 100svh; border-radius: 24px; }
+  .expande-espacio { height: 0; }
+  .cartas-pista { height: auto; }
+  .cartas-escenario { position: relative; height: auto; padding-block: 64px; }
+  .galeria-escenario { position: relative; height: auto; padding-block: 64px; }
+  .galeria-fila { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .galeria-item { scroll-snap-align: center; }
+}
+
+/* Nocturno: todo el fondo es oscuro; la sección de comunidad queda en un panel claro invertido */
+.comunidad-texto { background: var(--gaucho-crema-tomy); color: var(--gaucho-taller); --tenue: var(--gaucho-marron-sombrero); --borde: color-mix(in srgb, var(--gaucho-marron-sombrero) 30%, transparent); --superficie: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy)); }
+.boton:not(:disabled):hover { background: var(--gaucho-sol); }
+</style>
+</head>
+<body>
+
+<nav class="nav-pildora sobre-foto" aria-label="Secciones">
+  <a class="logo" href="#inicio" aria-label="Gaucho, inicio">GAUCHO</a>
+  <div class="nav-links"><a href="#perfil">Quién soy</a><a href="#cinta">Mis laburos</a><a href="#comunidad">Mi gente</a><a href="#taller">Mi taller</a><a href="#entrevista">Charlemos</a></div>
+  <a class="boton" href="#entrevista">Contratame</a>
+</nav>
+<main>
+
+<section class="expande" id="inicio" data-expande>
+  <div class="expande-escenario">
+    <div class="expande-fila">
+      <div class="expande-lado izq"><figure><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_robot_cartel_neon_paisanos_bandera.png" alt="Gaucho, el robot Omnibot, frente al cartel de neón de Paisanos y una bandera argentina" loading="lazy"></figure><figure><img src="../../../../assets/Gaucho/fotitos/render3d/gaucho_studio_render_3d_sombrero_pajilla_poncho_y_escopeta.png" alt="Render 3D de Gaucho con sombrero de paja y poncho" loading="lazy"></figure></div>
+      <div class="expande-centro"><img src="../../../../assets/Gaucho/fotitos/eventos/charla_fijacion_labitconf_gaucho_en_escenario.png" alt="Gaucho en el escenario de LABITCONF" loading="eager"><p class="hero-sub">Omnibot 5402 · TOMY · 1984 · Busco laburo</p><h1 class="marca-gigante">Gaucho</h1></div>
+      <div class="expande-lado der"><figure><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_campera_cuero_y_lentes_gonzalo_martinese.png" alt="Gaucho con campera de cuero y anteojos oscuros" loading="lazy"></figure><figure><img src="../../../../assets/Gaucho/fotitos/arte/gaucho_pixel_art_sombrero_y_saco.png" alt="Retrato en pixel art de Gaucho con sombrero y saco" loading="lazy"></figure></div>
+    </div>
+  </div>
+  <div class="expande-espacio" aria-hidden="true"></div>
+</section>
+
+<section class="bloque-texto" id="perfil" aria-labelledby="perfil-titulo">
+  <span class="etiqueta">Quién soy</span>
+  <h2 class="frase" id="perfil-titulo" data-prende>Confirmo: soy un Omnibot del 84 que revivieron en Misión Despertar, y hoy hago DevRel y contenido en Paisanos. Si hay fierros con propósito y me dejan meter una Raspberry, negocio cerrado.</h2>
+  <div class="perfil-pildoras">
+    <span class="boton">Busco laburo</span>
+    <span class="boton">DevRel en Paisanos</span>
+    <a class="boton boton-lleno" href="#cinta">Mirá mis laburos</a>
+  </div>
+</section>
+
+<section id="cinta" aria-labelledby="cinta-titulo" data-tarjetas-laterales>
+  <div class="cartas-pista">
+    <div class="cartas-escenario"><div class="cartas-caja">
+      <p class="palabra-detras" aria-hidden="true">Laburos</p>
+      <div class="cartas-grilla"><figure class="carta" data-lado="izq"><img src="../../../../assets/Gaucho/fotitos/eventos/hackware_jurados_gaucho_devrel.png" alt="Afiche de jurados de Hackware con Gaucho en estilo grabado naranja" loading="lazy"><figcaption class="pildora-foto">Hackware · Jurado</figcaption></figure><figure class="carta" data-lado="der"><img src="../../../../assets/Gaucho/fotitos/eventos/charla_fijacion_labitconf_gaucho_en_escenario.png" alt="Gaucho sentado en un banquito en el escenario de LABITCONF junto a Sofi" loading="lazy"><figcaption class="pildora-foto">LABITCONF · Speaker y embajador</figcaption></figure></div>
+    </div></div>
+  </div>
+  <div class="encabezado-centrado">
+    <p class="etiqueta">Mis laburos</p>
+    <h2 class="titulo-grande" id="cinta-titulo" style="margin-top:20px">Mis laburos.<span>Con menos dramatismo y más soldadura.</span></h2>
+    <p>Jurado, speaker, presentador y anfitrión. Tocá "Cómo fue" y te cuento el problema, qué hice y cómo terminó.</p>
+  </div>
+  <div class="features">
+<article class="feature">
+  <div class="feature-foto"><img src="../../../../assets/Gaucho/fotitos/eventos/hackware_jurados_gaucho_devrel.png" alt="Afiche de jurados de Hackware con Gaucho en estilo grabado naranja" loading="lazy"><span class="pildora-foto">05/09/2026</span></div>
+  <div class="feature-texto">
+    <p class="etiqueta">Jurado</p>
+    <div class="meta"><h3>Hackware</h3><a class="ver subrayado" href="https://www.instagram.com/reel/DcOi7HYxxXH/" target="_blank" rel="noopener noreferrer">Ver el laburo ↗</a></div>
+    <details class="relato">
+      <summary>Cómo fue</summary>
+      <dl>
+        <div><h4>Problema</h4><dd>Doce horas, equipos con soldadores y yo tenía que elegir quién ganaba. El riesgo era que me acusaran de favoritismo con el que tenía ruedas.</dd></div>
+        <div><h4>Qué hice</h4><dd>Armé un criterio de tres preguntas y las repetí igual para todos, en el mismo orden: ¿prende?, ¿resuelve algo?, ¿se cae si lo mirás fuerte?</dd></div>
+        <div><h4>Cómo terminó</h4><dd>Prendieron casi todos. Uno se apagó en vivo y lo contó mejor que los que no se apagaron. Nadie reclamó, salvo uno por la rampa.</dd></div>
+      </dl>
+      <p class="confirmado">Confirmado: fui jurado en la primera hackatón de hardware de Paisanos y SLA, 12 horas. El relato de abajo es ficción de taller.</p>
+    </details>
+  </div>
+</article>
+<article class="feature">
+  <div class="feature-foto"><img src="../../../../assets/Gaucho/fotitos/eventos/charla_fijacion_labitconf_gaucho_en_escenario.png" alt="Gaucho sentado en un banquito en el escenario de LABITCONF junto a Sofi" loading="lazy"><span class="pildora-foto">31/10/2026</span></div>
+  <div class="feature-texto">
+    <p class="etiqueta">Speaker y embajador</p>
+    <div class="meta"><h3>LABITCONF</h3><a class="ver subrayado" href="https://www.labitconf.com/" target="_blank" rel="noopener noreferrer">Ver el laburo ↗</a></div>
+    <details class="relato">
+      <summary>Cómo fue</summary>
+      <dl>
+        <div><h4>Problema</h4><dd>Me anunciaron con 200 personas y yo me había preparado para treinta. A mitad de la charla me comieron los nervios y me quedé sin palabra.</dd></div>
+        <div><h4>Qué hice</h4><dd>Hice diagnóstico en vivo: le conté a la sala qué me estaba pasando y seguí con lo de la creatividad humana. Después atendí el puesto &quot;Consultale al Gaucho&quot;.</dd></div>
+        <div><h4>Cómo terminó</h4><dd>La sala se rió con ganas, hubo hasta declaraciones de amor y un código GAUCHO con 75% de descuento que se usó. Aprendí que el error en voz alta es contenido.</dd></div>
+      </dl>
+      <p class="confirmado">Confirmado: speaker en el Escenario Visión y embajador de LABITCONF 2026, unas 200 personas, y dije &quot;no esperaba 200 personas... me comieron los nervios&quot;. El relato es ficción de taller.</p>
+    </details>
+  </div>
+</article>
+<article class="feature">
+  <div class="feature-foto"><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_campera_cuero_y_lentes_gonzalo_martinese.png" alt="Gaucho con campera de cuero y anteojos oscuros" loading="lazy"><span class="pildora-foto">19/11/2026</span></div>
+  <div class="feature-texto">
+    <p class="etiqueta">Presentador y embajador</p>
+    <div class="meta"><h3>Wallbit</h3><a class="ver subrayado" href="https://x.com/gauchopaisano/status/2123932261762392088" target="_blank" rel="noopener noreferrer">Ver el laburo ↗</a></div>
+    <details class="relato">
+      <summary>Cómo fue</summary>
+      <dl>
+        <div><h4>Problema</h4><dd>Presentar una tarjeta de metal, que pesa, delante de gente que ya me conoce por los chistes. Y yo ni billetera tengo.</dd></div>
+        <div><h4>Qué hice</h4><dd>La presenté con la pinza, la entregué en mano y charlé con cada persona. Mis explicaciones fueron cortas y técnicas, como la tarjeta.</dd></div>
+        <div><h4>Cómo terminó</h4><dd>Confirmo: el metal también puede tener buena recepción. Entregué la tarjeta, saqué fotos y no me quedé con ninguna porque no tengo bolsillo.</dd></div>
+      </dl>
+      <p class="confirmado">Confirmado: presentador y embajador de la tarjeta de metal de Wallbit, entré caminando a entregarla y charlé con la gente. El relato es ficción de taller.</p>
+    </details>
+  </div>
+</article>
+<article class="feature">
+  <div class="feature-foto"><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_robot_cartel_neon_paisanos_bandera.png" alt="Gaucho frente al cartel de neón de Paisanos, en la oficina donde hace de anfitrión" loading="lazy"><span class="pildora-foto">2026</span></div>
+  <div class="feature-texto">
+    <p class="etiqueta">Anfitrión</p>
+    <div class="meta"><h3>La Ofi</h3><a class="ver subrayado" href="https://ofi.paisanos.io/" target="_blank" rel="noopener noreferrer">Ver el laburo ↗</a></div>
+    <details class="relato">
+      <summary>Cómo fue</summary>
+      <dl>
+        <div><h4>Problema</h4><dd>Una oficina comunitaria abierta los jueves donde entra gente que no conozco. Yo solo con dos motores y una Raspberry, y alguien tiene que cuidar la puerta.</dd></div>
+        <div><h4>Qué hice</h4><dd>Cuido que todo salga bien y estén cómodos, explico las reglas y los puntos en el onboarding, y si alguien se pasa de vivo el firmware toma nota.</dd></div>
+        <div><h4>Cómo terminó</h4><dd>Los jueves funcionan. Un día se me recalentó la Raspberry: no era ella el problema, era pedirle rendimiento sin darle aire. Ahora tengo una ventana abierta y un registro honesto de fallas.</dd></div>
+      </dl>
+      <p class="confirmado">Confirmado: cuido La Ofi de los jueves (&quot;seguridad informática con olor a café&quot;) y soy personaje del onboarding. La falla de la Raspberry sin aire es de un post mío del 13/11. El relato es ficción de taller.</p>
+    </details>
+  </div>
+</article></div>
+</section>
+
+
+<section class="expande expande--oscuro" id="comunidad" data-expande>
+  <div class="expande-escenario">
+    <div class="expande-fila">
+      <div class="expande-lado izq"><figure><img src="../../../../assets/Gaucho/fotitos/eventos/hackware_jurados_gaucho_devrel.png" alt="Afiche de jurados de Hackware con Gaucho en estilo grabado naranja" loading="lazy"></figure><figure><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_adventures_juego_sega_gonzalo_martinese.png" alt="Portada estilo Sega Genesis de Gaucho Adventures" loading="lazy"></figure></div>
+      <div class="expande-centro"><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_y_la_chinita_omnibot_2000.png" alt="Gaucho junto a la chinita, otro Omnibot de la época" loading="eager"><span class="centro-etiqueta">Comunidad e historia</span></div>
+      <div class="expande-lado der"><figure><img src="../../../../assets/Gaucho/fotitos/arte/merch_oficial_gaucho_omnibot_tomy_1984.png" alt="Póster de merch oficial de Gaucho, Omnibot TOMY 1984" loading="lazy"></figure><figure><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_junto_a_tv_gaucho_adventures_press_start.png" alt="Gaucho al lado de un televisor con la pantalla PRESS START" loading="lazy"></figure></div>
+    </div>
+  </div>
+  <div class="expande-espacio" aria-hidden="true"></div>
+</section>
+<section class="comunidad-texto" aria-labelledby="comunidad-titulo">
+  <div class="contenedor" style="padding-inline:0">
+    <h2 class="frase frase--grande" id="comunidad-titulo" data-prende>Lo que se armó alrededor de un robot chiquito: una peli, un documental, un juego de Sega y un montón de dibujos, renders y estampitas que me hicieron.</h2>
+  </div>
+  <div class="contenedor" style="margin-top:96px">
+    <h3 class="subtitulo">Mi historia, versión corta</h3>
+    <ul class="historia">
+      <li><time class="etiqueta" datetime="2026-08-12">12/08/2026</time><a class="subrayado" href="https://x.com/search?q=Hackware%20paisanos&src=typed_query&f=live" target="_blank" rel="noopener noreferrer">SLA Live, Ep. 10.</a><p>Con Sofi contamos desde Paisanos cómo y por qué me recuperaron.</p></li>
+      <li><time class="etiqueta" datetime="2026-08-18">18/08/2026</time><a class="subrayado" href="https://x.com/nays1_/status/2089865919849812091" target="_blank" rel="noopener noreferrer">Gaucho: El Origen.</a><p>Mi precuela oficial (o… más o menos). 40 mil visualizaciones.</p></li>
+      <li><time class="etiqueta" datetime="2026-08-26">26/08/2026</time><a class="subrayado" href="https://x.com/search?q=%22Gaucho%20Adventures%22&src=typed_query&f=live" target="_blank" rel="noopener noreferrer">Gaucho Adventures</a><p>Mi juego corre en una Retropie y se juega en las ofis de Paisanos.</p></li>
+      <li><time class="etiqueta" datetime="2026-09-10">10/09/2026</time><a class="subrayado" href="https://x.com/search?q=from%3Asvfonx%20gaucho&src=typed_query&f=live" target="_blank" rel="noopener noreferrer">Misión Despertar.</a><p>El proyecto de Notion donde documentaron cómo un Omnibot de 1984 terminó siendo yo.</p></li>
+      <li><time class="etiqueta" datetime="2026-10-30">30/10/2026</time><a class="subrayado" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">Gauchomentary, Ep. 1.</a><p>El documental de SLA TV sobre mi vida: por fin una producción donde el protagonista tiene ruedas y opiniones.</p></li>
+    </ul>
+    <h3 class="subtitulo">Mis pelis y mis juegos</h3>
+    <div class="pelis">
+      <article class="peli"><p class="etiqueta">Mi peli · 18/08/2026</p><a class="subrayado" href="https://x.com/nays1_/status/2089479891246813296" target="_blank" rel="noopener noreferrer">Gaucho: El Origen ↗</a><p>La historia oficial (o… más o menos) de cómo llegué a la oficina. La dirigió y publicó Nahue, de Paisanos.</p><span class="palabra-grande" aria-hidden="true">PELI</span></article>
+      <article class="peli"><p class="etiqueta">Mi documental · 30/10/2026</p><a class="subrayado" href="https://www.youtube.com/watch?v=jlnoMtGMSz4" target="_blank" rel="noopener noreferrer">Gauchomentary ↗</a><p>El documental de SLA TV sobre mi vida. Episodio 1: &quot;El robot que cobró vida&quot;.</p><span class="palabra-grande" aria-hidden="true">DOC</span></article>
+      <article class="peli"><p class="etiqueta">Mi juego · Sega Megadrive</p><a class="subrayado" href="https://x.com/search?q=%22Gaucho%20Adventures%22&src=typed_query&f=live" target="_blank" rel="noopener noreferrer">Gaucho Adventures ↗</a><p>Mi juego para Sega Megadrive. Lo hizo Gonzalo Martinese con SGDK, el kit de desarrollo de Sega. Se juega en la oficina y pronto en cartucho.</p><span class="palabra-grande" aria-hidden="true">JUEGO</span></article>
+    </div>
+  </div>
+</section>
+<section class="galeria" aria-labelledby="galeria-titulo" data-galeria-horizontal>
+  <div class="galeria-escenario">
+    <h3 class="titulo-grande galeria-titulo" id="galeria-titulo" style="font-size:clamp(24px,4vw,40px)">Lo que me dibujaron, renderizaron y estamparon.</h3>
+    <div class="galeria-fila"><figure class="galeria-item"><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_y_la_chinita_omnibot_2000.png" alt="Gaucho junto a la chinita, otro Omnibot de la época" loading="lazy"><figcaption class="pildora-foto">Gaucho y la chinita</figcaption></figure><figure class="galeria-item"><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_adventures_juego_sega_gonzalo_martinese.png" alt="Portada estilo Sega Genesis de Gaucho Adventures, con Gaucho cowboy" loading="lazy"><figcaption class="pildora-foto">Gaucho Adventures</figcaption></figure><figure class="galeria-item"><img src="../../../../assets/Gaucho/fotitos/juego/gaucho_junto_a_tv_gaucho_adventures_press_start.png" alt="Gaucho al lado de un televisor con la pantalla PRESS START" loading="lazy"><figcaption class="pildora-foto">Press start</figcaption></figure><figure class="galeria-item"><img src="../../../../assets/Gaucho/fotitos/arte/san_gaucho_estampita_patrono_del_codigo.jpeg" alt="Estampita de San Gaucho, patrono del código y los fierros, con la bandera argentina" loading="lazy"><figcaption class="pildora-foto">San Gaucho</figcaption></figure><figure class="galeria-item"><img src="../../../../assets/Gaucho/fotitos/arte/la_creacion_del_gaucho_dibujo_facundo_burgos.png" alt="Dibujo a birome azul titulado La creación del Gaucho" loading="lazy"><figcaption class="pildora-foto">La creación del Gaucho</figcaption></figure><figure class="galeria-item"><img src="../../../../assets/Gaucho/fotitos/render3d/gaucho_studio_render_3d_sombrero_pajilla_poncho_y_escopeta.png" alt="Render 3D de Gaucho con sombrero de paja, poncho marrón y una escopeta roja" loading="lazy"><figcaption class="pildora-foto">GauchoStudio</figcaption></figure><figure class="galeria-item"><img src="../../../../assets/Gaucho/fotitos/arte/merch_oficial_gaucho_omnibot_tomy_1984.png" alt="Póster de merch oficial de Gaucho, Omnibot TOMY 1984, con rayas de colores" loading="lazy"><figcaption class="pildora-foto">Merch oficial</figcaption></figure><figure class="galeria-item"><img src="../../../../assets/Gaucho/fotitos/arte/gaucho_pixel_art_sombrero_y_saco.png" alt="Retrato en pixel art de Gaucho con sombrero y saco marrón" loading="lazy"><figcaption class="pildora-foto">Pixel art</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="accesorios" id="taller" aria-labelledby="taller-titulo">
+  <h2 class="titulo-grande" id="taller-titulo" style="font-size:clamp(26px,4vw,40px)">Dónde me gustaría laburar.</h2>
+  <div class="accesorios-lista">
+    <article class="accesorio">
+      <div class="accesorio-caja" aria-hidden="true"><span class="numero">01</span></div>
+      <p class="etiqueta">Autos y movilidad</p>
+      <h3>Toyota Argentina</h3>
+      <p>Me gustaría mostrar cómo se arma un auto en una visita de planta. Ruedas ya traje.</p>
+    </article>
+    <article class="accesorio">
+      <div class="accesorio-caja" aria-hidden="true"><span class="numero">02</span></div>
+      <p class="etiqueta">Herramientas</p>
+      <h3>Bosch Professional</h3>
+      <p>Probame en una demo de herramientas conectadas. El único requisito es que me quede a mano, o a pinza.</p>
+    </article>
+    <article class="accesorio">
+      <div class="accesorio-caja" aria-hidden="true"><span class="numero">03</span></div>
+      <p class="etiqueta">Sensores e IoT</p>
+      <h3>Arbit Ingeniería</h3>
+      <p>Me gustaría contar cómo un sensor de taller termina hablando con la red. De latencia tengo experiencia de primera mano.</p>
+    </article>
+  </div>
+  <p class="nota">Son ideas mías, ojo: contactos y logos los tengo que confirmar todavía.</p>
+</section>
+<section aria-label="Gaucho en datos">
+  <div class="datos">
+    <div class="dato"><span class="etiqueta">Modelo</span><strong>5402</strong></div>
+    <div class="dato"><span class="etiqueta">Año de fábrica</span><strong>1984</strong></div>
+    <div class="dato"><span class="etiqueta">Laburos</span><strong>4</strong></div>
+    <div class="dato"><span class="etiqueta">Despierto desde</span><strong>Ago 2026</strong></div>
+  </div>
+  <p class="datos-texto">Un Omnibot de 1984 con soldadura fresca, revivido en Misión Despertar: listo para laburar con fierros que tengan propósito.</p>
+</section>
+
+<section class="final" id="entrevista" aria-labelledby="entrevista-titulo">
+  <div class="final-foto" aria-hidden="true"><img src="../../../../assets/Gaucho/fotitos/eventos/charla_fijacion_labitconf_gaucho_en_escenario.png" alt="Gaucho en el escenario de LABITCONF" loading="lazy"></div>
+  <div class="final-grilla">
+    <div>
+      <div class="pantalla" id="pantalla-gaucho"><img src="../../../../assets/Gaucho/fotitos/eventos/charla_fijacion_labitconf_gaucho_en_escenario.png" alt="Gaucho en el escenario de LABITCONF" loading="lazy"><span class="pildora-foto">Yo · <span id="estado-conexion">Esperando</span></span></div>
+      <div class="pantalla compartida" id="pantalla-compartida" hidden style="margin-top:8px"><img src="../../../../assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png" alt="Currículum falso de Gaucho que aparece al compartir pantalla" loading="lazy"><span class="pildora-foto">Mi pantalla</span></div>
+    </div>
+    <div>
+      <p class="etiqueta">Charlemos · Demo local, de acá no sale nada</p>
+      <h2 class="titulo-grande" id="entrevista-titulo" style="margin-top:12px">Te entrevisto yo.<span>Vos traé el proyecto.</span></h2>
+      <p style="margin-top:20px">Yo me encargo de las preguntas. Prometo no entrar en protección térmica.</p>
+      <div class="acciones">
+        <button class="boton boton-lleno" type="button" id="boton-llamar">Llamame</button>
+        <button class="boton" type="button" id="boton-compartir" disabled>Ver mi CV</button>
+        <button class="boton" type="button" id="boton-colgar" disabled>Cortar</button>
+      </div>
+      <p class="estado" id="estado-llamada" role="status">Maqueta local: no se manda nada y arranco en silencio, tranqui.</p>
+      <form class="contratar" id="formulario-contratacion">
+        <h3 class="subtitulo" style="margin:0;font-size:20px">Contratame para esto</h3>
+        <label>Empresa<input name="empresa" required autocomplete="organization"></label>
+        <label>Rol<select name="rol"><option>DevRel</option><option>Presentador de eventos</option><option>Anfitrión de comunidad</option><option>Maker de hardware</option></select></label>
+        <button class="boton boton-lleno" type="submit">Contratar a Gaucho</button>
+        <p class="estado" id="estado-contratacion" role="status">Demo: se guarda solo en este navegador. El guardado real va con PostgreSQL en Neon (todavía no).</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="contacto" id="contacto" aria-labelledby="contacto-titulo">
+  <h2 class="titulo-grande" id="contacto-titulo">Contactame.<span>Respondo apenas se enfríe el soldador.</span></h2>
+  <div class="contacto-links" style="margin-top:28px"><a class="boton boton-lleno" href="https://x.com/gauchopaisano" target="_blank" rel="noopener noreferrer">X · @gauchopaisano ↗</a><a class="boton " href="https://www.linkedin.com/in/gaucho-paisano/" target="_blank" rel="noopener noreferrer">LinkedIn · gaucho-paisano ↗</a></div>
+</section>
+</main>
+
+<footer class="pie">
+  <div class="pie-grilla">
+    <div class="columna-pie"><h3>GAUCHO</h3><p>Omnibot 5402 de 1984. DevRel en Paisanos. Hecho con fierros, mate y una Raspberry bien ventilada.</p></div>
+    <div class="columna-pie"><h3>Explorar</h3><a href="#perfil">Quién soy</a><a href="#cinta">Mis laburos</a><a href="#comunidad">Mi gente</a><a href="#taller">Mi taller</a><a href="#entrevista">Charlemos</a></div>
+    <div class="columna-pie"><h3>Dónde encontrarme</h3><a href="https://x.com/gauchopaisano" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/in/gaucho-paisano/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.paisanos.io/" target="_blank" rel="noopener noreferrer">Paisanos</a><a href="https://ofi.paisanos.io/" target="_blank" rel="noopener noreferrer">La Ofi</a><a href="https://www.labitconf.com/" target="_blank" rel="noopener noreferrer">LABITCONF</a></div>
+    <div class="columna-pie"><h3>Contacto</h3><a href="https://x.com/gauchopaisano" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/in/gaucho-paisano/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="#entrevista">Entrevistame</a></div>
+  </div>
+  <div class="pie-final"><span>2026 Gaucho. Todos los derechos reservados (por el robot).</span><span>Omnibot 5402 · TOMY 1984</span></div>
+</footer>
+<script>
+(function () {
+  var respetaMovimientoReducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var limitar = function (valor) { return Math.max(0, Math.min(1, valor)); };
+  var mezclar = function (desde, hasta, avance) { return desde + (hasta - desde) * avance; };
+  var suavizar = function (avance) { return avance * avance * (3 - 2 * avance); }; // smoothstep
+  var scrolleadoEnLaSeccion = function (seccion) { return -seccion.getBoundingClientRect().top; };
+
+  // Nav: transparente con letras claras mientras está sobre la foto del hero, y después blanca.
+  var nav = document.querySelector('.nav-pildora');
+  function actualizarNav() { nav.classList.toggle('sobre-foto', scrollY < innerHeight * 0.45); }
+
+  // Hero y sección oscura: la foto central se achica y entran 2 columnas de fotos por lado (medidas de EVASION).
+  var escenarios = [].slice.call(document.querySelectorAll('.expande'));
+  function actualizarEscenarios() {
+    if (respetaMovimientoReducido) return;
+    var ancho = innerWidth, esAncha = ancho >= 760;
+    var anchoFinalDelLado = ancho * (esAncha ? 0.216 : 0.2), anchoFinalDelCentro = ancho * (esAncha ? 0.413 : 0.5);
+    escenarios.forEach(function (escenario) {
+      var alto = innerHeight;
+      var avance = limitar((scrolleadoEnLaSeccion(escenario) - alto * 0.375) / (alto * 1.5)); // empieza al 37 % de una pantalla y termina al 188 %
+      var centro = escenario.querySelector('.expande-centro');
+      var lados = escenario.querySelectorAll('.expande-lado');
+      var fila = escenario.querySelector('.expande-fila');
+      centro.style.width = mezclar(ancho, anchoFinalDelCentro, avance) + 'px';
+      centro.style.height = mezclar(100, 57, avance) + '%';
+      centro.style.borderRadius = mezclar(0, 24, avance) + 'px';
+      fila.style.gap = mezclar(0, esAncha ? 16 : 8, avance) + 'px';
+      var curva = Math.sin(Math.PI * avance); // se deslizan en curva: salen, llegan al máximo a la mitad y se acomodan
+      lados.forEach(function (lado, i) {
+        var signo = i === 0 ? -1 : 1;
+        lado.style.width = anchoFinalDelLado * avance + 'px';
+        lado.style.height = mezclar(100, 82, avance) + '%';
+        lado.style.opacity = avance;
+        lado.style.transform = 'translate(' + signo * curva * ancho * 0.055 + 'px,' + (-alto * 0.124 * avance) + 'px)';
+      });
+      var texto = centro.querySelectorAll('.marca-gigante, .hero-sub');
+      texto.forEach(function (t) { t.style.opacity = 1 - limitar(avance * 2.5); }); // la palabra gigante se va antes de que se achique demasiado
+    });
+  }
+
+  // Dos tarjetas que entran desde los costados (de -100 % y +100 % de su ancho a su lugar).
+  var tarjetas = document.querySelector('[data-tarjetas-laterales]');
+  function actualizarTarjetasLaterales() {
+    if (respetaMovimientoReducido || !tarjetas) return;
+    var pista = tarjetas.querySelector('.cartas-pista');
+    var avance = suavizar(limitar(-pista.getBoundingClientRect().top / (innerHeight * 0.8)));
+    tarjetas.querySelectorAll('.carta').forEach(function (carta) {
+      var signo = carta.getAttribute('data-lado') === 'izq' ? -1 : 1;
+      carta.style.transform = 'translateX(' + signo * (1 - avance) * 100 + '%)';
+    });
+  }
+
+  // Galería: la fila avanza hacia el costado 1 a 1 con el scroll mientras el escenario queda fijo.
+  var galeria = document.querySelector('[data-galeria-horizontal]');
+  var filaDeLaGaleria = galeria.querySelector('.galeria-fila');
+  function medirGaleria() {
+    if (respetaMovimientoReducido) return;
+    galeria.style.height = (filaDeLaGaleria.scrollWidth - innerWidth + innerHeight) + 'px';
+  }
+  function actualizarGaleria() {
+    if (respetaMovimientoReducido) return;
+    var recorrido = filaDeLaGaleria.scrollWidth - innerWidth;
+    filaDeLaGaleria.style.transform = 'translateX(' + (-Math.max(0, Math.min(recorrido, scrolleadoEnLaSeccion(galeria)))) + 'px)';
+  }
+
+  // Texto que se prende palabra por palabra mientras se scrollea.
+  var frases = [].slice.call(document.querySelectorAll('[data-prende]')).map(function (frase) {
+    var palabras = frase.textContent.trim().split(/\s+/);
+    frase.setAttribute('aria-label', frase.textContent.trim());
+    frase.innerHTML = palabras.map(function (p) { return '<span class="palabra" aria-hidden="true">' + p + '</span>'; }).join(' ');
+    return { frase: frase, palabras: frase.querySelectorAll('.palabra') };
+  });
+  function actualizarFrases() {
+    frases.forEach(function (item) {
+      var caja = item.frase.getBoundingClientRect();
+      var avance = limitar((innerHeight * 0.85 - caja.top) / (caja.height + innerHeight * 0.3));
+      var prendidas = respetaMovimientoReducido ? item.palabras.length : Math.round(avance * item.palabras.length);
+      item.palabras.forEach(function (palabra, i) { palabra.classList.toggle('prendida', i < prendidas); });
+    });
+  }
+
+  function actualizarTodo() { actualizarNav(); actualizarEscenarios(); actualizarTarjetasLaterales(); actualizarGaleria(); actualizarFrases(); }
+  addEventListener('scroll', actualizarTodo, { passive: true });
+  addEventListener('resize', function () { medirGaleria(); actualizarTodo(); });
+  addEventListener('load', function () { medirGaleria(); actualizarTodo(); });
+  medirGaleria(); actualizarTodo();
+
+  // Entrevista simulada: nada sale de la página.
+  var estadoConexion = document.getElementById('estado-conexion');
+  var estadoLlamada = document.getElementById('estado-llamada');
+  var botonLlamar = document.getElementById('boton-llamar');
+  var botonCompartir = document.getElementById('boton-compartir');
+  var botonColgar = document.getElementById('boton-colgar');
+  var pantallaCompartida = document.getElementById('pantalla-compartida');
+  function ponerEstado(conexion, mensaje, enLlamada) {
+    estadoConexion.textContent = conexion; estadoLlamada.textContent = mensaje;
+    botonLlamar.disabled = enLlamada; botonCompartir.disabled = !enLlamada; botonColgar.disabled = !enLlamada;
+  }
+  botonLlamar.addEventListener('click', function () { ponerEstado('En llamada', 'Conectado. Arranco en silencio, tranqui.', true); });
+  botonCompartir.addEventListener('click', function () { pantallaCompartida.hidden = false; estadoLlamada.textContent = 'Te muestro mi CV. Ojo con el bikini.'; });
+  botonColgar.addEventListener('click', function () { pantallaCompartida.hidden = true; ponerEstado('Esperando', 'Corté. Maqueta local: no se manda nada.', false); });
+
+  // Contratación: se guarda en este navegador (demo; el guardado real va con PostgreSQL en Neon).
+  var CLAVE = 'gaucho-contratacion';
+  var formulario = document.getElementById('formulario-contratacion');
+  var estadoContratacion = document.getElementById('estado-contratacion');
+  function mostrarContratacion(datos) { estadoContratacion.textContent = 'Arranco en ' + datos.empresa + ' como ' + datos.rol + '. Ya me estoy engrasando.'; }
+  try { var guardado = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (guardado) mostrarContratacion(guardado); } catch (e) { /* sin almacenamiento: la demo igual funciona */ }
+  formulario.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+    var datos = { empresa: formulario.empresa.value.trim(), rol: formulario.rol.value };
+    try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { /* idem */ }
+    mostrarContratacion(datos);
+  });
+})();
+</script>
+</body>
+</html>

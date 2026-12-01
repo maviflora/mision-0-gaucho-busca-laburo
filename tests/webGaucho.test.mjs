@@ -1,12 +1,21 @@
-// Tests de la web de Gaucho (webGaucho/index.html). Nació como réplica del estilo de 108 Supply.
-// Spec: specs/webGaucho.md
+// Tests de la web de Gaucho. Desde el 01/12/2026 copia el template de EVASION (estructura y mecánicas de scroll)
+// con la paleta, los textos y las fotos de Gaucho; antes tenía el estilo de 108 Supply (archivado en docs/designKits/archivo/web108Supply/).
+// El HTML se prueba ya construido (dist/index.html, lo genera `npm run build`), el CSS desde su fuente (src/styles/global.css)
+// y la lógica de scroll desde src/scripts/.
+// Specs: specs/webGaucho.md, specs/migracionAstro.md y specs/estiloEvasionPropuestas.md
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-const RUTA_PAGINA = join(import.meta.dirname, '..', 'webGaucho', 'index.html');
-const IDS_DE_SECCION_OBLIGATORIOS = ['perfil', 'cinta', 'comunidad', 'taller', 'entrevista'];
+const RAIZ_DEL_REPO = join(import.meta.dirname, '..');
+const RUTA_PAGINA = join(RAIZ_DEL_REPO, 'dist', 'index.html');
+const RUTA_CSS = join(RAIZ_DEL_REPO, 'src', 'styles', 'global.css');
+const CARPETA_SCRIPTS = join(RAIZ_DEL_REPO, 'src', 'scripts');
+const CARPETA_PUBLIC = join(RAIZ_DEL_REPO, 'public');
+// Mismo orden que EVASION: hero, tarjetas laterales (laburos), sección oscura (comunidad), galería, accesorios (taller),
+// datos y entrevista, texto final (contacto).
+const IDS_DE_SECCION_EN_ORDEN = ['inicio', 'perfil', 'cinta', 'comunidad', 'taller', 'entrevista', 'contacto'];
 const MINIMO_TOKENS_DE_PALETA = 8;
 // Hex de docs/designKits/paletas.md (la lima queda afuera a propósito).
 const HEX_DE_LA_PALETA = [
@@ -15,38 +24,143 @@ const HEX_DE_LA_PALETA = [
 ];
 
 const html = existsSync(RUTA_PAGINA) ? readFileSync(RUTA_PAGINA, 'utf8') : '';
+const css = existsSync(RUTA_CSS) ? readFileSync(RUTA_CSS, 'utf8') : '';
+/** Todo el JS del navegador junto: la lógica de scroll vive en src/scripts/. */
+const scripts = readdirSync(CARPETA_SCRIPTS).filter((nombre) => nombre.endsWith('.js'))
+  .map((nombre) => readFileSync(join(CARPETA_SCRIPTS, nombre), 'utf8')).join('\n');
+/** El CSS que corresponde a un ancho: lo que está adentro de cada @media (min-width: X) y lo que está afuera (mobile first). */
+const cssBase = css.replace(/@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g, '');
 
 test('la página existe', () => {
-  assert.ok(html.length > 0, 'falta webGaucho/index.html');
+  assert.ok(html.length > 0, 'falta dist/index.html: correr `npm run build` antes de los tests');
+  assert.ok(css.length > 0, 'falta src/styles/global.css');
 });
 
 test('es accesible: idioma, viewport y movimiento reducido', () => {
   assert.match(html, /<html[^>]*lang="es"/);
   assert.match(html, /<meta[^>]+viewport/);
-  assert.match(html, /prefers-reduced-motion/);
+  assert.match(css, /prefers-reduced-motion/);
 });
 
-test('conserva las secciones de la maqueta', () => {
-  for (const id of IDS_DE_SECCION_OBLIGATORIOS) {
-    assert.match(html, new RegExp(`id="${id}"`), `falta id="${id}"`);
+test('tiene todas las secciones del portfolio, con id y en el mismo orden que EVASION', () => {
+  let ultima = -1;
+  for (const id of IDS_DE_SECCION_EN_ORDEN) {
+    const posicion = html.indexOf(`id="${id}"`);
+    assert.ok(posicion > ultima, `la sección "${id}" falta o está fuera de orden`);
+    ultima = posicion;
+  }
+  assert.ok(html.indexOf('<footer') > ultima, 'el footer va al final');
+});
+
+// ---------------------------------------------------------------------------
+// Estilo y mecánicas de EVASION (medidas del código del template, 01/12/2026)
+// ---------------------------------------------------------------------------
+test('usa Inter (como EVASION) desde Google Fonts', () => {
+  assert.match(html, /fonts\.googleapis\.com[^"]*family=Inter/);
+  assert.match(css, /font-family:\s*"Inter"/);
+});
+
+test('hero y sección oscura son escenarios que se expanden con la fórmula exacta de EVASION', () => {
+  assert.equal((html.match(/data-expande/g) ?? []).length, 2, 'hay 2 escenarios que se expanden: el hero y la comunidad');
+  for (const escenario of html.match(/<section[^>]*data-expande[\s\S]*?<\/section>/g)) {
+    assert.equal((escenario.match(/class="expande-lado/g) ?? []).length, 2, 'faltan las 2 columnas laterales');
+    assert.equal((escenario.match(/<figure/g) ?? []).length, 4, 'cada columna lleva 2 fotos');
+  }
+  assert.match(css, /\.expande-escenario\s*{[^}]*position:\s*sticky/);
+  assert.match(css, /\.expande-espacio\s*{[^}]*height:\s*200svh/);
+  // Recorrido de 2 pantallas; el texto se va primero (0 a 20 %) y la imagen se transforma de 20 a 100 %.
+  assert.match(scripts, /innerHeight\s*\*\s*2/, 'el recorrido tiene que ser de 2 pantallas');
+  assert.match(scripts, /\/\s*0\.2\)|0\.2\)\s*\/\s*0\.8/, 'el texto se desvanece en el primer 20 %');
+  // Las medidas finales de la foto central y las columnas: 100 a 42 %, 100 a 70 %, lados de 0 a 22 %, radio 24, gap 16, subida -15 %.
+  for (const [constante, descripcion] of [['58', 'ancho del centro (100 a 42 %)'], ['30', 'alto del centro (100 a 70 %)'], ['22', 'ancho de los lados'], ['24', 'radio'], ['16', 'gap y padding'], ['15', 'subida de los lados']]) {
+    assert.match(scripts, new RegExp(`progresoDeLaImagen\\s*\\*\\s*${constante}\\b`), `falta la medida de EVASION: ${descripcion}`);
+  }
+  assert.match(scripts, /60\s*\+\s*progresoDeLaImagen\s*\*\s*40/, 'el hero deja 60 a 100 px abajo, como EVASION');
+});
+
+test('el hero tiene la palabra GAUCHO gigante (22vw) que sube letra por letra', () => {
+  assert.match(html, /<h1[^>]*class="marca-gigante"[^>]*>/);
+  assert.match(css, /\.marca-gigante\s*{[^}]*font-size:\s*22vw/);
+  assert.match(css, /@keyframes\s+slideUp/);
+  const letras = html.match(/<h1[^>]*class="marca-gigante"[^>]*>([\s\S]*?)<\/h1>/)[1].match(/<span[^>]*class="letra"/g) ?? [];
+  assert.equal(letras.length, 6, 'GAUCHO son 6 letras animadas una por una');
+});
+
+test('las 2 tarjetas laterales entran desde los costados con el recorrido de EVASION y se apilan en celu', () => {
+  assert.match(html, /data-tarjetas-laterales/);
+  assert.equal((html.match(/data-lado="(izq|der)"/g) ?? []).length, 2);
+  assert.match(html, /class="palabra-detras"/);
+  assert.match(scripts, /-100/, 'la tarjeta de la izquierda arranca a -100 %');
+  assert.match(scripts, /translate3d/, 'EVASION usa translate3d en las tarjetas');
+  assert.match(scripts, /offsetHeight\s*-\s*innerHeight/, 'el progreso se mide sobre alto de la sección menos una pantalla');
+  // En celu las tarjetas van una abajo de la otra (1 columna); desde 760 px, lado a lado.
+  assert.match(cssBase, /\.cartas-grilla\s*{[^}]*grid-template-columns:\s*1fr\b/, 'en celu las tarjetas van en 1 columna');
+  assert.match(css, /@media \(min-width: 760px\)[\s\S]*\.cartas-grilla\s*{[^}]*repeat\(2,\s*1fr\)/, 'desde 760 px van en 2 columnas');
+});
+
+test('el texto se prende palabra por palabra con el rango de EVASION (de 90 % a 10 % de la pantalla)', () => {
+  assert.ok((html.match(/data-prende/g) ?? []).length >= 1);
+  assert.match(scripts, /innerHeight\s*\*\s*0\.9/);
+  assert.match(scripts, /innerHeight\s*\*\s*0\.1/);
+});
+
+test('la galería avanza hacia el costado 1 a 1 con el scroll y las imágenes cambian de tamaño según el ancho', () => {
+  assert.match(html, /data-galeria-horizontal/);
+  assert.ok((html.match(/class="galeria-item"/g) ?? []).length >= 8);
+  assert.match(scripts, /scrollWidth/);
+  assert.match(cssBase, /\.galeria-item\s*{[^}]*width:\s*85vw/, 'en celu cada imagen mide 85vw');
+  assert.match(css, /@media \(min-width: 760px\)[\s\S]*\.galeria-item\s*{[^}]*width:\s*60vw/, 'desde 760 px mide 60vw');
+  assert.match(css, /@media \(min-width: 1024px\)[\s\S]*\.galeria-item\s*{[^}]*width:\s*45vw/, 'desde 1024 px mide 45vw');
+  assert.match(css, /\.galeria-item\s*{[^}]*height:\s*70svh/);
+});
+
+test('los accesorios (taller) son un carrusel con snap en celu y una grilla de 3 columnas desde 760 px', () => {
+  assert.match(cssBase, /\.accesorios-lista\s*{[^}]*scroll-snap-type:\s*x mandatory/);
+  assert.match(cssBase, /\.accesorio\s*{[^}]*flex:\s*0 0 75vw/);
+  assert.match(css, /@media \(min-width: 760px\)[\s\S]*\.accesorios-lista\s*{[^}]*repeat\(3,\s*1fr\)/);
+});
+
+test('la nav es una píldora flotante: transparente sobre la foto, sólida al pasar 50 px, y con menú hamburguesa en celu', () => {
+  assert.match(html, /class="nav-pildora[^"]*"/);
+  assert.match(scripts, /scrollY\s*>\s*50/, 'EVASION cambia la nav al pasar 50 px de scroll');
+  assert.match(css, /\.nav-pildora\.sobre-foto/);
+  assert.match(html, /<button[^>]*class="nav-menu-boton"[^>]*aria-expanded="false"[^>]*aria-controls="nav-menu"/, 'falta el botón de menú de celu');
+  assert.match(html, /id="nav-menu"[^>]*hidden/, 'el menú de celu arranca cerrado');
+  assert.match(cssBase, /\.nav-links\s*{[^}]*display:\s*none/, 'los links de escritorio no se ven en celu');
+  assert.match(css, /@media \(min-width: 760px\)[\s\S]*\.nav-menu-boton\s*{[^}]*display:\s*none/, 'el hamburguesa se esconde en escritorio');
+  assert.match(html, /<a[^>]+href="#entrevista"[^>]*>Contratame</, 'falta el botón Contratame');
+});
+
+test('con movimiento reducido no hay escenarios sticky ni galería que se mueve sola, y el texto queda prendido', () => {
+  const reducido = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reducido, /\.expande-escenario\s*{[^}]*position:\s*relative/);
+  assert.match(reducido, /\.expande-espacio\s*{[^}]*height:\s*0/);
+  assert.match(reducido, /\.galeria-fila\s*{[^}]*overflow-x:\s*auto/);
+  assert.match(scripts, /prefers-reduced-motion: reduce/);
+});
+
+test('es mobile first: sin @media max-width y con targets de 44 px', () => {
+  assert.ok(!/@media[^{]*max-width/.test(css), 'usa @media max-width');
+  assert.match(css, /min-height:\s*44px/);
+  assert.match(css, /Inter/);
+});
+
+// ---------------------------------------------------------------------------
+// Contenido: portfolio laboral de Gaucho
+// ---------------------------------------------------------------------------
+test('incluye el contenido real de Gaucho', () => {
+  for (const dato of ['Omnibot', 'Paisanos', 'Hackware', 'LABITCONF', 'Wallbit', 'La Ofi', 'cvFalso']) {
+    assert.ok(html.includes(dato), `falta: ${dato}`);
   }
 });
 
-test('hay una sección "Comunidad e historia" justo debajo de Laburos', () => {
-  const posicionCinta = html.indexOf('id="cinta"');
-  const posicionComunidad = html.indexOf('id="comunidad"');
-  const posicionTaller = html.indexOf('id="taller"');
-  assert.ok(posicionComunidad > posicionCinta, 'comunidad debe ir después de cinta');
-  assert.ok(posicionComunidad < posicionTaller, 'comunidad debe ir antes de taller');
-  assert.match(html, /<a[^>]+href="#comunidad"/, 'falta el link a #comunidad en la navegación');
-  assert.match(html, /Comunidad e historia/);
-});
-
-test('la comunidad tiene pelis, juegos, arte de fans y la chinita', () => {
-  const comunidad = html.slice(html.indexOf('id="comunidad"'), html.indexOf('id="taller"'));
-  for (const dato of ['Gaucho: El Origen', 'Gauchomentary', 'Gaucho Adventures', 'San Gaucho', 'Facundo Burgos', 'GauchoStudio', 'chinita']) {
-    assert.ok(comunidad.includes(dato), `falta en comunidad: ${dato}`);
-  }
+test('los 4 laburos muestran rol, fecha, link y el relato: problema, qué hice y cómo terminó', () => {
+  const laburos = html.slice(html.indexOf('id="cinta"'), html.indexOf('id="comunidad"'));
+  assert.ok((laburos.match(/<h4>Problema<\/h4>/g) ?? []).length === 4);
+  assert.ok((laburos.match(/<h4>Qué hice<\/h4>/g) ?? []).length === 4);
+  assert.ok((laburos.match(/<h4>Cómo terminó<\/h4>/g) ?? []).length === 4);
+  assert.ok((laburos.match(/Confirmado:/g) ?? []).length === 4, 'cada laburo aclara qué es real y qué es ficción de taller');
+  for (const fecha of ['05/09/2026', '31/10/2026', '19/11/2026']) assert.ok(laburos.includes(fecha), `falta la fecha ${fecha}`);
 });
 
 test('los laburos y la comunidad están separados', () => {
@@ -56,81 +170,93 @@ test('los laburos y la comunidad están separados', () => {
   }
 });
 
-test('la foto con la chinita es un lugar reservado, no una imagen inventada', () => {
-  const reservado = html.match(/<[^>]+class="[^"]*\bfoto-pendiente\b[^"]*"[^>]*>[\s\S]*?chinita/);
-  assert.ok(reservado, 'falta el lugar reservado .foto-pendiente para la chinita');
-  assert.doesNotMatch(html, /<img[^>]+chinita/i, 'no hay foto real de la chinita todavía');
+test('la comunidad tiene pelis, juegos, historia y arte de fans en imágenes, con Gaucho y la chinita', () => {
+  const comunidad = html.slice(html.indexOf('id="comunidad"'), html.indexOf('id="taller"'));
+  for (const dato of ['Gaucho: El Origen', 'Gauchomentary', 'Gaucho Adventures', 'San Gaucho', 'Facundo Burgos', 'GauchoStudio', 'Gaucho y la chinita']) {
+    assert.ok(comunidad.includes(dato), `falta en comunidad: ${dato}`);
+  }
+  assert.ok(!html.includes('Mavi y la chinita'), 'siempre fue "Gaucho y la chinita"');
+  assert.ok(existsSync(join(RAIZ_DEL_REPO, 'assets', 'Gaucho', 'fotitos', 'fotos', 'gaucho_y_la_chinita_omnibot_2000.png')));
 });
 
-test('las tarjetas de laburos se adelantan al pasar el mouse, solo con movimiento permitido', () => {
-  const estilos = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const bloqueMovimientoPermitido = estilos.match(/@media \(prefers-reduced-motion: no-preference\)\s*{([\s\S]*?)\n    }\n/)[1];
-  assert.match(bloqueMovimientoPermitido, /\.ficha:hover[^{]*{[^}]*transform:[^;]*scale/, 'falta el hover con transform en .ficha');
-  assert.match(bloqueMovimientoPermitido, /\.ficha:hover[^{]*\.ficha-marco[^{]*{[^}]*box-shadow/, 'falta la sombra al adelantarse');
-  assert.match(bloqueMovimientoPermitido, /\.ficha\s*{[^}]*transition/, 'falta la transición suave');
-  // El carrusel necesita aire arriba y abajo para que la tarjeta elevada no quede recortada
-  assert.match(estilos, /\.carrusel\s*{[^}]*padding-block/, 'el carrusel recorta la tarjeta elevada');
+test('por ahora la web no usa las figuritas, pero no se borraron (pedido de Mavi, 01/12/2026)', () => {
+  assert.ok(!/figurita/i.test(html), 'la página todavía muestra figuritas');
+  assert.ok(!/class="mazo/.test(html), 'la página todavía muestra el mazo');
+  assert.ok(!/\.mazo\s*{/.test(css), 'quedó el CSS del mazo en el CSS activo');
+  // Quedan guardadas para usarlas después.
+  assert.ok(existsSync(join(RAIZ_DEL_REPO, 'src', 'data', 'figuritas.js')), 'falta src/data/figuritas.js');
+  assert.ok(existsSync(join(RAIZ_DEL_REPO, 'src', 'scripts', 'figuritas.js')) || existsSync(join(RAIZ_DEL_REPO, 'docs', 'designKits', 'archivo', 'web108Supply', 'scripts', 'figuritas.js')));
+  assert.ok(readdirSync(join(RAIZ_DEL_REPO, 'public', 'figuritas')).length >= 11, 'faltan las imágenes de las figuritas en public/figuritas/');
 });
 
-test('el texto habla como Gaucho: primera persona, sin copiar titulares de 108 Supply', () => {
+test('el taller muestra las 3 empresas y avisa que son ideas suyas', () => {
+  const taller = html.slice(html.indexOf('id="taller"'), html.indexOf('id="entrevista"'));
+  for (const empresa of ['Toyota Argentina', 'Bosch Professional', 'Arbit Ingeniería']) assert.ok(taller.includes(empresa), `falta ${empresa}`);
+  assert.ok(taller.includes('Son ideas mías'));
+});
+
+test('la entrevista es simulada y la contratación se guarda en el navegador (demo; el guardado real irá con Neon)', () => {
+  const entrevista = html.slice(html.indexOf('id="entrevista"'), html.indexOf('id="contacto"'));
+  for (const boton of ['Llamame', 'Ver mi CV', 'Cortar']) assert.ok(entrevista.includes(boton), `falta ${boton}`);
+  assert.match(entrevista, /<form/);
+  assert.match(scripts, /gaucho-contratacion/);
+  assert.match(scripts, /localStorage/);
+  assert.ok(entrevista.includes('cvFalso') || html.includes('gaucho_bikini_cv_falso'));
+});
+
+test('abajo de todo hay "Contactame" con links reales, y un footer de 4 columnas', () => {
+  const posicionContacto = html.indexOf('id="contacto"');
+  const contacto = html.slice(posicionContacto);
+  assert.match(contacto, /Contactame/);
+  assert.match(contacto, /href="https:\/\/x\.com\/gauchopaisano"/);
+  assert.match(contacto, /href="https:\/\/www\.linkedin\.com\/in\/gaucho-paisano\/"/);
+  assert.equal((contacto.match(/class="columna-pie"/g) ?? []).length, 4);
+});
+
+test('el texto habla como Gaucho: primera persona, microcopy de taller y sin emojis', () => {
   // Guía de voz: docs/investigacionGaucho.md sección 3.5 (primera persona, honesto con su cuerpo, vocabulario de taller).
-  const visible = html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<script>[\s\S]*?<\/script>/, '');
-  const terceraPersona = ['Contratar a Gaucho', 'Llamar a Gaucho', 'el CV de Gaucho', 'sobre su vida', 'terminó siendo Gaucho', 'Gaucho busca laburo</span>'];
-  for (const frase of terceraPersona) {
-    assert.ok(!visible.includes(frase) && !html.includes(frase), `habla de Gaucho en tercera persona: "${frase}"`);
-  }
-  for (const copiado of ['Lo más elegido', 'Y algunos favoritos', 'Most picked']) {
-    assert.ok(!html.includes(copiado), `titular copiado de 108 Supply: "${copiado}"`);
-  }
-  // Microcopy neutro de interfaz: todo tiene que sonar a Gaucho hablando (guía 3.5: "microcopy en voz de Gaucho")
-  const microcopyNeutro = ['Ver todos', 'Compartir pantalla', '>Colgar<', '>Jurado<', '>Presentador<', '>Anfitrión<', 'Speaker y embajador', 'Demostración local', 'Actualizado 2026'];
-  for (const frase of microcopyNeutro) {
-    assert.ok(!html.includes(frase), `microcopy neutro, falta pasarlo a voz de Gaucho: "${frase}"`);
-  }
+  const visible = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+  const terceraPersona = ['Contratar a Gaucho', 'Llamar a Gaucho', 'el CV de Gaucho', 'sobre su vida', 'terminó siendo Gaucho'];
+  for (const frase of terceraPersona) assert.ok(!visible.includes(frase), `habla de Gaucho en tercera persona: "${frase}"`);
+  const microcopyNeutro = ['Ver todos', 'Compartir pantalla', '>Colgar<', '>Jurado<', '>Presentador<', '>Anfitrión<', 'Speaker y embajador', 'Demostración local', 'Mirá lo demás', 'Buy the product'];
+  for (const frase of microcopyNeutro) assert.ok(!html.includes(frase), `microcopy neutro o copiado, falta pasarlo a voz de Gaucho: "${frase}"`);
   for (const propia of ['Contratame', 'Charlemos', 'Mi gente', 'protección térmica', 'Raspberry', 'soldadura', 'ruedas y opiniones', 'robot chiquito']) {
     assert.ok(html.includes(propia), `falta una frase propia de Gaucho: "${propia}"`);
   }
-  assert.doesNotMatch(visible, /[\u{1F300}-\u{1FAFF}]/u, 'Gaucho casi no usa emojis');
+  assert.doesNotMatch(visible, /\p{Emoji_Presentation}/u, 'Gaucho casi no usa emojis');
 });
 
+test('no copia contenido ni marca de EVASION ni de 108 Supply', () => {
+  assert.doesNotMatch(html, /EVASION|Alpine|Forest \$|Black Friday|Bailey Hart|Mockup Gem|Get All Access|\$\d+/);
+});
+
+// ---------------------------------------------------------------------------
+// Paleta, recursos, links e imágenes
+// ---------------------------------------------------------------------------
 test('usa los tokens principales de la paleta de Gaucho', () => {
-  const tokensUsados = new Set(html.match(/--gaucho-[a-z-]+/g) ?? []);
+  const tokensUsados = new Set(css.match(/--gaucho-[a-z-]+/g) ?? []);
   assert.ok(tokensUsados.size >= MINIMO_TOKENS_DE_PALETA, 'pocos tokens --gaucho-*');
   for (const token of ['--gaucho-taller', '--gaucho-azul-omnibot', '--gaucho-crema-tomy', '--gaucho-rojo-ojos']) {
     assert.ok(tokensUsados.has(token), `falta ${token}`);
   }
 });
 
-test('todos los colores salen de la paleta de Gaucho (sin hex sueltos ni lima)', () => {
-  const estilos = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const bloqueRaiz = estilos.match(/:root\s*{([\s\S]*?)}/)[1];
-  const estilosSinRaiz = estilos.replace(bloqueRaiz, '');
+test('todos los colores salen de la paleta de Gaucho (sin hex ni rgb sueltos y sin lima)', () => {
+  const bloqueRaiz = css.match(/:root\s*{([\s\S]*?)}/)[1];
+  const estilosSinRaiz = css.replace(bloqueRaiz, '');
   assert.deepEqual(estilosSinRaiz.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [], [], 'hex suelto fuera de :root');
+  assert.ok(!/rgba?\(/.test(estilosSinRaiz), 'rgb() suelto fuera de :root');
   const hexDefinidos = (bloqueRaiz.match(/#[0-9a-fA-F]{6}\b/g) ?? []).map((hex) => hex.toUpperCase());
-  const desconocidos = hexDefinidos.filter((hex) => !HEX_DE_LA_PALETA.includes(hex));
-  assert.deepEqual(desconocidos, [], 'hex que no está en docs/designKits/paletas.md');
-  assert.doesNotMatch(html, /--gaucho-lima/, 'la lima es de 108 Supply, no de la paleta de la página');
+  assert.deepEqual(hexDefinidos.filter((hex) => !HEX_DE_LA_PALETA.includes(hex)), [], 'hex que no está en docs/designKits/paletas.md');
+  assert.doesNotMatch(html + css, /--gaucho-lima/);
 });
 
-test('es clara como el CV real: papel crema, no fondo oscuro', () => {
-  const estilos = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const reglaDelBody = estilos.match(/\n\s*body\s*{([\s\S]*?)}/)[1];
-  assert.match(estilos, /color-scheme:\s*light/, 'falta color-scheme: light');
-  assert.match(reglaDelBody, /background[^;]*--gaucho-crema-tomy/, 'el body debe ser crema TOMY');
-  assert.doesNotMatch(reglaDelBody, /background[^;]*--gaucho-(taller|azul-omnibot|noche)/, 'el body no puede ser oscuro');
-  assert.match(reglaDelBody, /color:\s*var\(--gaucho-azul-omnibot\)/, 'el texto base es azul Omnibot');
-  assert.doesNotMatch(estilos, /--superficie-oscura|--texto-sobre-oscuro/, 'quedaron roles de superficie oscura');
-});
-
-test('replica los rasgos de 108 Supply: nav en píldoras, panel claro, aviso flotante', () => {
-  assert.match(html, /class="[^"]*\bnav-pildoras\b/, 'falta la navegación en píldoras');
-  assert.match(html, /class="[^"]*\bpanel-claro\b/, 'falta el panel claro redondeado');
-  assert.match(html, /class="[^"]*\baviso-flotante\b/, 'falta el aviso flotante inferior');
-  assert.match(html, /Geist Mono/, 'falta la tipografía mono de las etiquetas');
-});
-
-test('no copia contenido ni marca de 108 Supply', () => {
-  assert.doesNotMatch(html, /Black Friday|Bailey Hart|Mockup Gem|Get All Access|\$\d+/);
+test('es clara como el CV real: papel crema TOMY con el texto en negro taller', () => {
+  const reglaDelBody = css.match(/\n\s*body\s*{([\s\S]*?)}/)[1];
+  assert.match(css, /color-scheme:\s*light/);
+  assert.match(reglaDelBody, /background:\s*var\(--fondo\)/);
+  assert.match(css, /--fondo:\s*var\(--gaucho-crema-tomy\)/);
+  assert.match(css, /--texto:\s*var\(--gaucho-taller\)/);
 });
 
 test('no carga recursos externos salvo Google Fonts (los links <a> sí pueden ser externos)', () => {
@@ -151,7 +277,7 @@ test('hay links a lo que hizo Gaucho, todos con URLs de la investigación y abie
     'https://www.linkedin.com/in/gaucho-paisano/',
     'https://x.com/gauchopaisano',
     'https://www.youtube.com/watch?v=jlnoMtGMSz4',
-    'https://x.com/nays1_/status/2089865919849812091',
+    'https://x.com/nays1_/status/2089479891246813296',
     'https://gaucho-studio.vercel.app',
     'https://ofi.paisanos.io/',
     'https://www.labitconf.com/',
@@ -159,42 +285,25 @@ test('hay links a lo que hizo Gaucho, todos con URLs de la investigación y abie
     'https://x.com/gauchopaisano/status/2123932261762392088',
     'https://www.instagram.com/reel/DcOi7HYxxXH/',
   ];
-  for (const url of urlsConocidas) {
-    assert.ok(html.includes(`href="${url}"`), `falta el link a ${url}`);
-  }
+  for (const url of urlsConocidas) assert.ok(html.includes(`href="${url}"`), `falta el link a ${url}`);
 });
 
-test('todas las imágenes locales existen en disco', () => {
-  const rutas = [...html.matchAll(/src="(\.\.\/[^"]+)"/g)].map((coincidencia) => coincidencia[1]);
-  assert.ok(rutas.length >= 5, 'se esperaban al menos 5 imágenes');
-  for (const ruta of rutas) {
-    assert.ok(existsSync(join(dirname(RUTA_PAGINA), ruta)), `no existe: ${ruta}`);
-  }
-});
-
-test('las imágenes tienen texto alternativo', () => {
-  const imagenes = html.match(/<img\b[^>]*>/g) ?? [];
-  for (const etiqueta of imagenes) {
-    assert.match(etiqueta, /alt="[^"]+"/, `imagen sin alt: ${etiqueta}`);
-  }
-});
-
-test('incluye el contenido real de Gaucho', () => {
-  for (const dato of ['Omnibot', 'Paisanos', 'Hackware', 'LABITCONF', 'Wallbit', 'cvFalso']) {
-    assert.ok(html.includes(dato), `falta: ${dato}`);
-  }
+test('todas las imágenes locales existen en disco y tienen texto alternativo', () => {
+  // En la página las fotos se piden como /assets/Gaucho/...; los originales viven en assets/Gaucho/... (en la raíz del repo)
+  const rutas = [...html.matchAll(/src="\/(assets\/[^"]+)"/g)].map((coincidencia) => coincidencia[1]);
+  assert.ok(rutas.length >= 15, 'se esperaban al menos 15 imágenes');
+  for (const ruta of rutas) assert.ok(existsSync(join(RAIZ_DEL_REPO, ruta)), `no existe: ${ruta}`);
+  for (const etiqueta of html.match(/<img\b[^>]*>/g) ?? []) assert.match(etiqueta, /alt="[^"]+"/, `imagen sin alt: ${etiqueta}`);
 });
 
 // ---------------------------------------------------------------------------
 // Favicon (logo elegido por Mavi: opción 1 "Frente", ver docs/logo/guiaDelLogo.md)
 // ---------------------------------------------------------------------------
-const CARPETA_DE_LA_PAGINA = join(import.meta.dirname, '..', 'webGaucho');
-
 // Cada ícono que el <head> debe declarar: etiqueta esperada, archivo y medida en píxeles.
 const ICONOS_PNG_ESPERADOS = [
-  { archivo: 'favicon-32.png', medida: 32, etiqueta: /<link[^>]+rel="icon"[^>]+type="image\/png"[^>]+sizes="32x32"[^>]+href="favicon-32\.png"/ },
-  { archivo: 'favicon-16.png', medida: 16, etiqueta: /<link[^>]+rel="icon"[^>]+type="image\/png"[^>]+sizes="16x16"[^>]+href="favicon-16\.png"/ },
-  { archivo: 'apple-touch-icon.png', medida: 180, etiqueta: /<link[^>]+rel="apple-touch-icon"[^>]+href="apple-touch-icon\.png"/ },
+  { archivo: 'favicon-32.png', medida: 32, etiqueta: /<link[^>]+rel="icon"[^>]+type="image\/png"[^>]+sizes="32x32"[^>]+href="\/favicon-32\.png"/ },
+  { archivo: 'favicon-16.png', medida: 16, etiqueta: /<link[^>]+rel="icon"[^>]+type="image\/png"[^>]+sizes="16x16"[^>]+href="\/favicon-16\.png"/ },
+  { archivo: 'apple-touch-icon.png', medida: 180, etiqueta: /<link[^>]+rel="apple-touch-icon"[^>]+href="\/apple-touch-icon\.png"/ },
 ];
 
 // Lee ancho y alto del bloque IHDR de un PNG (bytes 16-19 y 20-23, big endian).
@@ -203,7 +312,7 @@ function leerMedidasDelPng(rutaDelArchivo) {
   return { ancho: bytes.readUInt32BE(16), alto: bytes.readUInt32BE(20) };
 }
 
-test('el <head> declara los favicon PNG y el apple-touch-icon con rutas relativas', () => {
+test('el <head> declara los favicon PNG y el apple-touch-icon con rutas absolutas desde la raíz', () => {
   const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'));
   for (const { archivo, etiqueta } of ICONOS_PNG_ESPERADOS) {
     assert.match(head, etiqueta, `el <head> no declara ${archivo} como corresponde`);
@@ -212,20 +321,20 @@ test('el <head> declara los favicon PNG y el apple-touch-icon con rutas relativa
 
 test('el <head> declara favicon.ico', () => {
   const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'));
-  assert.match(head, /<link[^>]+rel="shortcut icon"[^>]+href="favicon\.ico"/);
+  assert.match(head, /<link[^>]+rel="shortcut icon"[^>]+href="\/favicon\.ico"/);
 });
 
 test('los PNG del favicon existen y miden lo que declaran', () => {
   for (const { archivo, medida } of ICONOS_PNG_ESPERADOS) {
-    const ruta = join(CARPETA_DE_LA_PAGINA, archivo);
-    assert.ok(existsSync(ruta), `falta webGaucho/${archivo}`);
+    const ruta = join(CARPETA_PUBLIC, archivo);
+    assert.ok(existsSync(ruta), `falta public/${archivo}`);
     assert.deepEqual(leerMedidasDelPng(ruta), { ancho: medida, alto: medida }, `${archivo} no mide ${medida}x${medida}`);
   }
 });
 
 test('favicon.ico es un ICO válido con las medidas 16 y 32', () => {
-  const ruta = join(CARPETA_DE_LA_PAGINA, 'favicon.ico');
-  assert.ok(existsSync(ruta), 'falta webGaucho/favicon.ico');
+  const ruta = join(CARPETA_PUBLIC, 'favicon.ico');
+  assert.ok(existsSync(ruta), 'falta public/favicon.ico');
   const bytes = readFileSync(ruta);
   // Cabecera ICONDIR: reservado (0), tipo (1 = ícono) y cantidad de imágenes.
   assert.equal(bytes.readUInt16LE(0), 0, 'el campo reservado debe ser 0');
@@ -234,62 +343,6 @@ test('favicon.ico es un ICO válido con las medidas 16 y 32', () => {
   assert.equal(cantidadDeImagenes, 2);
   // Cada ICONDIRENTRY mide 16 bytes; el primer byte es el ancho.
   const medidasEnElIco = [];
-  for (let i = 0; i < cantidadDeImagenes; i++) {
-    medidasEnElIco.push(bytes.readUInt8(6 + i * 16));
-  }
+  for (let i = 0; i < cantidadDeImagenes; i++) medidasEnElIco.push(bytes.readUInt8(6 + i * 16));
   assert.deepEqual(medidasEnElIco.sort((a, b) => a - b), [16, 32]);
-});
-
-test('la cinta infinita tiene dos mitades iguales y lo bastante largas para no cortarse en pantallas anchas', () => {
-  // La animación corre la cinta el 50 %: si cada mitad es más corta que la pantalla, queda un hueco a la derecha.
-  // Una vuelta de los 6 nombres mide unos 1000 px; con 4 vueltas por mitad se cubren hasta ~4000 px de ancho.
-  const VUELTAS_MINIMAS_POR_MITAD = 4;
-  const NOMBRES_POR_VUELTA = 6;
-  const cinta = html.match(/<div class="marquee"[^>]*>([\s\S]*?)<\/div>\s*<p class="etiqueta"/);
-  assert.ok(cinta, 'no se encontró la cinta infinita');
-  const mitades = [...cinta[1].matchAll(/<div class="marquee-mitad">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
-  assert.equal(mitades.length, 2, 'la cinta necesita exactamente 2 mitades iguales');
-  assert.equal(mitades[0], mitades[1], 'las dos mitades tienen que ser idénticas para que el loop no salte');
-  const cantidadDeNombres = (mitades[0].match(/<span>/g) ?? []).length;
-  assert.ok(cantidadDeNombres >= VUELTAS_MINIMAS_POR_MITAD * NOMBRES_POR_VUELTA, `cada mitad tiene ${cantidadDeNombres} nombres, hacen falta ${VUELTAS_MINIMAS_POR_MITAD * NOMBRES_POR_VUELTA}`);
-});
-
-test('las fotos de las tarjetas de laburos llenan el marco: casi sin bordes y todas del mismo tamaño', () => {
-  const estilos = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const PADDING_MAXIMO_EN_PX = 10;
-  const reglaDelMarco = estilos.match(/\n\s*\.ficha-marco\s*{([^}]*)}/)[1];
-  const padding = Number(reglaDelMarco.match(/padding:\s*(\d+)px/)[1]);
-  assert.ok(padding <= PADDING_MAXIMO_EN_PX, `el marco deja ${padding}px de borde, máximo ${PADDING_MAXIMO_EN_PX}`);
-  assert.match(reglaDelMarco, /aspect-ratio:/, 'todos los marcos tienen la misma proporción');
-  const reglaDeLaFoto = estilos.match(/\n\s*\.ficha-marco img\s*{([^}]*)}/)[1];
-  assert.match(reglaDeLaFoto, /object-fit:\s*cover/, 'la foto tiene que llenar el marco (cover)');
-  // Las piezas de la sección de comunidad conservan su encuadre entero (contain): no se tocan
-  assert.match(estilos, /\.pieza \.ficha-marco img\s*{[^}]*object-fit:\s*contain/, 'la comunidad conserva object-fit: contain');
-});
-
-test('las tarjetas quedan del mismo tamaño en móvil, el hover no se recorta y las fotos de comunidad se ven enteras', () => {
-  // Hallazgos del control visual del 26/11/2026.
-  const estilos = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  // 1) Sin min-width: 0 una tarjeta con pie largo se ensancha más que las otras
-  assert.match(estilos, /\.ficha\s*{[^}]*min-width:\s*0/, '.ficha necesita min-width: 0 para que todas midan lo mismo');
-  assert.match(estilos, /\.ficha-pie\s*{[^}]*flex-wrap:\s*wrap/, 'el pie debe poder pasar a otra línea');
-  // 2) La tarjeta elevada (-10 px y escala 1,035) necesita más de 18 px de aire arriba
-  const aire = Number(estilos.match(/\.carrusel\s*{[^}]*padding-block:\s*(\d+)px/)[1]);
-  assert.ok(aire >= 22, `el carrusel deja ${aire}px de aire y la tarjeta elevada se recorta; hacen falta 22`);
-  // 3) En la grilla height:100% no se resuelve: las fotos de comunidad se salían del marco
-  assert.match(estilos, /\.pieza \.ficha-marco\s*{[^}]*position:\s*relative/, 'el marco de comunidad es la referencia de posición');
-  assert.match(estilos, /\.pieza \.ficha-marco img\s*{[^}]*position:\s*absolute/, 'las fotos de comunidad tienen que ocupar exactamente el marco, sin agrandar la fila');
-  // 4) Encuadres: no cortar la P de PAISANOS ni el nombre de la primera persona del afiche
-  assert.match(estilos, /\.ficha-marco img\[src\*="hackware"\]\s*{[^}]*object-position/, 'falta el encuadre del afiche de Hackware');
-  assert.match(estilos, /\.ficha-marco img\[src\*="cartel_neon"\]\s*{[^}]*object-position/, 'falta el encuadre del cartel de neón');
-});
-
-test('las esquinas de las fotos son concéntricas con las de la tarjeta (radio de la tarjeta menos borde y relleno)', () => {
-  const estilos = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const BORDE_DEL_MARCO = 1;
-  // Laburos: relleno de 8 px. Comunidad: relleno de 16 px.
-  const reglaDeLaburos = estilos.match(/\n\s*\.ficha-marco img\s*{([^}]*)}/)[1];
-  assert.ok(reglaDeLaburos.includes(`border-radius: calc(var(--radio-panel) - ${BORDE_DEL_MARCO + 8}px)`), 'laburos: radio = tarjeta - 9 px');
-  const reglaDeComunidad = estilos.match(/\.pieza \.ficha-marco img\s*{([^}]*)}/)[1];
-  assert.ok(reglaDeComunidad.includes(`border-radius: calc(var(--radio-panel) - ${BORDE_DEL_MARCO + 16}px)`), 'comunidad: radio = tarjeta - 17 px');
 });

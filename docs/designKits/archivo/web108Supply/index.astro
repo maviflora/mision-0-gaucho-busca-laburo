@@ -1,0 +1,35 @@
+---
+// Página única de Gaucho: arma la web con un componente por sección (spec: specs/webGaucho.md).
+import Layout from '../layouts/Layout.astro';
+import BarraDeNavegacion from '../components/BarraDeNavegacion.astro';
+import Hero from '../components/Hero.astro';
+import Perfil from '../components/Perfil.astro';
+import VistoEn from '../components/VistoEn.astro';
+import MisLaburos from '../components/MisLaburos.astro';
+import Comunidad from '../components/Comunidad.astro';
+import Taller from '../components/Taller.astro';
+import Entrevista from '../components/Entrevista.astro';
+import Contacto from '../components/Contacto.astro';
+import Pie from '../components/Pie.astro';
+import AvisoFlotante from '../components/AvisoFlotante.astro';
+---
+<Layout
+  titulo="Gaucho busca laburo"
+  descripcion="Gaucho, el Omnibot 5402 de 1984 que hoy hace DevRel en Paisanos, busca laburo con fierros de verdad."
+>
+  <BarraDeNavegacion />
+
+  <main id="inicio">
+    <Hero />
+    <Perfil />
+    <VistoEn />
+    <MisLaburos />
+    <Taller />
+    <Comunidad />
+    <Entrevista />
+    <Contacto />
+  </main>
+
+  <Pie />
+  <AvisoFlotante />
+</Layout>

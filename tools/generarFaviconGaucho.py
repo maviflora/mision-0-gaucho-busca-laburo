@@ -2,7 +2,7 @@
 
 Logo elegido por Mavi: opción 1 "Frente" (docs/logo/guiaDelLogo.md).
 
-Produce en webGaucho/:
+Produce en public/ (la carpeta de archivos estáticos de Astro):
   - favicon-16.png y favicon-32.png: copias exactas de los PNG de docs/logo/.
   - favicon.ico: contiene los dos PNG tal cual (el formato ICO admite PNG como carga útil),
     así el pixel art no se reescala ni se suaviza.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 RAIZ_DEL_PROYECTO = Path(__file__).resolve().parent.parent
 CARPETA_DEL_LOGO = RAIZ_DEL_PROYECTO / "docs" / "logo"
-CARPETA_DE_LA_WEB = RAIZ_DEL_PROYECTO / "webGaucho"
+CARPETA_DE_LA_WEB = RAIZ_DEL_PROYECTO / "public"
 
 COLOR_CREMA_TOMY = (0xF4, 0xE2, 0xC4, 255)
 MEDIDA_DEL_APPLE_TOUCH_ICON = 180

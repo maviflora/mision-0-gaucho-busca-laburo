@@ -1,0 +1,324 @@
+/* ============================================================
+   Web de Gaucho con el estilo de EVASION (https://v0-evasion-website.vercel.app/).
+   Copia la estructura y las mecánicas de scroll del template de EVASION (01/12/2026) con los colores
+   de la paleta de Gaucho (docs/designKits/paletas.md). Mobile first: solo @media (min-width).
+   El diseño anterior (108 Supply) quedó archivado en docs/designKits/archivo/web108Supply/.
+   Specs: specs/webGaucho.md y specs/estiloEvasionPropuestas.md
+   ============================================================ */
+
+:root {
+  /* Paleta de Gaucho (docs/designKits/paletas.md). La lima queda afuera a propósito. */
+  --gaucho-taller: #0B0F14;
+  --gaucho-azul-omnibot: #0A2B46;
+  --gaucho-azul-tinta: #133A51;
+  --gaucho-crema-tomy: #F4E2C4;
+  --gaucho-crema-sucio: #E8C69D;
+  --gaucho-rojo-ojos: #F3462E;
+  --gaucho-rojo-glow: #FF6A55;
+  --gaucho-sol: #EAA540;
+  --gaucho-celeste: #74ACDF;
+  --gaucho-naranja-sunset: #F28409;
+  --gaucho-marron-sombrero: #523823;
+
+  /* Roles de color (los de EVASION: background, foreground, muted, secondary, border) hechos con la paleta */
+  --fondo: var(--gaucho-crema-tomy);
+  --texto: var(--gaucho-taller);
+  --tenue: var(--gaucho-marron-sombrero);
+  --superficie: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+  --borde: color-mix(in srgb, var(--gaucho-marron-sombrero) 30%, transparent);
+  --oscuro: var(--gaucho-taller);
+  --texto-oscuro: var(--gaucho-crema-tomy);
+  --texto-apagado: color-mix(in srgb, var(--texto) 14%, var(--fondo)); /* el gris claro del texto que todavía no se prendió */
+
+  --radio: 16px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gaucho-celeste); outline-offset: 3px; }
+h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+.etiqueta { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
+.enlace { text-decoration: underline; text-decoration-color: var(--gaucho-rojo-ojos); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.enlace:hover { text-decoration-color: var(--gaucho-azul-omnibot); }
+.pildora-foto { position: absolute; z-index: 1; left: 24px; bottom: 24px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--gaucho-crema-tomy) 22%, transparent); color: var(--gaucho-crema-tomy); backdrop-filter: blur(12px); font-size: 14px; font-weight: 500; }
+
+/* Botones */
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--texto); background: transparent; font-size: 14px; font-weight: 500; }
+.boton-lleno { background: var(--texto); color: var(--fondo); }
+.boton:disabled { opacity: 0.45; cursor: not-allowed; }
+.boton:not(:disabled):hover { background: var(--gaucho-sol); color: var(--gaucho-taller); border-color: var(--gaucho-sol); }
+
+/* ---------- Nav: píldora flotante (transparente sobre la foto, sólida después de 50 px) ---------- */
+.nav-pildora {
+  position: fixed; z-index: 50; top: 16px; left: 50%; transform: translateX(-50%);
+  width: 90%; max-width: 768px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fondo) 80%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gaucho-azul-omnibot) 4%, transparent), 0 3px 3px -1.5px color-mix(in srgb, var(--gaucho-azul-tinta) 4%, transparent), 0 12px 12px -6px color-mix(in srgb, var(--gaucho-azul-omnibot) 4%, transparent), 0 24px 24px -12px color-mix(in srgb, var(--gaucho-azul-omnibot) 4%, transparent);
+  transition: background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+}
+.nav-pildora.sobre-foto { background: transparent; backdrop-filter: none; box-shadow: none; color: var(--gaucho-crema-tomy); }
+.nav-barra { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; }
+.nav-logo { display: inline-flex; align-items: center; min-height: 44px; font-size: 18px; font-weight: 500; letter-spacing: -0.025em; }
+.nav-links { display: none; align-items: center; gap: 40px; }
+.nav-links a { font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; color: var(--tenue); }
+.nav-links a:hover { color: var(--texto); }
+.nav-pildora.sobre-foto .nav-links a { color: color-mix(in srgb, var(--gaucho-crema-tomy) 70%, transparent); }
+.nav-pildora.sobre-foto .nav-links a:hover { color: var(--gaucho-crema-tomy); }
+.nav-cta { display: none; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--texto); color: var(--fondo); }
+.nav-pildora.sobre-foto .nav-cta { background: var(--gaucho-crema-tomy); color: var(--gaucho-taller); }
+.nav-menu-boton { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; border: 0; background: transparent; color: inherit; font-size: 22px; line-height: 1; }
+.nav-menu { padding: 24px; background: var(--fondo); color: var(--texto); border-top: 1px solid var(--borde); border-radius: 0 0 24px 24px; }
+.nav-menu[hidden] { display: none; }
+.nav-menu nav { display: flex; flex-direction: column; gap: 8px; }
+.nav-menu a { display: flex; align-items: center; min-height: 44px; font-size: 18px; }
+.nav-menu .boton-lleno { justify-content: center; margin-top: 8px; font-size: 14px; }
+
+/* ---------- Escenario que se expande (el hero y la sección oscura de la comunidad) ----------
+   Estructura de EVASION: un escenario sticky de 100 % de alto y 200 % de recorrido. La lógica está en src/scripts/escenarios.js. */
+.expande { position: relative; background: var(--fondo); }
+.expande--oscuro { background: var(--oscuro); color: var(--texto-oscuro); }
+.expande-escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.expande-fila { position: relative; display: flex; align-items: stretch; justify-content: center; width: 100%; height: 100%; }
+.expande-lado { display: flex; flex-direction: column; flex: none; width: 0; opacity: 0; transform: translateX(-100%); will-change: transform; }
+.expande-lado.der { transform: translateX(100%); }
+.expande-lado figure { position: relative; flex: 1; overflow: hidden; }
+.expande-centro { position: relative; flex: 0 0 auto; width: 100%; height: 100%; overflow: hidden; will-change: transform; background: var(--superficie); }
+.expande-centro > img, .expande-lado img { position: absolute; inset: 0; }
+.expande-centro > img { object-position: 40% 50%; }
+.expande-velo { position: absolute; inset: 0; background: color-mix(in srgb, var(--gaucho-taller) 40%, transparent); }
+.expande-texto { position: absolute; inset: 0; display: flex; align-items: flex-end; overflow: hidden; }
+.expande-espacio { height: 200svh; }
+.marca-gigante { width: 100%; margin: 0; font-size: 22vw; font-weight: 500; line-height: 0.8; letter-spacing: -0.05em; color: var(--gaucho-crema-tomy); }
+.marca-gigante .letra { display: inline-block; opacity: 0; animation: slideUp 0.8s ease-out forwards; animation-delay: calc(var(--i) * 0.08s); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+.expande-titulo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-inline: 24px; text-align: center; }
+.expande-titulo h2 { max-width: 768px; font-size: 48px; font-weight: 500; line-height: 1.1; letter-spacing: -0.025em; color: var(--gaucho-crema-tomy); }
+.expande-titulo .palabra-titulo { display: inline-block; margin-right: 0.3em; transition: opacity 0.1s linear, filter 0.1s linear; }
+
+/* Frase de presentación, debajo del hero */
+.tagline { padding: 128px 24px 112px; }
+.tagline p { max-width: 672px; margin-inline: auto; text-align: center; font-size: 24px; line-height: 1.625; color: var(--tenue); }
+
+/* ---------- Dos tarjetas que entran desde los costados sobre una palabra gigante (los dos primeros laburos) ---------- */
+.cartas-pista { position: relative; height: 200svh; }
+.cartas-escenario { position: sticky; top: 0; display: flex; align-items: center; justify-content: center; height: 100svh; overflow: hidden; }
+.cartas-caja { position: relative; width: 100%; }
+.palabra-detras-caja { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.palabra-detras { padding-inline: 24px; text-align: center; font-size: 12vw; font-weight: 500; line-height: 0.95; letter-spacing: -0.05em; color: var(--texto); }
+.cartas-grilla { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr; gap: 16px; padding-inline: 24px; }
+.carta { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radio); background: var(--superficie); backface-visibility: hidden; }
+.descripcion { padding: 80px 24px; text-align: center; }
+.descripcion .etiqueta { display: block; }
+.descripcion p:not(.etiqueta) { margin-top: 32px; font-size: 30px; line-height: 1.625; color: var(--tenue); }
+
+/* ---------- Features: título centrado y grilla de tarjetas (los 4 laburos) ---------- */
+.titulo-centrado { padding: 80px 24px; text-align: center; }
+.titulo-centrado h2 { font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
+.titulo-centrado p { max-width: 448px; margin: 24px auto 0; font-size: 14px; color: var(--tenue); }
+.features { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 0 24px 80px; }
+.feature-foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radio); background: var(--superficie); }
+.feature-foto img { transition: transform 0.7s ease-out; }
+.feature:hover .feature-foto img { transform: scale(1.05); }
+.feature-texto { padding: 24px 0; }
+.feature-texto .etiqueta { margin-bottom: 8px; }
+.feature-texto h3 { font-size: 20px; font-weight: 600; }
+.feature-texto .meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.feature-texto .meta a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.relato { margin-top: 4px; border-top: 1px solid var(--borde); }
+.relato summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.relato dl { display: grid; gap: 16px; padding-bottom: 8px; }
+.relato h4 { margin-bottom: 2px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
+.relato dd { font-size: 14px; }
+.confirmado { margin-top: 12px; font-size: 12px; color: var(--tenue); }
+
+/* ---------- Comunidad: texto que se prende palabra por palabra, historia, pelis y juegos ---------- */
+.texto-prende { padding: 96px 24px; background: var(--fondo); }
+.texto-prende-caja { max-width: 896px; margin-inline: auto; }
+.frase-prende { font-size: 30px; font-weight: 600; line-height: 1.375; }
+.palabra { color: var(--texto-apagado); transition: color 0.15s; }
+.palabra.prendida { color: var(--texto); }
+.contenedor { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 24px; }
+.subtitulo { margin-bottom: 24px; font-size: 24px; font-weight: 500; letter-spacing: -0.025em; }
+.historia { display: grid; margin-bottom: 80px; }
+.historia li { display: grid; gap: 4px; padding: 20px 0; border-top: 1px solid var(--borde); }
+.historia a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.historia p { font-size: 15px; color: var(--tenue); }
+.pelis { display: grid; gap: 16px; padding-bottom: 96px; }
+.peli { display: flex; flex-direction: column; gap: 8px; min-height: 240px; padding: 24px; border-radius: var(--radio); background: var(--superficie); }
+.peli a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.peli p:not(.etiqueta) { font-size: 15px; color: var(--tenue); }
+.peli .palabra-grande { margin-top: auto; font-size: 56px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+
+/* ---------- Galería: la fila avanza hacia el costado 1 a 1 con el scroll (arte de fans) ---------- */
+.galeria { position: relative; background: var(--fondo); }
+.galeria-escenario { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; height: 100svh; overflow: hidden; }
+.galeria-titulo { padding-inline: 24px; font-size: 24px; font-weight: 500; letter-spacing: -0.025em; }
+.galeria-fila { display: flex; gap: 24px; padding-inline: 24px; will-change: transform; touch-action: pan-y; }
+.galeria-item { position: relative; flex: none; width: 85vw; height: 70svh; overflow: hidden; border-radius: var(--radio); background: var(--superficie); }
+
+/* ---------- Accesorios (el taller): carrusel con snap en celu, grilla de 3 columnas en pantalla ancha ---------- */
+.accesorios { padding-bottom: 96px; }
+.accesorios h2 { padding: 80px 24px; font-size: 30px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; }
+.accesorios-lista { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 24px 16px; scrollbar-width: none; }
+.accesorios-lista::-webkit-scrollbar { display: none; }
+.accesorio { flex: 0 0 75vw; scroll-snap-align: center; }
+.accesorio-caja { display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radio); background: var(--superficie); }
+.accesorio-caja .numero { font-size: 40vw; font-weight: 500; letter-spacing: -0.06em; line-height: 1; color: color-mix(in srgb, var(--texto) 14%, transparent); }
+.accesorio-texto { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 0; }
+.accesorio h3 { font-size: 18px; font-weight: 500; line-height: 1.375; }
+.accesorio-texto p { margin-top: 8px; font-size: 14px; color: var(--tenue); }
+.accesorio-texto .etiqueta { margin-top: 0; }
+.accesorio .precio { font-size: 18px; font-weight: 500; }
+.nota { padding: 0 24px; font-size: 13px; color: var(--tenue); }
+
+/* ---------- Datos en fila y entrevista (en EVASION: las specs y el video ancho) ---------- */
+.datos { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--borde); }
+.dato { padding: 32px; text-align: center; border-right: 1px solid var(--borde); border-bottom: 1px solid var(--borde); }
+.dato:nth-child(2n) { border-right: 0; }
+.dato .etiqueta { display: block; margin-bottom: 8px; }
+.dato strong { font-size: 36px; font-weight: 500; line-height: 1.1; }
+.entrevista-encabezado { padding: 80px 24px 32px; text-align: center; }
+.entrevista-encabezado h2 { font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
+.entrevista-encabezado h2 span { display: block; color: var(--tenue); }
+.entrevista-encabezado p:not(.etiqueta) { max-width: 448px; margin: 24px auto 0; }
+.acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
+.estado { min-height: 1.4em; margin-top: 12px; font-size: 13px; color: var(--tenue); }
+.pantalla { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; background: var(--superficie); }
+.pantalla.compartida { aspect-ratio: 16 / 9; }
+.pantalla.compartida img { object-fit: contain; background: var(--gaucho-crema-tomy); }
+.pantalla[hidden] { display: none; }
+.contratar { display: grid; gap: 12px; max-width: 576px; margin: 48px auto 0; padding: 24px; border-radius: var(--radio); background: var(--superficie); }
+.contratar h3 { font-size: 20px; font-weight: 600; }
+.contratar label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
+.contratar input, .contratar select { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); }
+.contratar .estado { margin-top: 0; }
+.entrevista-cierre { padding-bottom: 96px; }
+
+/* ---------- Contactame: frase grande y foto que se desvanece contra el fondo (en EVASION: el "About") ---------- */
+.contacto-frase { padding: 96px 24px; }
+.contacto-frase p { max-width: 1024px; margin-inline: auto; font-size: 24px; line-height: 1.625; }
+.contacto-frase h2 { max-width: 1024px; margin: 0 auto 24px; font-size: 30px; font-weight: 500; letter-spacing: -0.025em; }
+.contacto-links { display: flex; flex-wrap: wrap; gap: 10px; max-width: 1024px; margin: 32px auto 0; }
+.contacto-links .boton { min-height: 52px; padding: 0 26px; font-size: 16px; }
+.contacto-foto { position: relative; aspect-ratio: 16 / 9; width: 100%; }
+.contacto-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--fondo), color-mix(in srgb, var(--fondo) 60%, transparent), transparent); }
+
+/* ---------- Footer de 4 columnas ---------- */
+.pie-contenido { padding: 64px 24px; border-top: 1px solid var(--borde); }
+.pie-grilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 16px; }
+.columna-pie:first-child { grid-column: span 2; }
+.columna-pie h3 { margin-bottom: 8px; font-size: 14px; font-weight: 500; }
+.columna-pie p { max-width: 320px; margin-top: 16px; font-size: 14px; line-height: 1.625; color: var(--tenue); }
+.columna-pie .logo-pie { font-size: 18px; font-weight: 500; }
+.columna-pie a:not(.logo-pie) { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--tenue); transition: color 0.2s; }
+.columna-pie a:not(.logo-pie):hover { color: var(--texto); }
+.pie-final { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; border-top: 1px solid var(--borde); font-size: 12px; color: var(--tenue); }
+.pie-final nav { display: flex; align-items: center; gap: 16px; }
+.pie-final nav a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------- Desde 760 px (md de EVASION) ---------- */
+@media (min-width: 760px) {
+  .nav-links, .nav-cta { display: flex; }
+  .nav-menu-boton { display: none; }
+  .nav-menu { display: none; }
+  .tagline { padding: 192px 48px 144px; }
+  .tagline p { font-size: 30px; }
+  .palabra-detras { font-size: 10vw; }
+  .cartas-grilla { grid-template-columns: repeat(2, 1fr); padding-inline: 48px; }
+  .descripcion { padding: 112px 48px; }
+  .titulo-centrado { padding: 112px 48px 80px; }
+  .titulo-centrado h2 { font-size: 36px; }
+  .features { grid-template-columns: repeat(2, 1fr); padding-inline: 48px; }
+  .expande-titulo h2 { font-size: 48px; }
+  .texto-prende { padding: 128px 48px; }
+  .frase-prende { font-size: 36px; }
+  .contenedor { padding-inline: 48px; }
+  .historia li { grid-template-columns: 140px 1fr 1.4fr; gap: 24px; align-items: baseline; }
+  .pelis { grid-template-columns: repeat(3, 1fr); }
+  .galeria-titulo { padding-inline: 48px; }
+  .galeria-item { width: 60vw; }
+  .accesorios h2 { padding: 40px 48px; font-size: 36px; }
+  .accesorios-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; overflow-x: visible; padding-inline: 48px; }
+  .accesorio { flex: initial; }
+  .accesorio-caja .numero { font-size: 16vw; }
+  .accesorio .precio { font-size: 24px; }
+  .nota { padding-inline: 48px; }
+  .datos { grid-template-columns: repeat(4, 1fr); }
+  .dato { border-bottom: 0; }
+  .dato:nth-child(2n) { border-right: 1px solid var(--borde); }
+  .dato:last-child { border-right: 0; }
+  .entrevista-encabezado h2 { font-size: 36px; }
+  .pantalla { aspect-ratio: 21 / 9; }
+  .contacto-frase { padding: 128px 48px; }
+  .contacto-frase p { font-size: 30px; }
+  .pie-contenido { padding-inline: 48px; }
+  .pie-grilla { grid-template-columns: repeat(4, 1fr); }
+  .columna-pie:first-child { grid-column: span 1; }
+  .pie-final { flex-direction: row; padding-inline: 48px; }
+}
+
+/* ---------- Desde 1024 px (lg de EVASION) ---------- */
+@media (min-width: 1024px) {
+  .tagline { padding: 224px 80px 176px; }
+  .tagline p { font-size: 40px; line-height: 1.375; }
+  .palabra-detras { font-size: 8vw; }
+  .cartas-grilla { padding-inline: 80px; }
+  .descripcion { padding-inline: 80px; }
+  .titulo-centrado { padding: 128px 80px 80px; }
+  .titulo-centrado h2 { font-size: 48px; }
+  .features { padding-inline: 80px; }
+  .expande-titulo h2 { font-size: 72px; }
+  .texto-prende { padding: 160px 80px; }
+  .frase-prende { font-size: 48px; }
+  .galeria-item { width: 45vw; }
+  .accesorios h2 { padding-inline: 80px; }
+  .accesorios-lista { padding-inline: 80px; }
+  .nota { padding-inline: 80px; }
+  .contacto-frase p { font-size: 40px; line-height: 1.375; }
+  .pie-contenido { padding-inline: 80px; }
+  .pie-grilla { grid-template-columns: repeat(5, 1fr); }
+  .columna-pie:first-child { grid-column: span 2; }
+  .pie-final { padding-inline: 80px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .boton, .nav-cta { transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease; }
+}
+
+/* Movimiento reducido: sin escenarios sticky ni letras que suben, con la galería scrolleable a mano y el texto prendido */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+  .marca-gigante .letra { animation: none; opacity: 1; }
+  .palabra { color: var(--texto); }
+  .expande-escenario { position: relative; height: auto; }
+  .expande-fila { flex-direction: column; height: auto; gap: 8px; padding: 8px; }
+  .expande-lado { width: 100%; flex-direction: row; gap: 8px; opacity: 1; transform: none; }
+  .expande-lado figure { aspect-ratio: 4 / 5; }
+  .expande-centro { width: 100%; height: 100svh; border-radius: 24px; }
+  .expande-espacio { height: 0; }
+  .cartas-pista { height: auto; }
+  .cartas-escenario { position: relative; height: auto; padding-block: 64px; }
+  .palabra-detras-caja { position: static; margin-bottom: 24px; }
+  .galeria-escenario { position: relative; height: auto; padding-block: 64px; }
+  .galeria-fila { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .galeria-item { scroll-snap-align: center; }
+}

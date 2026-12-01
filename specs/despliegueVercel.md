@@ -2,20 +2,24 @@
 
 Fecha: 26/11/2026. Mavi importó el repo a Vercel y la URL daba `404 NOT_FOUND`.
 
-## Causa
+**Actualizado el 28/11/2026:** la web pasó a Astro y a la raíz del repo (`specs/migracionAstro.md`). Lo de abajo describe el estado actual; la sección "Historia" cuenta el problema original.
 
-Vercel sirve la raíz del repo como sitio estático y no hay `index.html` en la raíz: la página está en `webGaucho/index.html`. En `/` no hay nada, de ahí el 404.
+## Cómo se despliega hoy
 
-## Solución
-
-- `vercel.json`: redirige `/` a `/webGaucho/`. Es una redirección (no un rewrite) para que las rutas relativas de la página (`favicon-32.png`, `../assets/...`) se resuelvan contra `/webGaucho/` y no contra `/`.
-- `.vercelignore`: deja afuera lo que la web no necesita, para que el despliegue sea chico y rápido: `docs/`, `specs/`, `tests/`, `tools/`, los videos (`assets/Gaucho/videitos`, 97 MB), la foto de referencia del CV falso, las capturas sueltas de la raíz y los `.md` de instrucciones.
-- Lo que la página usa (`webGaucho/` y las fotos de `assets/Gaucho/fotitos/` y `assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`) **no** puede quedar ignorado.
+- Vercel detecta Astro, corre `npm run build` (que antes copia las fotos a `public/assets/` con `scripts/sincronizarAssets.mjs`) y publica `dist/`. La página sale en `/`.
+- **No hay `vercel.json`**: ya no hace falta redirigir nada (antes redirigía `/` a `/webGaucho/`).
+- `.vercelignore` deja afuera lo que la web no necesita, para que el despliegue sea chico y rápido: `docs/`, `specs/`, `tests/`, `tools/`, los videos (`assets/Gaucho/videitos`, 97 MB), la foto de referencia del CV falso, las capturas sueltas de la raíz y los `.md` de instrucciones.
+- Lo que el build y la página usan **no** puede quedar ignorado: `src/`, `public/`, `scripts/`, `package.json`, `package-lock.json`, `astro.config.mjs`, `assets/Gaucho/fotitos/` y `assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`.
+- Vercel corre en Linux y distingue mayúsculas y minúsculas: las rutas de la página tienen que coincidir exactamente con los archivos.
 
 ## Configuración en Vercel
 
-Framework preset: **Other**. Sin build command ni output directory (se sirve la raíz tal cual). Root Directory: la raíz del repo.
+Framework preset: **Astro**. Build command: `npm run build`. Output directory: `dist`. Root Directory: la raíz del repo.
 
 ## Verificación
 
-`node --test tests/despliegueVercel.test.mjs`
+`npm test` (o, con la web ya construida, `node --test tests/despliegueVercel.test.mjs`). Los tests leen `dist/index.html`, comprueban que cada imagen existe con las mayúsculas exactas y que `.vercelignore` no ignora nada de lo que usa la página ni de lo que necesita el build.
+
+## Historia (26/11/2026)
+
+Vercel sirve la raíz del repo como sitio estático y no había `index.html` en la raíz: la página estaba en `webGaucho/index.html`. En `/` no había nada, de ahí el 404. Se resolvió con un `vercel.json` que redirigía `/` a `/webGaucho/` (redirect y no rewrite, para que las rutas relativas `favicon-32.png` y `../assets/...` se resolvieran contra `/webGaucho/`). Con la migración a Astro la página quedó en la raíz y ese parche dejó de hacer falta.

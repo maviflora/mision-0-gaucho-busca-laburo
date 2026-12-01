@@ -1,0 +1,15 @@
+---
+// "Contactame": panel claro al final de la página, con los canales para escribirle a Gaucho.
+import EnlaceExterno from './EnlaceExterno.astro';
+import { canalesDeContacto } from '../data/contacto.js';
+---
+<!-- CONTACTAME: cierre de la página, justo antes del pie -->
+<section class="contacto panel-claro" id="contacto" aria-labelledby="contacto-titulo">
+  <p class="etiqueta" style="color:var(--texto-tenue)">Contactame · Atiendo por escrito</p>
+  <h2 class="panel-titulo" id="contacto-titulo">Contactame.<span>Respondo apenas se enfríe el soldador.</span></h2>
+  <ul class="canales-contacto">
+    {canalesDeContacto.map(({ nombre, detalle, url }) => (
+      <li><b>{nombre}</b><EnlaceExterno href={url}>{detalle}</EnlaceExterno></li>
+    ))}
+  </ul>
+</section>

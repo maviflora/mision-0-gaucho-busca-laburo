@@ -5,7 +5,7 @@ Spec: `specs/cvGaucho.md`. Tests: `tests/cv.test.mjs`.
 | Archivo | Qué es |
 |---|---|
 | `cvReal.html` | El CV de verdad: perfil DevRel como titular y proyectos técnicos, solo con hechos confirmados. |
-| `cv.css` | Estilos del CV. Todavía usan paleta y tipografías del kit archivado "Catálogo TOMY". |
+| `cv.css` | Estilos del CV. Desde el 26/11/2026 siguen el lenguaje de la web (`webGaucho/index.html`): fondo crema con puntitos, panel redondeado, Geist / Geist Mono / Anton, chips y botón en píldora. |
 
 ## Qué pasó con el CV falso
 

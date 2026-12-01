@@ -1,0 +1,22 @@
+---
+// "Mi taller": tres empresas donde Gaucho querría laburar (ideas suyas, sin contrato).
+import { empresasDelTaller } from '../data/taller.js';
+---
+<!-- TALLER: dónde le gustaría laburar -->
+<section class="panel-claro" id="taller" aria-labelledby="taller-titulo" style="margin-top:0">
+  <div class="panel-encabezado etiqueta">
+    <span>Mi taller</span>
+    <span>Autos, herramientas, sensores</span>
+    <span>Ideas mías, sin contrato</span>
+  </div>
+  <h2 class="panel-titulo" id="taller-titulo">Dónde me gustaría laburar.<span>Fierros con propósito.</span></h2>
+  <div class="grilla-taller">
+    {empresasDelTaller.map((empresa) => (
+      <article class="objeto">
+        <div><p class="etiqueta">{empresa.etiqueta}</p><span class="objeto-numero" aria-hidden="true">{empresa.numero}</span></div>
+        <div><h3>{empresa.nombre}</h3><p>{empresa.texto}</p></div>
+      </article>
+    ))}
+  </div>
+  <p class="etiqueta" style="margin:24px 0 0;color:var(--texto-tenue)">Son ideas mías, ojo: contactos y logos los tengo que confirmar todavía.</p>
+</section>

@@ -1,3 +1,123 @@
 # mision-0-gaucho-busca-laburo
 
-Web de Gaucho: ver [`webGaucho/README.md`](webGaucho/README.md) (cómo verla, tests y despliegue en Vercel).
+Web de Gaucho: página única, mobile first, hecha con [Astro](https://astro.build). Nació como réplica del estilo de 108 Supply (26/11/2026), desde el 28/11/2026 está en Astro y vive en la raíz del repo (antes estaba en la carpeta `webGaucho/`) y desde el 01/12/2026 tiene el estilo de EVASION. Se despliega en Vercel.
+
+## Cómo verla
+
+Hace falta [Node](https://nodejs.org) (probado con la versión 24).
+
+```
+npm install        # solo la primera vez
+npm run dev        # http://localhost:4321, con recarga en vivo
+```
+
+Otros comandos:
+
+```
+npm run build      # genera la web lista para publicar en dist/
+npm run preview    # sirve dist/ para ver cómo queda publicada
+npm test           # construye la web y corre todos los tests
+```
+
+Antes de `dev` y de `build` se corre solo `scripts/sincronizarAssets.mjs`, que copia a `public/assets/` las fotos que usa la web (ver "Fotos" más abajo).
+
+## Qué hay en el repo
+
+```
+src/
+  pages/index.astro       arma la página con un componente por sección
+  layouts/Layout.astro    <html>, <head> (título, favicon, tipografías) y <body>
+  components/             BarraDeNavegacion, Hero, Perfil, MisLaburos, Comunidad, Taller,
+                          Entrevista, Contacto, Pie y EnlaceExterno
+  data/                   los datos de las tarjetas: laburos (con su relato), línea de tiempo, pelis y
+                          juegos, arte de fans, taller, links del pie, contacto y fotos de los escenarios
+  scripts/                JS del navegador: mecánicas de scroll (escenarios, tarjetas laterales, texto que
+                          se prende, galería, nav), entrevista simulada y contratación
+  styles/global.css       todo el CSS de la página
+public/                   favicon-16.png, favicon-32.png, favicon.ico, apple-touch-icon.png
+scripts/                  sincronizarAssets.mjs
+assets/                   fotos y videos originales (no se mueven: los usan docs y tools)
+docs/ specs/ tests/ tools/   documentación, specs, tests y herramientas del proyecto
+```
+
+Para cambiar un texto de una tarjeta se edita el archivo de `src/data/`; para cambiar cómo se ve, `src/styles/global.css`; para agregar o reordenar secciones, `src/pages/index.astro`; la lógica de scroll está en `src/scripts/`.
+
+## Secciones de la página
+
+Desde el 01/12/2026 la web copia el template de **EVASION** (estructura y mecánicas de scroll) con la paleta, los textos y las fotos de Gaucho (propuesta "Evasión crema"). Es el portfolio laboral de Gaucho, en este orden:
+
+- **Hero** (`#inicio`): foto del cartel de neón con GAUCHO gigante que, al scrollear, se achica y deja entrar 2 columnas de fotos por lado.
+- **Quién soy** (`#perfil`): presentación.
+- **Mis laburos** (`#cinta`): dos tarjetas (Hackware y LABITCONF) que entran desde los costados sobre la palabra gigante y una grilla con los 4 laburos (Hackware, LABITCONF, Wallbit, La Ofi), cada uno con su relato desplegable: problema, qué hice y cómo terminó.
+- **Mi gente** (`#comunidad`): sección oscura que se expande, texto que se prende palabra por palabra, historia, pelis y juegos, y una galería horizontal con el arte de fans y Gaucho y la chinita, en imágenes.
+- **Mi taller** (`#taller`): tres empresas candidatas (Toyota Argentina, Bosch Professional, Arbit Ingeniería).
+- **Charlemos** (`#entrevista`): datos de Gaucho, llamada simulada (Llamame, Ver mi CV, Cortar) y "Contratame para esto", que se guarda en el navegador (demo; el guardado real irá con PostgreSQL en Neon).
+- **Contactame** (`#contacto`) y **footer** de 4 columnas.
+
+**Las figuritas de la comunidad están pausadas** desde el 01/12/2026: siguen guardadas (`src/data/figuritas.js`, `src/scripts/figuritas.js`, `public/figuritas/`, `tools/optimizarFiguritas.py`) para usarlas después. El diseño anterior (108 Supply: componentes, scripts, CSS) quedó archivado en `docs/designKits/archivo/web108Supply/`.
+
+La página es clara (colores del CV real y de `docs/designKits/paletas.md`), usa Inter y todo el texto está en la voz de Gaucho. Las reglas completas y verificables, con las fórmulas de scroll, están en la spec.
+
+## Fotos
+
+Los originales viven en `assets/Gaucho/` (los docs, las specs y `tools/*.py` los referencian ahí). Astro sirve lo que está en `public/`, así que `scripts/sincronizarAssets.mjs` copia a `public/assets/` **solo** `assets/Gaucho/fotitos/` y el CV falso (`assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`). Los videos (97 MB) están en el repo pero no se sirven en la web: no se copian al build y `npm run dev` los bloquea (403). `public/assets/` está en `.gitignore`: es un derivado, no se edita a mano.
+
+En la página las fotos se piden como `/assets/Gaucho/...`.
+
+Las fotos de `assets/Gaucho/fotitos/` ya están recortadas (sin barras de captura de celular) y dos tienen upscale x2. Se regeneran con `tools/recortarAssets.py` (las cajas de recorte se ubican con `tools/ubicarRecortes.py`). Pasos, medidas y requisitos en [`specs/recortesDeAssets.md`](specs/recortesDeAssets.md).
+
+## Favicon
+
+Logo de Gaucho (opción 1 "Frente"), declarado en `src/layouts/Layout.astro`. Para regenerarlo desde `docs/logo/` (deja los archivos en `public/`):
+
+```
+python tools/generarFaviconGaucho.py
+```
+
+(El apple-touch-icon necesita Pillow.)
+
+## Despliegue en Vercel
+
+Vercel detecta Astro solo: corre `npm run build` y publica `dist/`. La página sale en `/` (ya no hace falta la redirección a `/webGaucho/` ni `vercel.json`).
+
+**Configuración recomendada en Vercel:** Framework preset: **Astro**. Build command: `npm run build`. Output directory: `dist`. Root Directory: la raíz del repo.
+
+**Cosas a tener en cuenta:**
+
+- `.vercelignore` deja afuera lo que la web no necesita (`docs/`, `specs/`, `tests/`, `tools/`, los videos de 97 MB, capturas sueltas y los `.md` de instrucciones) para que el despliegue sea chico y rápido. Todo lo que el build necesita (`src/`, `public/`, `scripts/`, `package.json`, `astro.config.mjs`, `assets/Gaucho/fotitos` y el CV falso) **no** puede quedar listado ahí; el test lo verifica.
+- Vercel corre en Linux y distingue mayúsculas y minúsculas: `Gaucho.png` y `gaucho.png` son archivos distintos. El test también lo verifica.
+- Cada push a `main` redespliega solo.
+
+## Tests
+
+```
+npm test                                    # construye y corre todo
+node --test tests/migracionAstro.test.mjs   # estructura del proyecto Astro y fotos
+node --test tests/webGaucho.test.mjs        # contenido, voz, paleta y estilos (necesita npm run build antes)
+node --test tests/despliegueVercel.test.mjs # rutas, mayúsculas y .vercelignore
+```
+
+Los tests de la web leen la página ya construida (`dist/index.html`), el CSS desde `src/styles/global.css` y la lógica de scroll desde `src/scripts/`.
+
+## Pendientes
+
+- **Gaucho y la chinita**: la foto real (el Omnibot 2000 al lado de Gaucho) está en `assets/Gaucho/fotitos/fotos/gaucho_y_la_chinita_omnibot_2000.png` y va en la galería y en la sección oscura de `#comunidad`. También es la figurita 10, hoy pausada (ver `specs/figuritasComunidad.md`).
+- **Peso de las fotos**: las originales suman unos 17 MB; conviene optimizarlas a WebP (como las figuritas) y verificar la página publicada en Vercel.
+- **Links directos** para SLA Live, Gaucho Adventures y Misión Despertar: hoy enlazan a búsquedas en X porque no hay link directo (están en `src/data/lineaDeTiempo.js` y `src/data/pelisYJuegos.js`).
+- **CV falso**: ya es una foto (Gaucho en bikini, `assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`). Lo que Mavi pidió para la secuencia completa (el archivo en el escritorio, los 5 segundos, la disculpa y el corte) está en `docs/notasDeMavi.md`; hoy la página solo muestra la foto al compartir pantalla.
+- **Empresas de "Mi taller"**: contactos y logos sin confirmar (la página lo avisa).
+- **Base de datos relacional (Postgres)**: próxima etapa, con su propia spec. Astro deja la puerta abierta con rutas de API y el adaptador de Vercel.
+
+## Specs
+
+- Migración a Astro: [`specs/migracionAstro.md`](specs/migracionAstro.md)
+- Web: [`specs/webGaucho.md`](specs/webGaucho.md)
+- Despliegue: [`specs/despliegueVercel.md`](specs/despliegueVercel.md)
+- Recortes de fotos: [`specs/recortesDeAssets.md`](specs/recortesDeAssets.md)
+- Logo y favicon: [`specs/logoGaucho16bits.md`](specs/logoGaucho16bits.md)
+- Propuestas de "Mis laburos": [`specs/laburosPropuestas.md`](specs/laburosPropuestas.md) (guía: [`docs/designKits/propuestas/laburos/guiaDeLaburos.md`](docs/designKits/propuestas/laburos/guiaDeLaburos.md))
+- Propuestas con el estilo de EVASION (3, sin figuritas; Mavi eligió la 1, "Evasión crema", y está implementada): [`specs/estiloEvasionPropuestas.md`](specs/estiloEvasionPropuestas.md) (guía: [`docs/designKits/propuestas/estiloEvasion/guiaDeEstiloEvasion.md`](docs/designKits/propuestas/estiloEvasion/guiaDeEstiloEvasion.md))
+- Figuritas de la comunidad (pausadas desde el 01/12/2026): [`specs/figuritasComunidad.md`](specs/figuritasComunidad.md)
+- Diseño 108 Supply archivado: [`docs/designKits/archivo/web108Supply/README.md`](docs/designKits/archivo/web108Supply/README.md)
+
+Guía de la propuesta original: [`docs/designKits/propuestas/paginaGaucho/guiaDePaginaGaucho.md`](docs/designKits/propuestas/paginaGaucho/guiaDePaginaGaucho.md).

@@ -1,11 +1,12 @@
-// Tests del despliegue en Vercel (spec: specs/despliegueVercel.md).
+// Tests del despliegue en Vercel (specs: specs/despliegueVercel.md y specs/migracionAstro.md).
+// Desde el 28/11/2026 la web es un proyecto Astro en la raíz: Vercel corre `npm run build` y publica `dist/`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { join } from 'node:path';
 
 const RAIZ_DEL_REPO = join(import.meta.dirname, '..');
-const RUTA_DE_LA_PAGINA = join(RAIZ_DEL_REPO, 'webGaucho', 'index.html');
+const RUTA_DE_LA_PAGINA_CONSTRUIDA = join(RAIZ_DEL_REPO, 'dist', 'index.html');
 
 /** Lee las reglas de .vercelignore (sin comentarios ni líneas vacías). */
 function leerReglasDeVercelignore() {
@@ -14,13 +15,19 @@ function leerReglasDeVercelignore() {
   return readFileSync(ruta, 'utf8').split(/\r?\n/).map((linea) => linea.trim()).filter((linea) => linea && !linea.startsWith('#'));
 }
 
-/** Devuelve las rutas (desde la raíz del repo) de todos los archivos locales que usa la página. */
+/**
+ * Devuelve las rutas (desde la raíz del repo) de los archivos de origen de todas las imágenes locales
+ * que usa la página construida:
+ *  - /assets/X  -> assets/X   (las fotos originales; antes del build se copian a public/assets)
+ *  - /icono.png -> public/icono.png
+ */
 function archivosQueUsaLaPagina() {
-  const html = readFileSync(RUTA_DE_LA_PAGINA, 'utf8');
-  const relativas = [...html.matchAll(/(?:src|href)="((?!https?:|#|data:|mailto:)[^"]+)"/g)].map((m) => m[1]);
-  return relativas
+  assert.ok(existsSync(RUTA_DE_LA_PAGINA_CONSTRUIDA), 'falta dist/index.html: correr `npm run build` antes de los tests');
+  const html = readFileSync(RUTA_DE_LA_PAGINA_CONSTRUIDA, 'utf8');
+  const absolutas = [...html.matchAll(/(?:src|href)="(\/(?!\/)[^"]+)"/g)].map((m) => m[1]);
+  return absolutas
     .filter((ruta) => /\.(png|jpe?g|ico|svg|webp|gif)$/i.test(ruta))
-    .map((ruta) => normalize(join('webGaucho', ruta)).replaceAll('\\', '/'));
+    .map((ruta) => (ruta.startsWith('/assets/') ? ruta.slice(1) : `public${ruta}`));
 }
 
 /** Una regla simple (carpeta o archivo, con comodín *) ¿deja afuera esta ruta? */
@@ -48,15 +55,14 @@ test('todas las rutas de la página coinciden en mayúsculas con los archivos re
   }
 });
 
-test('vercel.json redirige la raíz a /webGaucho/', () => {
+test('vercel.json ya no redirige la raíz a /webGaucho/: la página sale en "/"', () => {
   const ruta = join(RAIZ_DEL_REPO, 'vercel.json');
-  assert.ok(existsSync(ruta), 'falta vercel.json');
+  // Sin vercel.json también está bien: Vercel detecta Astro solo
+  if (!existsSync(ruta)) return;
   const { redirects = [], rewrites = [] } = JSON.parse(readFileSync(ruta, 'utf8'));
-  const redireccionDeLaRaiz = redirects.find((r) => r.source === '/');
-  assert.ok(redireccionDeLaRaiz, 'falta la redirección de "/"');
-  assert.equal(redireccionDeLaRaiz.destination, '/webGaucho/');
-  // Un rewrite de "/" rompería las rutas relativas del favicon
-  assert.ok(!rewrites.some((r) => r.source === '/'), 'no usar rewrite en "/": rompe las rutas relativas');
+  const textoDeLaConfiguracion = JSON.stringify({ redirects, rewrites });
+  assert.ok(!textoDeLaConfiguracion.includes('webGaucho'), 'vercel.json todavía apunta a la carpeta webGaucho/, que ya no existe');
+  assert.ok(!redirects.some((r) => r.source === '/'), 'la raíz "/" no debe redirigir a ningún lado');
 });
 
 test('.vercelignore deja afuera notas, docs, tests y videos pesados', () => {
@@ -75,5 +81,15 @@ test('.vercelignore NO ignora nada de lo que usa la página', () => {
     assert.ok(existsSync(join(RAIZ_DEL_REPO, archivo)), `la página usa ${archivo} pero no existe`);
     const regla = reglas.find((r) => laReglaIgnoraLaRuta(r, archivo));
     assert.equal(regla, undefined, `${archivo} lo usa la página pero lo ignora la regla "${regla}"`);
+  }
+});
+
+test('.vercelignore NO ignora lo que necesita el build de Astro', () => {
+  const reglas = leerReglasDeVercelignore();
+  const necesarios = ['package.json', 'package-lock.json', 'astro.config.mjs', 'src/pages/index.astro', 'src/styles/global.css',
+    'public/favicon.ico', 'scripts/sincronizarAssets.mjs', 'assets/Gaucho/fotitos', 'assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png'];
+  for (const archivo of necesarios) {
+    const regla = reglas.find((r) => laReglaIgnoraLaRuta(r, archivo));
+    assert.equal(regla, undefined, `${archivo} lo necesita el build pero lo ignora la regla "${regla}"`);
   }
 });

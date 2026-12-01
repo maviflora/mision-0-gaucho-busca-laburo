@@ -1,0 +1,28 @@
+<!-- ENTREVISTA: llamada simulada local -->
+<section class="entrevista panel-claro" id="entrevista" aria-labelledby="entrevista-titulo">
+  <p class="etiqueta" style="color:var(--texto-tenue)">Charlemos · Demo local, de acá no sale nada</p>
+  <h2 class="panel-titulo" id="entrevista-titulo">Te entrevisto yo.<span>Vos traé el proyecto.</span></h2>
+  <p class="intro">Yo me encargo de las preguntas. Prometo no entrar en protección térmica.</p>
+
+  <div class="llamada">
+    <div class="pantalla-llamada" id="pantalla-gaucho">
+      <img src="/assets/Gaucho/fotitos/fotos/gaucho_robot_cartel_neon_paisanos_bandera.png" alt="Gaucho en la sala de llamada">
+      <span class="etiqueta">Yo · <span id="estado-conexion">Esperando</span></span>
+    </div>
+    <div class="pantalla-llamada pantalla-compartida" id="pantalla-compartida" hidden>
+      <img src="/assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png" alt="Currículum falso de Gaucho que aparece al compartir pantalla">
+      <span class="etiqueta">Mi pantalla</span>
+    </div>
+  </div>
+
+  <div class="acciones">
+    <button class="boton-pildora boton-rojo" type="button" id="boton-llamar">Llamame</button>
+    <button class="boton-pildora" type="button" id="boton-compartir" disabled>Ver mi CV</button>
+    <button class="boton-pildora" type="button" id="boton-colgar" disabled>Cortar</button>
+  </div>
+  <p class="estado" id="estado-llamada" role="status">Maqueta local: no se manda nada y arranco en silencio, tranqui.</p>
+</section>
+
+<script>
+  import '../scripts/entrevista.js';
+</script>

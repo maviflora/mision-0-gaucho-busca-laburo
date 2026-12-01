@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laburos: tira de historieta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Estilos compartidos por las 6 propuestas de "Mis laburos" (spec: specs/laburosPropuestas.md).
+   Mobile first: lo de acá es el celu; las pantallas grandes se suman con @media (min-width). */
+
+:root {
+  /* Paleta de Gaucho (docs/designKits/paletas.md) */
+  --gaucho-taller: #0B0F14;
+  --gaucho-azul-omnibot: #0A2B46;
+  --gaucho-azul-tinta: #133A51;
+  --gaucho-crema-tomy: #F4E2C4;
+  --gaucho-crema-sucio: #E8C69D;
+  --gaucho-rojo-ojos: #F3462E;
+  --gaucho-sol: #EAA540;
+  --gaucho-celeste: #74ACDF;
+  --gaucho-naranja-sunset: #F28409;
+  --gaucho-marron-sombrero: #523823;
+
+  /* Roles derivados de la paleta (sin colores nuevos) */
+  --superficie-carta: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+  --papel-claro: color-mix(in srgb, var(--gaucho-crema-tomy) 55%, white);
+  --borde-suave: color-mix(in srgb, var(--gaucho-marron-sombrero) 40%, transparent);
+  --puntitos-de-tinta: color-mix(in srgb, var(--gaucho-marron-sombrero) 15%, transparent);
+  --texto-tenue: var(--gaucho-marron-sombrero);
+  --franja-80s: linear-gradient(var(--gaucho-rojo-ojos) 0 25%, var(--gaucho-naranja-sunset) 25% 50%, var(--gaucho-sol) 50% 75%, var(--gaucho-celeste) 75% 100%);
+
+  --tipografia-texto: "Geist", Arial, sans-serif;
+  --tipografia-mono: "Geist Mono", ui-monospace, monospace;
+  --tipografia-condensada: "Anton", "Arial Narrow", sans-serif;
+
+  --radio-tarjeta: 22px;
+  --margen-pagina: 16px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background-color: var(--gaucho-crema-tomy);
+  background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px);
+  background-size: 5px 7px;
+  color: var(--gaucho-azul-omnibot);
+  font: 17px/1.5 var(--tipografia-texto);
+}
+
+.pagina { max-width: 72rem; margin: 0 auto; padding: 14px var(--margen-pagina) 72px; }
+.franja-80s { height: 12px; border-radius: 4px; background: var(--franja-80s); margin-bottom: 18px; }
+
+h1, h2, h3 {
+  font-family: var(--tipografia-condensada);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  margin: 0.2em 0 0.3em;
+}
+h1 { font-size: clamp(1.9rem, 8.5vw, 4.6rem); }
+h2 { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+h3 { font-size: 1.4rem; }
+.dos-tonos span { display: block; color: var(--texto-tenue); }
+.introduccion { max-width: 34rem; margin: 0 0 14px; font-size: 0.95rem; }
+
+.etiqueta {
+  font-family: var(--tipografia-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
+}
+
+/* Botones y links: siempre de 44px de alto para el pulgar */
+.boton, .boton-redondo, .enlace {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px;
+  color: inherit; text-decoration: none; cursor: pointer;
+  font: 600 0.95rem/1 var(--tipografia-texto);
+}
+.boton, .boton-redondo {
+  padding: 0 20px;
+  border: 1.5px solid var(--gaucho-marron-sombrero);
+  border-radius: 999px;
+  background: var(--superficie-carta);
+}
+.boton-redondo { min-width: 44px; padding: 0; font-size: 1.1rem; }
+.boton-rojo { background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); border-color: var(--gaucho-taller); }
+.boton[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy); }
+.enlace { text-decoration: underline; text-underline-offset: 3px; }
+:is(a, button, summary, input, [tabindex]):focus-visible { outline: 3px solid var(--gaucho-azul-omnibot); outline-offset: 2px; }
+
+/* Foto del laburo */
+.foto-laburo { margin: 0 0 12px; overflow: hidden; border: 1.5px solid var(--gaucho-marron-sombrero); border-radius: 14px; }
+.foto-laburo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* Los tres bloques de la historia: problema, qué hice, cómo terminó */
+.bloque { margin: 0 0 14px; }
+.bloque .etiqueta { display: block; margin-bottom: 4px; }
+.bloque p { margin: 0; }
+
+/* Lo confirmado vs. la ficción de taller */
+.confirmado {
+  margin: 0 0 14px; padding: 8px 12px;
+  border-left: 4px solid var(--gaucho-sol);
+  background: color-mix(in srgb, var(--gaucho-sol) 18%, transparent);
+  font: 0.75rem/1.45 var(--tipografia-mono);
+}
+
+/* Preguntas trampa y repreguntas */
+.preguntas { display: grid; gap: 8px; margin: 0 0 16px; }
+.preguntas > .etiqueta { margin: 6px 0 0; }
+.pregunta {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 44px; padding: 10px 16px;
+  border: 1.5px dashed var(--gaucho-marron-sombrero); border-radius: 16px;
+  background: var(--gaucho-crema-tomy); color: inherit;
+  font: 600 0.95rem/1.3 var(--tipografia-texto); text-align: left; cursor: pointer;
+}
+.pregunta::after { content: "+"; font-size: 1.3rem; }
+.pregunta[aria-expanded="true"]::after { content: "\2212"; }
+.respuesta {
+  margin: 8px 0 0 10px; padding: 10px 14px;
+  border-left: 4px solid var(--gaucho-rojo-ojos);
+  background: var(--superficie-carta);
+}
+.respuesta p { margin: 0 0 8px; }
+.pregunta-segunda { background: var(--superficie-carta); }
+
+/* Contratación (cierre) */
+.contratar {
+  margin-top: 32px; padding: 20px;
+  border: 2px solid var(--gaucho-marron-sombrero); border-radius: 27px;
+  background: var(--superficie-carta);
+}
+.contratar form { display: grid; gap: 12px; margin-top: 12px; }
+.contratar label { display: grid; gap: 4px; font-weight: 600; }
+.contratar input {
+  min-height: 44px; padding: 0 12px;
+  border: 1.5px solid var(--gaucho-marron-sombrero); border-radius: 12px;
+  background: var(--gaucho-crema-tomy); color: inherit; font: inherit;
+}
+.estado-contratacion { margin: 0; font-weight: 600; }
+.pie-propuesta { margin-top: 28px; text-align: center; }
+
+@media (min-width: 720px) {
+  .pagina { padding-top: 24px; }
+  .contratar form { grid-template-columns: 1fr 1fr auto; align-items: end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---- Estilos propios de esta propuesta ---- */
+.fila { margin-bottom: 36px; }
+.fila-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.tira {
+  display: flex; gap: 10px;
+  margin: 8px calc(var(--margen-pagina) * -1) 6px;
+  padding: 4px var(--margen-pagina) 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margen-pagina);
+}
+.vineta {
+  position: relative; flex: 0 0 82%; scroll-snap-align: start;
+  padding: 12px; border: 4px solid var(--gaucho-azul-omnibot); border-radius: 6px;
+  background-color: var(--superficie-carta);
+  background-image: radial-gradient(var(--puntitos-de-tinta) 1px, transparent 1.4px);
+  background-size: 6px 6px;
+  box-shadow: 4px 4px 0 var(--gaucho-marron-sombrero);
+}
+.vineta-final { background-color: color-mix(in srgb, var(--gaucho-sol) 22%, var(--gaucho-crema-tomy)); }
+.onomatopeya {
+  position: absolute; right: 8px; bottom: 6px; transform: rotate(-7deg);
+  padding: 2px 12px; border: 3px solid var(--gaucho-azul-omnibot);
+  background: var(--gaucho-sol); color: var(--gaucho-azul-omnibot);
+  font: 2rem/1.1 var(--tipografia-condensada); letter-spacing: 0.04em;
+}
+.vineta-final .bloque { padding-bottom: 44px; }
+@media (min-width: 900px) {
+  .tira { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; margin-inline: 0; padding-inline: 0 6px; }
+}
+</style>
+</head>
+<body data-idea="tiraDeHistorieta">
+<main class="pagina">
+<header>
+  <div class="franja-80s" aria-hidden="true"></div>
+  <p class="etiqueta">Mis laburos · Del CV al primer día</p>
+  <h1 class="dos-tonos">Mis laburos.<span>Con menos dramatismo y más soldadura.</span></h1>
+  <p class="introduccion">Cuatro laburos reales y lo que pasó adentro de cada uno: qué problema encontré, qué hice yo y cómo terminó la historia. Si algo no te cierra, preguntame.</p>
+</header>
+<div class="filas">
+<article class="fila" aria-label="Hackware">
+  <div class="fila-cabecera"><h2>Hackware</h2><p class="etiqueta">Jurado · 05/09/2026 · <a class="enlace" href="https://www.instagram.com/reel/DcOi7HYxxXH/" target="_blank" rel="noopener noreferrer">Ver el original ↗</a></p></div>
+  <div class="tira" tabindex="0" role="region" aria-label="Tira de Hackware: deslizá hacia el costado">
+    <section class="vineta"><figure class="foto-laburo"><img src="../../../../assets/Gaucho/fotitos/eventos/hackware_jurados_gaucho_devrel.png" alt="Afiche de jurados de Hackware con Gaucho en estilo grabado naranja" loading="lazy"></figure><div class="bloque" data-bloque="Problema"><span class="etiqueta">Problema</span><p>Doce horas, equipos con soldadores y yo tenía que elegir quién ganaba. El riesgo era que me acusaran de favoritismo con el que tenía ruedas.</p></div></section>
+    <section class="vineta"><div class="bloque" data-bloque="Lo que hice"><span class="etiqueta">Lo que hice</span><p>Armé un criterio de tres preguntas y las repetí igual para todos, en el mismo orden: ¿prende?, ¿resuelve algo?, ¿se cae si lo mirás fuerte?</p></div></section>
+    <section class="vineta vineta-final"><div class="bloque" data-bloque="Cómo terminó"><span class="etiqueta">Cómo terminó</span><p>Prendieron casi todos. Uno se apagó en vivo y lo contó mejor que los que no se apagaron. Nadie reclamó, salvo uno por la rampa.</p></div><span class="onomatopeya" aria-hidden="true">CLAC!</span></section>
+  </div>
+  <p class="etiqueta">Deslizá para seguir la tira →</p>
+  <p class="confirmado" data-confirmado>Confirmado: fui jurado en la primera hackatón de hardware de Paisanos y SLA, 12 horas. El relato de abajo es ficción de taller.</p>
+  <div class="preguntas"><p class="etiqueta">Hacéme la pregunta trampa</p>
+<div class="pregunta-caja">
+  <button type="button" class="pregunta" data-pregunta="hackware-0" aria-expanded="false">¿Y si dos equipos empataban?</button>
+  <div class="respuesta" hidden>
+    <p><b>Yo:</b> Desempataba el que me explicara su fierro sin decir &quot;plug and play&quot;. Con eso se cae el cuento enseguida.</p>
+    <button type="button" class="pregunta pregunta-segunda" data-repregunta="hackware-0" aria-expanded="false">¿Y si el segundo también empataba?</button>
+    <div class="respuesta" hidden><p><b>Yo:</b> Los hacía armar el mismo circuito, cada uno con los ojos cerrados. Yo mido el tiempo y la cara que ponen.</p></div>
+  </div>
+</div></div>
+  <a class="boton boton-rojo" href="#contratar" data-contratar-rol="Jurado">Contratame para esto</a>
+</article>
+<article class="fila" aria-label="LABITCONF">
+  <div class="fila-cabecera"><h2>LABITCONF</h2><p class="etiqueta">Speaker y embajador · 31/10/2026 · <a class="enlace" href="https://www.labitconf.com/" target="_blank" rel="noopener noreferrer">Ver el original ↗</a></p></div>
+  <div class="tira" tabindex="0" role="region" aria-label="Tira de LABITCONF: deslizá hacia el costado">
+    <section class="vineta"><figure class="foto-laburo"><img src="../../../../assets/Gaucho/fotitos/eventos/charla_fijacion_labitconf_gaucho_en_escenario.png" alt="Gaucho sentado en un banquito en el escenario de LABITCONF junto a Sofi" loading="lazy"></figure><div class="bloque" data-bloque="Problema"><span class="etiqueta">Problema</span><p>Me anunciaron con 200 personas y yo me había preparado para treinta. A mitad de la charla me comieron los nervios y me quedé sin palabra.</p></div></section>
+    <section class="vineta"><div class="bloque" data-bloque="Lo que hice"><span class="etiqueta">Lo que hice</span><p>Hice diagnóstico en vivo: le conté a la sala qué me estaba pasando y seguí con lo de la creatividad humana. Después atendí el puesto &quot;Consultale al Gaucho&quot;.</p></div></section>
+    <section class="vineta vineta-final"><div class="bloque" data-bloque="Cómo terminó"><span class="etiqueta">Cómo terminó</span><p>La sala se rió con ganas, hubo hasta declaraciones de amor y un código GAUCHO con 75% de descuento que se usó. Aprendí que el error en voz alta es contenido.</p></div><span class="onomatopeya" aria-hidden="true">BIP!</span></section>
+  </div>
+  <p class="etiqueta">Deslizá para seguir la tira →</p>
+  <p class="confirmado" data-confirmado>Confirmado: speaker en el Escenario Visión y embajador de LABITCONF 2026, unas 200 personas, y dije &quot;no esperaba 200 personas... me comieron los nervios&quot;. El relato es ficción de taller.</p>
+  <div class="preguntas"><p class="etiqueta">Hacéme la pregunta trampa</p>
+<div class="pregunta-caja">
+  <button type="button" class="pregunta" data-pregunta="labitconf-0" aria-expanded="false">¿Qué pasó cuando te trabaste?</button>
+  <div class="respuesta" hidden>
+    <p><b>Yo:</b> Dije &quot;señores, estoy procesando&quot;. Funcionó porque lo dije en voz alta: nadie desconfía de un robot que avisa.</p>
+    <button type="button" class="pregunta pregunta-segunda" data-repregunta="labitconf-0" aria-expanded="false">¿Y si no funcionaba?</button>
+    <div class="respuesta" hidden><p><b>Yo:</b> Plan B: le pasaba la pregunta al público. Con 200 personas siempre hay uno con una opinión.</p></div>
+  </div>
+</div></div>
+  <a class="boton boton-rojo" href="#contratar" data-contratar-rol="Speaker y embajador">Contratame para esto</a>
+</article>
+<article class="fila" aria-label="Wallbit">
+  <div class="fila-cabecera"><h2>Wallbit</h2><p class="etiqueta">Presentador y embajador · 19/11/2026 · <a class="enlace" href="https://x.com/gauchopaisano/status/2123932261762392088" target="_blank" rel="noopener noreferrer">Ver el original ↗</a></p></div>
+  <div class="tira" tabindex="0" role="region" aria-label="Tira de Wallbit: deslizá hacia el costado">
+    <section class="vineta"><figure class="foto-laburo"><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_campera_cuero_y_lentes_gonzalo_martinese.png" alt="Gaucho con campera de cuero y anteojos oscuros" loading="lazy"></figure><div class="bloque" data-bloque="Problema"><span class="etiqueta">Problema</span><p>Presentar una tarjeta de metal, que pesa, delante de gente que ya me conoce por los chistes. Y yo ni billetera tengo.</p></div></section>
+    <section class="vineta"><div class="bloque" data-bloque="Lo que hice"><span class="etiqueta">Lo que hice</span><p>La presenté con la pinza, la entregué en mano y charlé con cada persona. Mis explicaciones fueron cortas y técnicas, como la tarjeta.</p></div></section>
+    <section class="vineta vineta-final"><div class="bloque" data-bloque="Cómo terminó"><span class="etiqueta">Cómo terminó</span><p>Confirmo: el metal también puede tener buena recepción. Entregué la tarjeta, saqué fotos y no me quedé con ninguna porque no tengo bolsillo.</p></div><span class="onomatopeya" aria-hidden="true">CLING!</span></section>
+  </div>
+  <p class="etiqueta">Deslizá para seguir la tira →</p>
+  <p class="confirmado" data-confirmado>Confirmado: presentador y embajador de la tarjeta de metal de Wallbit, entré caminando a entregarla y charlé con la gente. El relato es ficción de taller.</p>
+  <div class="preguntas"><p class="etiqueta">Hacéme la pregunta trampa</p>
+<div class="pregunta-caja">
+  <button type="button" class="pregunta" data-pregunta="wallbit-0" aria-expanded="false">¿Entendés de finanzas?</button>
+  <div class="respuesta" hidden>
+    <p><b>Yo:</b> Entiendo de fierros. Si me preguntan por tasas les cuento que mis ahorros están en tornillos.</p>
+    <button type="button" class="pregunta pregunta-segunda" data-repregunta="wallbit-0" aria-expanded="false">¿Y si alguien te pide un consejo de verdad?</button>
+    <div class="respuesta" hidden><p><b>Yo:</b> Que lo consulte con una persona matriculada. Yo recomiendo mate y revisar la tarjeta antes de salir.</p></div>
+  </div>
+</div></div>
+  <a class="boton boton-rojo" href="#contratar" data-contratar-rol="Presentador y embajador">Contratame para esto</a>
+</article>
+<article class="fila" aria-label="La Ofi">
+  <div class="fila-cabecera"><h2>La Ofi</h2><p class="etiqueta">Anfitrión · 2026 · <a class="enlace" href="https://ofi.paisanos.io/" target="_blank" rel="noopener noreferrer">Ver el original ↗</a></p></div>
+  <div class="tira" tabindex="0" role="region" aria-label="Tira de La Ofi: deslizá hacia el costado">
+    <section class="vineta"><figure class="foto-laburo"><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_robot_cartel_neon_paisanos_bandera.png" alt="Gaucho frente al cartel de neón de Paisanos, en la oficina donde hace de anfitrión" loading="lazy"></figure><div class="bloque" data-bloque="Problema"><span class="etiqueta">Problema</span><p>Una oficina comunitaria abierta los jueves donde entra gente que no conozco. Yo solo con dos motores y una Raspberry, y alguien tiene que cuidar la puerta.</p></div></section>
+    <section class="vineta"><div class="bloque" data-bloque="Lo que hice"><span class="etiqueta">Lo que hice</span><p>Cuido que todo salga bien y estén cómodos, explico las reglas y los puntos en el onboarding, y si alguien se pasa de vivo el firmware toma nota.</p></div></section>
+    <section class="vineta vineta-final"><div class="bloque" data-bloque="Cómo terminó"><span class="etiqueta">Cómo terminó</span><p>Los jueves funcionan. Un día se me recalentó la Raspberry: no era ella el problema, era pedirle rendimiento sin darle aire. Ahora tengo una ventana abierta y un registro honesto de fallas.</p></div><span class="onomatopeya" aria-hidden="true">PSSS!</span></section>
+  </div>
+  <p class="etiqueta">Deslizá para seguir la tira →</p>
+  <p class="confirmado" data-confirmado>Confirmado: cuido La Ofi de los jueves (&quot;seguridad informática con olor a café&quot;) y soy personaje del onboarding. La falla de la Raspberry sin aire es de un post mío del 13/11. El relato es ficción de taller.</p>
+  <div class="preguntas"><p class="etiqueta">Hacéme la pregunta trampa</p>
+<div class="pregunta-caja">
+  <button type="button" class="pregunta" data-pregunta="la-ofi-0" aria-expanded="false">¿Qué pasó el día que se cortó la luz?</button>
+  <div class="respuesta" hidden>
+    <p><b>Yo:</b> Me quedé con la pila de reserva y los ojos a media luz. Avisé a todos en voz alta y nadie notó la diferencia, porque ya me ven rojo.</p>
+    <button type="button" class="pregunta pregunta-segunda" data-repregunta="la-ofi-0" aria-expanded="false">¿Y después qué hiciste?</button>
+    <div class="respuesta" hidden><p><b>Yo:</b> Lo anoté en el cuaderno de fallas, con hora y causa. Un robot que no registra sus fallas las repite.</p></div>
+  </div>
+</div></div>
+  <a class="boton boton-rojo" href="#contratar" data-contratar-rol="Anfitrión">Contratame para esto</a>
+</article>
+</div>
+<section class="contratar" id="contratar" aria-labelledby="contratar-titulo">
+  <p class="etiqueta">Si te convencí</p>
+  <h2 id="contratar-titulo">Contratame</h2>
+  <p class="estado-contratacion" id="estado-contratacion" role="status"></p>
+  <form id="formulario-contratacion">
+    <label>Empresa<input name="empresa" required autocomplete="organization" placeholder="A nombre de qué empresa"></label>
+    <label>Rol<input name="rol" required list="roles-sugeridos" placeholder="En qué rol arranco"></label>
+    <datalist id="roles-sugeridos"><option value="DevRel"></option><option value="Presentador de eventos"></option><option value="Anfitrión de comunidad"></option><option value="Maker de hardware"></option></datalist>
+    <button class="boton boton-rojo" type="submit">Cerrar el trato</button>
+  </form>
+  <button class="boton" type="button" id="deshacer-contratacion" hidden>Deshacer (es una demo)</button>
+  <p class="etiqueta">Demo local: se guarda en este navegador. El guardado real va con PostgreSQL en Neon.</p>
+</section>
+<p class="etiqueta pie-propuesta">Propuesta 2 de 6 · tiraDeHistorieta</p>
+</main>
+<script>
+// JS del navegador compartido por las 6 propuestas de "Mis laburos" (spec: specs/laburosPropuestas.md).
+// El generador lo pega adentro de cada .html. Es vanilla: sin librerías.
+'use strict';
+
+const CLAVE_DE_CONTRATACION = 'gaucho-contratacion';
+const respetaMovimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---- Selectores: botones [data-opcion] que muestran el panel [data-destino] con el mismo valor ----
+
+/** Devuelve los elementos con ese atributo que pertenecen a ESTE selector y no a uno anidado. */
+function elementosDelSelector(raiz, atributo) {
+  return [...raiz.querySelectorAll(`[${atributo}]`)].filter(
+    (elemento) => elemento.closest('[data-selector]') === raiz,
+  );
+}
+
+/** Deja activa una sola opción por selector y muestra solo su panel. */
+function activarSelectores() {
+  document.querySelectorAll('[data-selector]').forEach((raiz) => {
+    const opciones = elementosDelSelector(raiz, 'data-opcion');
+    const paneles = elementosDelSelector(raiz, 'data-destino');
+
+    function elegir(identificador) {
+      opciones.forEach((opcion) => {
+        opcion.setAttribute('aria-pressed', String(opcion.dataset.opcion === identificador));
+      });
+      paneles.forEach((panel) => {
+        panel.hidden = panel.dataset.destino !== identificador;
+      });
+    }
+
+    opciones.forEach((opcion) => opcion.addEventListener('click', () => elegir(opcion.dataset.opcion)));
+    elegir((opciones.find((opcion) => opcion.hasAttribute('data-inicial')) ?? opciones[0]).dataset.opcion);
+  });
+}
+
+// ---- Preguntas trampa y repreguntas ----
+
+/** Abre o cierra la respuesta que viene justo después del botón. */
+function alternarRespuesta(boton) {
+  const respuesta = boton.nextElementSibling;
+  const abrir = respuesta.hidden;
+  respuesta.hidden = !abrir;
+  boton.setAttribute('aria-expanded', String(abrir));
+}
+
+document.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-pregunta], [data-repregunta]');
+  if (boton) alternarRespuesta(boton);
+});
+
+// ---- Carrusel lateral (propuestas 1 y 6): flechas y contador ----
+
+function activarCarrusel() {
+  const carrusel = document.querySelector('#carrusel');
+  if (!carrusel) return;
+  const contador = document.querySelector('#contador');
+  const tarjetas = [...carrusel.children];
+
+  /** Ancho que hay que desplazar para pasar a la tarjeta de al lado (incluye la separación). */
+  const anchoDeUnPaso = () => tarjetas[0].getBoundingClientRect().width + parseFloat(getComputedStyle(carrusel).columnGap || 12);
+
+  document.querySelectorAll('[data-carrusel-paso]').forEach((flecha) => {
+    flecha.addEventListener('click', () => {
+      carrusel.scrollBy({
+        left: Number(flecha.dataset.carruselPaso) * anchoDeUnPaso(),
+        behavior: respetaMovimientoReducido.matches ? 'auto' : 'smooth',
+      });
+    });
+  });
+
+  carrusel.addEventListener('scroll', () => {
+    const posicion = Math.round(carrusel.scrollLeft / anchoDeUnPaso()) + 1;
+    contador.textContent = `${Math.min(posicion, tarjetas.length)} / ${tarjetas.length}`;
+  }, { passive: true });
+}
+
+// ---- Contratación: se guarda en el navegador (demo; el guardado real va con Neon) ----
+
+let contratacionEnMemoria = null; // por si el navegador no deja usar localStorage
+
+function leerContratacion() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_DE_CONTRATACION)) ?? contratacionEnMemoria;
+  } catch {
+    return contratacionEnMemoria;
+  }
+}
+
+function guardarContratacion(contratacion) {
+  contratacionEnMemoria = contratacion;
+  try {
+    if (contratacion) localStorage.setItem(CLAVE_DE_CONTRATACION, JSON.stringify(contratacion));
+    else localStorage.removeItem(CLAVE_DE_CONTRATACION);
+  } catch {
+    // Sin localStorage la demo igual funciona mientras la pestaña siga abierta.
+  }
+}
+
+function activarContratacion() {
+  const formulario = document.querySelector('#formulario-contratacion');
+  const estado = document.querySelector('#estado-contratacion');
+  const botonDeshacer = document.querySelector('#deshacer-contratacion');
+
+  /** Muestra para qué empresa y en qué rol arranca Gaucho (o que sigue buscando). */
+  function mostrarEstado() {
+    const contratacion = leerContratacion();
+    estado.textContent = contratacion
+      ? `Arranco en ${contratacion.empresa} como ${contratacion.rol}. Negocio cerrado.`
+      : 'Todavía no me contrató nadie. Tengo la agenda libre y las ruedas aceitadas.';
+    formulario.hidden = Boolean(contratacion);
+    botonDeshacer.hidden = !contratacion;
+  }
+
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const datos = new FormData(formulario);
+    guardarContratacion({ empresa: String(datos.get('empresa')).trim(), rol: String(datos.get('rol')).trim() });
+    mostrarEstado();
+  });
+  botonDeshacer.addEventListener('click', () => {
+    guardarContratacion(null);
+    mostrarEstado();
+  });
+
+  // "Contratame para esto" deja escrito el rol del laburo que se estaba mirando.
+  document.querySelectorAll('[data-contratar-rol]').forEach((enlace) => {
+    enlace.addEventListener('click', () => {
+      formulario.elements.rol.value = enlace.dataset.contratarRol;
+    });
+  });
+
+  mostrarEstado();
+}
+
+activarSelectores();
+activarCarrusel();
+activarContratacion();
+
+
+</script>
+</body>
+</html>

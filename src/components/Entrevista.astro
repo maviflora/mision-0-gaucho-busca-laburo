@@ -1,0 +1,64 @@
+---
+// Datos en fila y entrevista (en EVASION: las specs y el video ancho). La entrevista es una llamada simulada local
+// y "Contratame para esto" guarda empresa y rol en el navegador (demo; el guardado real irá con PostgreSQL en Neon).
+// La lógica está en src/scripts/entrevista.js y src/scripts/contratacion.js.
+import { fotoDeLaLlamada } from '../data/fotosDelEscenario.js';
+import { laburos } from '../data/laburos.js';
+
+// Datos reales de Gaucho (docs/investigacionGaucho.md)
+const datos = [
+  { etiqueta: 'Modelo', valor: '5402' },
+  { etiqueta: 'Año de fábrica', valor: '1984' },
+  { etiqueta: 'Laburos', valor: String(laburos.length) },
+  { etiqueta: 'Despierto desde', valor: 'Ago 2026' },
+];
+// Roles que se pueden elegir al contratarlo
+const roles = ['DevRel', 'Presentador de eventos', 'Anfitrión de comunidad', 'Maker de hardware'];
+---
+<!-- DATOS -->
+<section aria-label="Gaucho en datos">
+  <div class="datos">
+    {datos.map((dato) => (
+      <div class="dato"><span class="etiqueta">{dato.etiqueta}</span><strong>{dato.valor}</strong></div>
+    ))}
+  </div>
+</section>
+
+<!-- ENTREVISTA: llamada simulada local -->
+<section id="entrevista" aria-labelledby="entrevista-titulo">
+  <div class="entrevista-encabezado">
+    <p class="etiqueta">Charlemos · Demo local, de acá no sale nada</p>
+    <h2 id="entrevista-titulo" style="margin-top:16px">Te entrevisto yo.<span>Vos traé el proyecto.</span></h2>
+    <p>Yo me encargo de las preguntas. Prometo no entrar en protección térmica.</p>
+    <div class="acciones">
+      <button class="boton boton-lleno" type="button" id="boton-llamar">Llamame</button>
+      <button class="boton" type="button" id="boton-compartir" disabled>Ver mi CV</button>
+      <button class="boton" type="button" id="boton-colgar" disabled>Cortar</button>
+    </div>
+    <p class="estado" id="estado-llamada" role="status">Maqueta local: no se manda nada y arranco en silencio, tranqui.</p>
+  </div>
+
+  <div class="pantalla" id="pantalla-gaucho">
+    <img src={fotoDeLaLlamada.src} alt="Gaucho en la sala de llamada" loading="lazy">
+    <span class="pildora-foto">Yo · <span id="estado-conexion">Esperando</span></span>
+  </div>
+  <div class="pantalla compartida" id="pantalla-compartida" hidden>
+    <img src="/assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png" alt="Currículum falso de Gaucho que aparece al compartir pantalla" loading="lazy">
+    <span class="pildora-foto">Mi pantalla</span>
+  </div>
+
+  <div class="entrevista-cierre" style="padding-inline:24px">
+    <form class="contratar" id="formulario-contratacion">
+      <h3>Contratame para esto</h3>
+      <label>Empresa<input name="empresa" required autocomplete="organization"></label>
+      <label>Rol<select name="rol">{roles.map((rol) => <option>{rol}</option>)}</select></label>
+      <button class="boton boton-lleno" type="submit">Contratame</button>
+      <p class="estado" id="estado-contratacion" role="status">Demo: se guarda solo en este navegador. El guardado real va con PostgreSQL en Neon (todavía no).</p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import '../scripts/entrevista.js';
+  import '../scripts/contratacion.js';
+</script>

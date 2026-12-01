@@ -1,0 +1,32 @@
+---
+// Página única de Gaucho: arma la web con un componente por sección, en el mismo orden que el template de EVASION
+// (spec: specs/webGaucho.md). Antes de 01/12/2026 tenía el estilo de 108 Supply (archivado en docs/designKits/archivo/web108Supply/).
+import Layout from '../layouts/Layout.astro';
+import BarraDeNavegacion from '../components/BarraDeNavegacion.astro';
+import Hero from '../components/Hero.astro';
+import Perfil from '../components/Perfil.astro';
+import MisLaburos from '../components/MisLaburos.astro';
+import Comunidad from '../components/Comunidad.astro';
+import Taller from '../components/Taller.astro';
+import Entrevista from '../components/Entrevista.astro';
+import Contacto from '../components/Contacto.astro';
+import Pie from '../components/Pie.astro';
+---
+<Layout
+  titulo="Gaucho busca laburo"
+  descripcion="Gaucho, el Omnibot 5402 de 1984 que hoy hace DevRel en Paisanos, busca laburo con fierros de verdad."
+>
+  <BarraDeNavegacion />
+
+  <main>
+    <Hero />
+    <Perfil />
+    <MisLaburos />
+    <Comunidad />
+    <Taller />
+    <Entrevista />
+    <Contacto />
+  </main>
+
+  <Pie />
+</Layout>

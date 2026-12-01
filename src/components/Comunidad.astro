@@ -1,0 +1,101 @@
+---
+// "Mi gente" (Comunidad e historia). Sigue la sección "Technology" de EVASION y su galería:
+//  1. escenario oscuro que se expande (con el título que se desvanece palabra por palabra)
+//  2. párrafo que se prende palabra por palabra
+//  3. mi historia (línea de tiempo) y mis pelis y juegos
+//  4. galería horizontal con el arte de fans, en imágenes
+// Por ahora NO se usan las figuritas (pedido de Mavi, 01/12/2026): siguen en src/data/figuritas.js y public/figuritas/.
+// Los laburos y la comunidad van separados (specs/webGaucho.md).
+import EnlaceExterno from './EnlaceExterno.astro';
+import { escenarioDeLaComunidad, fotoDeLaChinita } from '../data/fotosDelEscenario.js';
+import { lineaDeTiempo } from '../data/lineaDeTiempo.js';
+import { pelisYJuegos } from '../data/pelisYJuegos.js';
+import { piezasDeArte } from '../data/piezasDeArte.js';
+
+const { centro, izquierda, derecha } = escenarioDeLaComunidad;
+const palabrasDelTitulo = ['Comunidad', 'e', 'historia.'];
+const CANTIDAD_DE_IMAGENES_EN_LA_GALERIA = 8;
+// La galería: Gaucho y la chinita primero y después el arte que me hicieron los fans.
+const imagenesDeLaGaleria = [
+  { src: fotoDeLaChinita.src, alt: fotoDeLaChinita.alt, pie: 'Gaucho y la chinita' },
+  ...piezasDeArte.map((pieza) => ({ src: pieza.foto, alt: pieza.textoAlternativo, pie: `${pieza.nombre} · ${pieza.pieTercero}`, url: pieza.url })),
+].slice(0, CANTIDAD_DE_IMAGENES_EN_LA_GALERIA);
+---
+<!-- COMUNIDAD E HISTORIA: lo que se armó alrededor de Gaucho (separado de los laburos) -->
+<div id="comunidad">
+  <section class="expande expande--oscuro" data-expande data-escenario="oscuro" aria-label="Comunidad e historia">
+    <div class="expande-escenario">
+      <div class="expande-fila">
+        <div class="expande-lado izq">
+          {izquierda.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="lazy"></figure>)}
+        </div>
+        <div class="expande-centro">
+          <img src={centro.src} alt={centro.alt} loading="lazy">
+          <div class="expande-velo"></div>
+          <div class="expande-titulo">
+            <h2 aria-label="Comunidad e historia.">
+              {palabrasDelTitulo.map((palabra) => <span class="palabra-titulo" aria-hidden="true">{palabra}</span>)}
+            </h2>
+          </div>
+        </div>
+        <div class="expande-lado der">
+          {derecha.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="lazy"></figure>)}
+        </div>
+      </div>
+    </div>
+    <div class="expande-espacio" aria-hidden="true"></div>
+  </section>
+
+  <div class="texto-prende">
+    <div class="texto-prende-caja">
+      <p class="frase-prende" data-prende>Lo que se armó alrededor de un robot chiquito: una peli, un documental, un juego de Sega y un montón de dibujos, renders y estampitas que me hicieron.</p>
+    </div>
+  </div>
+
+  <div class="contenedor">
+    <h3 class="subtitulo">Mi historia, versión corta</h3>
+    <ul class="historia">
+      {lineaDeTiempo.map((hito) => (
+        <li>
+          <time class="etiqueta" datetime={hito.fechaIso}>{hito.fechaVisible}</time>
+          <EnlaceExterno href={hito.url}>{hito.titulo}</EnlaceExterno>
+          <p>{hito.texto}</p>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="subtitulo">Mis pelis y mis juegos</h3>
+    <div class="pelis">
+      {pelisYJuegos.map((peli) => (
+        <article class="peli">
+          <p class="etiqueta">{peli.etiqueta}</p>
+          <EnlaceExterno href={peli.url}>{peli.titulo}</EnlaceExterno>
+          <p>{peli.texto}</p>
+          <span class="palabra-grande" aria-hidden="true">{peli.palabraGrande}</span>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <!-- Galería: el escenario queda fijo y la fila avanza hacia el costado mientras se baja -->
+  <section class="galeria" data-galeria-horizontal aria-label="Lo que me dibujaron, renderizaron y estamparon">
+    <div class="galeria-escenario">
+      <h3 class="galeria-titulo">Lo que me dibujaron, renderizaron y estamparon.</h3>
+      <div class="galeria-fila">
+        {imagenesDeLaGaleria.map((imagen) => (
+          <figure class="galeria-item">
+            <img src={imagen.src} alt={imagen.alt} loading="lazy">
+            <figcaption class="pildora-foto">
+              {imagen.url ? <a class="enlace" href={imagen.url} target="_blank" rel="noopener noreferrer">{imagen.pie} ↗</a> : imagen.pie}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import '../scripts/textoQuePrende.js';
+  import '../scripts/galeriaHorizontal.js';
+</script>

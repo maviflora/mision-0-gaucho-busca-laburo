@@ -1,0 +1,22 @@
+---
+// "Contactame": frase grande con los canales para escribirle a Gaucho y una foto que se desvanece contra el fondo
+// (en EVASION: la sección "About" con la imagen y el degradé blanco).
+import EnlaceExterno from './EnlaceExterno.astro';
+import { canalesDeContacto } from '../data/contacto.js';
+import { fotoDelContacto } from '../data/fotosDelEscenario.js';
+---
+<!-- CONTACTAME: cierre de la página, justo antes del pie -->
+<section id="contacto" aria-labelledby="contacto-titulo">
+  <div class="contacto-frase">
+    <h2 id="contacto-titulo">Contactame.</h2>
+    <p>Si tenés fierros con propósito, escribime: respondo apenas se enfríe el soldador.</p>
+    <div class="contacto-links">
+      {canalesDeContacto.map(({ nombre, detalle, url }) => (
+        <a class={`boton${nombre === 'X' ? ' boton-lleno' : ''}`} href={url} target="_blank" rel="noopener noreferrer">{nombre} · {detalle} ↗</a>
+      ))}
+    </div>
+  </div>
+  <div class="contacto-foto">
+    <img src={fotoDelContacto.src} alt={fotoDelContacto.alt} loading="lazy">
+  </div>
+</section>

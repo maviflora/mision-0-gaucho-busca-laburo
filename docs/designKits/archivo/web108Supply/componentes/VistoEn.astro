@@ -1,0 +1,30 @@
+---
+// "Me vieron en": cinta infinita con los nombres y, debajo, la línea de links.
+import EnlaceExterno from './EnlaceExterno.astro';
+import { nombresDeLaCinta, vueltasPorMitadDeLaCinta, linksDeLaLineaVistoEn } from '../data/vistoEn.js';
+
+// Cada mitad repite los nombres varias veces para cubrir pantallas anchas (ver src/data/vistoEn.js).
+const nombresDeUnaMitad = Array.from({ length: vueltasPorMitadDeLaCinta }, () => nombresDeLaCinta).flat();
+// La cinta necesita DOS mitades idénticas: la animación corre el 50 % y vuelve al inicio sin saltos.
+const mitadesDeLaCinta = [nombresDeUnaMitad, nombresDeUnaMitad];
+---
+<!-- VISTO EN -->
+<section class="visto-en" aria-label="Dónde me vieron">
+  <p class="etiqueta">Me vieron en</p>
+  <!-- Cinta infinita: dos mitades idénticas, cada una más ancha que cualquier pantalla; la animación corre el 50 % -->
+  <div class="marquee" aria-hidden="true">
+    {mitadesDeLaCinta.map((nombres) => (
+      <div class="marquee-mitad">
+        {nombres.map((nombre) => <span>{nombre}</span>)}
+      </div>
+    ))}
+  </div>
+  <p class="etiqueta" style="margin-top:20px">
+    {linksDeLaLineaVistoEn.map(({ nombre, url }, posicion) => (
+      <Fragment>
+        {posicion > 0 && ' · '}
+        {url ? <EnlaceExterno href={url}>{nombre}</EnlaceExterno> : nombre}
+      </Fragment>
+    ))}
+  </p>
+</section>

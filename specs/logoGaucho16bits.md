@@ -40,4 +40,4 @@ Nada fuera de `docs/logo/` y `tools/generarLogoGaucho.py`. No se edita `notasDeM
 
 ## Estado
 
-26/11/2026: Mavi eligió la **opción 1 (Frente)**. Ya es el favicon de `webGaucho/` (ver `specs/webGaucho.md` y `tools/generarFaviconGaucho.py`).
+26/11/2026: Mavi eligió la **opción 1 (Frente)**. Ya es el favicon de la web (`public/`) (ver `specs/webGaucho.md` y `tools/generarFaviconGaucho.py`).

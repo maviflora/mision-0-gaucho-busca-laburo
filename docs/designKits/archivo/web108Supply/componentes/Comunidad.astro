@@ -1,0 +1,54 @@
+---
+// "Mi gente" (Comunidad e historia): un mazo de 11 figuritas de edición limitada (spec: specs/figuritasComunidad.md).
+// Los laburos y la comunidad van separados (specs/webGaucho.md).
+import { figuritas, cantidadDeFiguritas, nombresDeLosGrupos } from '../data/figuritas.js';
+---
+<!-- COMUNIDAD E HISTORIA: lo que se armó alrededor de Gaucho (separado de los laburos) -->
+<section class="panel-claro" id="comunidad" aria-labelledby="comunidad-titulo">
+  <div class="panel-encabezado etiqueta">
+    <span>Mi gente</span>
+    <span>Pelis, juegos y arte que me hicieron</span>
+    <span>Desde agosto de 2026</span>
+  </div>
+  <h2 class="panel-titulo" id="comunidad-titulo">Comunidad e historia.<span>Lo que se armó alrededor de un robot chiquito.</span></h2>
+
+  <div class="filtros" role="group" aria-label="Saltar a un grupo de figuritas">
+    <button type="button" class="filtro" data-grupo="historia" aria-pressed="true">Historia</button>
+    <button type="button" class="filtro" data-grupo="pelis" aria-pressed="false">Pelis y juegos</button>
+    <button type="button" class="filtro" data-grupo="arte" aria-pressed="false">Arte</button>
+  </div>
+
+  <div class="mazo-zona">
+    <div class="mazo" id="mazo" tabindex="0" aria-label="Mazo de figuritas: arrastrá para pasar, tocá para dar vuelta">
+      {figuritas.map((figurita, indice) => (
+        <article class={`figurita figurita-${figurita.grupo}`} data-i={indice} aria-label={figurita.titulo}>
+          <div class="figurita-giro">
+            <div class="cara cara-frente">
+              <img src={figurita.imagen} alt={figurita.textoAlternativo} width="700" height="980" loading="lazy" draggable="false">
+            </div>
+            <div class="cara cara-dorso" inert>
+              <p class="dorso-grupo etiqueta">{nombresDeLosGrupos[figurita.grupo]}</p>
+              <p class="dorso-etiqueta etiqueta">{figurita.fechaIso ? <time datetime={figurita.fechaIso}>{figurita.linea}</time> : figurita.linea}</p>
+              <h3 class="dorso-titulo">{figurita.titulo}</h3>
+              {figurita.texto && <p class="dorso-texto">{figurita.texto}</p>}
+              {figurita.url && <a class="dorso-link" href={figurita.url} target="_blank" rel="noopener noreferrer">▶ Play<span aria-hidden="true"> ↗</span></a>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <div class="mazo-controles">
+    <div class="flechas">
+      <button type="button" class="boton-redondo" id="anterior" aria-label="Figurita anterior">←</button>
+      <button type="button" class="boton-redondo" id="siguiente" aria-label="Figurita siguiente">→</button>
+    </div>
+    <p class="contador etiqueta" id="contador" role="status">1 / {cantidadDeFiguritas}</p>
+  </div>
+  <p class="mazo-ayuda etiqueta">Arrastrá para pasar · Tocá para darla vuelta</p>
+</section>
+
+<script>
+  import '../scripts/figuritas.js';
+</script>

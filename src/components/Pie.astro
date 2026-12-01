@@ -1,0 +1,42 @@
+---
+// Footer de 4 columnas (el FooterSection de EVASION): la marca, Explorar, Dónde encontrarme y Contacto.
+import { canalesDeContacto } from '../data/contacto.js';
+import { linksDelPie } from '../data/linksDelPie.js';
+
+const enlacesDeExplorar = [
+  ['#perfil', 'Quién soy'],
+  ['#cinta', 'Mis laburos'],
+  ['#comunidad', 'Mi gente'],
+  ['#taller', 'Mi taller'],
+  ['#entrevista', 'Charlemos'],
+];
+---
+<footer>
+  <div class="pie-contenido">
+    <div class="pie-grilla">
+      <div class="columna-pie">
+        <a class="logo-pie" href="#inicio">GAUCHO</a>
+        <p>Omnibot 5402 · TOMY 1984. Hecho con fierros, mate y una Raspberry bien ventilada.</p>
+      </div>
+      <div class="columna-pie">
+        <h3>Explorar</h3>
+        {enlacesDeExplorar.map(([destino, texto]) => <a href={destino}>{texto}</a>)}
+      </div>
+      <div class="columna-pie">
+        <h3>Dónde encontrarme</h3>
+        {linksDelPie.map(({ nombre, url }) => <a href={url} target="_blank" rel="noopener noreferrer">{nombre}</a>)}
+      </div>
+      <div class="columna-pie">
+        <h3>Contacto</h3>
+        {canalesDeContacto.map(({ nombre, url }) => <a href={url} target="_blank" rel="noopener noreferrer">{nombre}</a>)}
+        <a href="#entrevista">Entrevistame</a>
+      </div>
+    </div>
+  </div>
+  <div class="pie-final">
+    <p>2026 Gaucho. Todos los derechos reservados (por el robot).</p>
+    <nav aria-label="Redes">
+      {canalesDeContacto.map(({ nombre, url }) => <a href={url} target="_blank" rel="noopener noreferrer">{nombre}</a>)}
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,24 @@
+---
+// "Mi taller": dónde le gustaría laburar a Gaucho (ideas suyas, sin contrato). Es la sección "Essential Accessories" de EVASION:
+// carrusel con snap en celu y grilla de 3 tarjetas desde 760 px; en lugar de la foto del producto va el número grande.
+import { empresasDelTaller } from '../data/taller.js';
+---
+<!-- TALLER: dónde le gustaría laburar -->
+<section class="accesorios" id="taller" aria-labelledby="taller-titulo">
+  <h2 id="taller-titulo">Dónde me gustaría laburar.</h2>
+  <div class="accesorios-lista">
+    {empresasDelTaller.map((empresa) => (
+      <article class="accesorio">
+        <div class="accesorio-caja" aria-hidden="true"><span class="numero">{empresa.numero}</span></div>
+        <div class="accesorio-texto">
+          <div>
+            <p class="etiqueta">{empresa.etiqueta}</p>
+            <h3>{empresa.nombre}</h3>
+            <p>{empresa.texto}</p>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+  <p class="nota">Son ideas mías, ojo: contactos y logos los tengo que confirmar todavía.</p>
+</section>

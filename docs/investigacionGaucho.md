@@ -177,6 +177,14 @@ Lo de hardware/software ya está cargado arriba por Mavi (ESP32, Raspberry cáma
 - **Peso:** *"No cualquier sabe cuánto pesa gaucho"* (Facu Aguinaga, 27/09). Es pesado de cargar. **[CONFIRMADO]**
 - **Documentación interna:** Notion "Misión Despertar: de Omnibot a Gaucho" (privado). **[PENDIENTE]**: pedirla a Sofi/Nahue sería una mina de oro para el CV.
 
+**Más datos de cómo funciona (agregado el 28/11/2026, de un video que vio Mavi; el título y el link del video no están anotados):**
+
+- **Personalidad:** Gaucho está basado en Ricardo Iorio, pero cuenta cosas de su propio universo de robot. Eso explica las referencias a Iorio/Almafuerte de la sección 3. **[CONFIRMADO por Mavi, video]**
+- **Modos:** tiene varios: jurado, presentación y, ahora, **entrevista**. **[CONFIRMADO por Mavi, video]**
+- **Modo guion:** para algunas cosas no improvisa; usan un guion. **[CONFIRMADO por Mavi, video]**
+- **Reconoce su nombre:** entrenaron una última capa chiquita de un modelo para que reconozca "Gaucho". **[CONFIRMADO por Mavi, video]**
+- **Voz:** usan un sintetizador que modificaron a mano. **No usa ElevenLabs.** Mavi probablemente sí lo use para la web (cruza con la pregunta 7 de abajo, sobre qué voz usar). **[CONFIRMADO por Mavi, video]**
+
 ---
 
 ## 2. Línea de tiempo 2026

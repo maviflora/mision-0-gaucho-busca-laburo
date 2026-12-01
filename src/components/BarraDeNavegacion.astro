@@ -1,0 +1,33 @@
+---
+// Nav en píldora flotante (el Header de EVASION): transparente sobre la foto del hero y sólida después.
+// En celu muestra el logo y un botón de menú; desde 760 px, los links y el botón "Contratame".
+// La lógica del scroll y del menú está en src/scripts/navegacion.js.
+const enlaces = [
+  ['#perfil', 'Quién soy'],
+  ['#cinta', 'Mis laburos'],
+  ['#comunidad', 'Mi gente'],
+  ['#taller', 'Mi taller'],
+  ['#entrevista', 'Charlemos'],
+];
+---
+<!-- Navegación flotante en píldora -->
+<header class="nav-pildora sobre-foto">
+  <div class="nav-barra">
+    <a class="nav-logo" href="#inicio" aria-label="Gaucho, inicio">GAUCHO</a>
+    <nav class="nav-links" aria-label="Secciones">
+      {enlaces.map(([destino, texto]) => <a href={destino}>{texto}</a>)}
+    </nav>
+    <a class="nav-cta" href="#entrevista">Contratame</a>
+    <button class="nav-menu-boton" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú">☰</button>
+  </div>
+  <div class="nav-menu" id="nav-menu" hidden>
+    <nav aria-label="Secciones (menú de celu)">
+      {enlaces.map(([destino, texto]) => <a href={destino}>{texto}</a>)}
+      <a class="boton boton-lleno" href="#entrevista">Contratame</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import '../scripts/navegacion.js';
+</script>

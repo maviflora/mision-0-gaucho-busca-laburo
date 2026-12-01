@@ -1,0 +1,34 @@
+---
+// Estructura común de la página: <head> (título, descripción, favicon, tipografías) y <body>.
+// El CSS de toda la web vive en src/styles/global.css (spec: specs/migracionAstro.md).
+import '../styles/global.css';
+
+interface Props {
+  /** Título de la pestaña (va en tercera persona por SEO, como dice specs/webGaucho.md). */
+  titulo: string;
+  /** Descripción para buscadores y para las vistas previas al compartir el link. */
+  descripcion: string;
+}
+
+const { titulo, descripcion } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{titulo}</title>
+  <meta name="description" content={descripcion}>
+  <!-- Favicon: logo de Gaucho (opción 1 "Frente"), pixel art sin reescalar -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <slot />
+</body>
+</html>

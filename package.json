@@ -1,0 +1,19 @@
+{
+  "name": "gaucho-busca-laburo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web de Gaucho (Omnibot 5402): busca laburo con fierros de verdad.",
+  "scripts": {
+    "sincronizar-assets": "node scripts/sincronizarAssets.mjs",
+    "predev": "npm run sincronizar-assets",
+    "dev": "astro dev",
+    "prebuild": "npm run sincronizar-assets",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "npm run build && node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  }
+}

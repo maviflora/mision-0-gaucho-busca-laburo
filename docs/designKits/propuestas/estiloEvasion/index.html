@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaucho · 3 propuestas estilo EVASION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gaucho-taller: #0B0F14;
+  --gaucho-azul-omnibot: #0A2B46;
+  --gaucho-azul-tinta: #133A51;
+  --gaucho-crema-tomy: #F4E2C4;
+  --gaucho-crema-sucio: #E8C69D;
+  --gaucho-rojo-ojos: #F3462E;
+  --gaucho-rojo-glow: #FF6A55;
+  --gaucho-sol: #EAA540;
+  --gaucho-celeste: #74ACDF;
+  --gaucho-naranja-sunset: #F28409;
+  --gaucho-marron-sombrero: #523823;
+  --fondo: var(--gaucho-crema-tomy);
+  --texto: var(--gaucho-taller);
+  --tenue: var(--gaucho-marron-sombrero);
+  --superficie: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+  --borde: color-mix(in srgb, var(--gaucho-marron-sombrero) 30%, transparent);
+  --oscuro: var(--gaucho-taller);
+  --texto-oscuro: var(--gaucho-crema-tomy);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font-family: "Inter", Arial, sans-serif; padding: 24px 16px 64px; }
+main { max-width: 760px; margin-inline: auto; }
+h1 { font-size: clamp(30px, 8vw, 52px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; margin: 24px 0 12px; }
+p { color: var(--tenue); }
+ol { list-style: none; padding: 0; display: grid; gap: 12px; margin: 32px 0; }
+a.propuesta { display: block; min-height: 44px; padding: 22px; border-radius: 16px; background: var(--superficie); color: var(--texto); text-decoration: none; }
+a.propuesta strong { display: block; font-size: 22px; letter-spacing: -0.02em; margin-bottom: 6px; }
+a.propuesta:hover { background: var(--gaucho-sol); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <p>01/12/2026 · copia de v0-evasion-website.vercel.app (estructura y mecánicas de scroll)</p>
+  <h1>Gaucho busca laburo: 3 propuestas con el estilo de EVASION</h1>
+  <p>Las 3 tienen las mismas mecánicas que EVASION (hero que se expande, tarjetas laterales, sección oscura, galería horizontal, texto que se prende). Cambian la paleta, las fotos y cómo se ven los laburos. Sin figuritas. Ninguna está elegida.</p>
+  <ol>
+    <li><a class="propuesta" href="propuesta1_evasionCrema.html"><strong>1. Evasión crema</strong>EVASION calcado en claro: fondo crema TOMY y secciones oscuras en negro taller. Foto del cartel de neón en el hero, laburos en grilla de 3 columnas.</a></li>
+    <li><a class="propuesta" href="propuesta2_evasionAzul.html"><strong>2. Evasión azul</strong>La misma estructura con el azul Omnibot: secciones oscuras en azul, nav azul después del hero y laburos en carrusel con snap en el celu. Hero con la foto de la campera de cuero.</a></li>
+    <li><a class="propuesta" href="propuesta3_evasionNocturno.html"><strong>3. Evasión nocturno</strong>La misma estructura en modo oscuro: fondo negro taller, secciones oscuras en azul y la comunidad en un panel crema invertido. Hero con la foto del escenario de LABITCONF.</a></li>
+  </ol>
+</main>
+</body>
+</html>

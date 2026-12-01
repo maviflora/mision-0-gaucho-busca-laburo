@@ -1,0 +1,11 @@
+---
+// Link que abre en pestaña nueva, de forma segura, con la flechita ↗.
+// Todos los links externos de la web pasan por acá (specs/webGaucho.md, regla de links).
+interface Props {
+  /** Dirección a la que lleva el link. */
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+<a class="enlace" href={href} target="_blank" rel="noopener noreferrer"><slot /><span aria-hidden="true"> ↗</span></a>

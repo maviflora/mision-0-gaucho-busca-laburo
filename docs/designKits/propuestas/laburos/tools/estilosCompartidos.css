@@ -1,0 +1,151 @@
+/* Estilos compartidos por las 6 propuestas de "Mis laburos" (spec: specs/laburosPropuestas.md).
+   Mobile first: lo de acá es el celu; las pantallas grandes se suman con @media (min-width). */
+
+:root {
+  /* Paleta de Gaucho (docs/designKits/paletas.md) */
+  --gaucho-taller: #0B0F14;
+  --gaucho-azul-omnibot: #0A2B46;
+  --gaucho-azul-tinta: #133A51;
+  --gaucho-crema-tomy: #F4E2C4;
+  --gaucho-crema-sucio: #E8C69D;
+  --gaucho-rojo-ojos: #F3462E;
+  --gaucho-sol: #EAA540;
+  --gaucho-celeste: #74ACDF;
+  --gaucho-naranja-sunset: #F28409;
+  --gaucho-marron-sombrero: #523823;
+
+  /* Roles derivados de la paleta (sin colores nuevos) */
+  --superficie-carta: color-mix(in srgb, var(--gaucho-crema-sucio) 45%, var(--gaucho-crema-tomy));
+  --papel-claro: color-mix(in srgb, var(--gaucho-crema-tomy) 55%, white);
+  --borde-suave: color-mix(in srgb, var(--gaucho-marron-sombrero) 40%, transparent);
+  --puntitos-de-tinta: color-mix(in srgb, var(--gaucho-marron-sombrero) 15%, transparent);
+  --texto-tenue: var(--gaucho-marron-sombrero);
+  --franja-80s: linear-gradient(var(--gaucho-rojo-ojos) 0 25%, var(--gaucho-naranja-sunset) 25% 50%, var(--gaucho-sol) 50% 75%, var(--gaucho-celeste) 75% 100%);
+
+  --tipografia-texto: "Geist", Arial, sans-serif;
+  --tipografia-mono: "Geist Mono", ui-monospace, monospace;
+  --tipografia-condensada: "Anton", "Arial Narrow", sans-serif;
+
+  --radio-tarjeta: 22px;
+  --margen-pagina: 16px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background-color: var(--gaucho-crema-tomy);
+  background-image: radial-gradient(var(--puntitos-de-tinta) 0.55px, transparent 0.8px);
+  background-size: 5px 7px;
+  color: var(--gaucho-azul-omnibot);
+  font: 17px/1.5 var(--tipografia-texto);
+}
+
+.pagina { max-width: 72rem; margin: 0 auto; padding: 14px var(--margen-pagina) 72px; }
+.franja-80s { height: 12px; border-radius: 4px; background: var(--franja-80s); margin-bottom: 18px; }
+
+h1, h2, h3 {
+  font-family: var(--tipografia-condensada);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  margin: 0.2em 0 0.3em;
+}
+h1 { font-size: clamp(1.9rem, 8.5vw, 4.6rem); }
+h2 { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+h3 { font-size: 1.4rem; }
+.dos-tonos span { display: block; color: var(--texto-tenue); }
+.introduccion { max-width: 34rem; margin: 0 0 14px; font-size: 0.95rem; }
+
+.etiqueta {
+  font-family: var(--tipografia-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
+}
+
+/* Botones y links: siempre de 44px de alto para el pulgar */
+.boton, .boton-redondo, .enlace {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px;
+  color: inherit; text-decoration: none; cursor: pointer;
+  font: 600 0.95rem/1 var(--tipografia-texto);
+}
+.boton, .boton-redondo {
+  padding: 0 20px;
+  border: 1.5px solid var(--gaucho-marron-sombrero);
+  border-radius: 999px;
+  background: var(--superficie-carta);
+}
+.boton-redondo { min-width: 44px; padding: 0; font-size: 1.1rem; }
+.boton-rojo { background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); border-color: var(--gaucho-taller); }
+.boton[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy); }
+.enlace { text-decoration: underline; text-underline-offset: 3px; }
+:is(a, button, summary, input, [tabindex]):focus-visible { outline: 3px solid var(--gaucho-azul-omnibot); outline-offset: 2px; }
+
+/* Foto del laburo */
+.foto-laburo { margin: 0 0 12px; overflow: hidden; border: 1.5px solid var(--gaucho-marron-sombrero); border-radius: 14px; }
+.foto-laburo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* Los tres bloques de la historia: problema, qué hice, cómo terminó */
+.bloque { margin: 0 0 14px; }
+.bloque .etiqueta { display: block; margin-bottom: 4px; }
+.bloque p { margin: 0; }
+
+/* Lo confirmado vs. la ficción de taller */
+.confirmado {
+  margin: 0 0 14px; padding: 8px 12px;
+  border-left: 4px solid var(--gaucho-sol);
+  background: color-mix(in srgb, var(--gaucho-sol) 18%, transparent);
+  font: 0.75rem/1.45 var(--tipografia-mono);
+}
+
+/* Preguntas trampa y repreguntas */
+.preguntas { display: grid; gap: 8px; margin: 0 0 16px; }
+.preguntas > .etiqueta { margin: 6px 0 0; }
+.pregunta {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 44px; padding: 10px 16px;
+  border: 1.5px dashed var(--gaucho-marron-sombrero); border-radius: 16px;
+  background: var(--gaucho-crema-tomy); color: inherit;
+  font: 600 0.95rem/1.3 var(--tipografia-texto); text-align: left; cursor: pointer;
+}
+.pregunta::after { content: "+"; font-size: 1.3rem; }
+.pregunta[aria-expanded="true"]::after { content: "\2212"; }
+.respuesta {
+  margin: 8px 0 0 10px; padding: 10px 14px;
+  border-left: 4px solid var(--gaucho-rojo-ojos);
+  background: var(--superficie-carta);
+}
+.respuesta p { margin: 0 0 8px; }
+.pregunta-segunda { background: var(--superficie-carta); }
+
+/* Contratación (cierre) */
+.contratar {
+  margin-top: 32px; padding: 20px;
+  border: 2px solid var(--gaucho-marron-sombrero); border-radius: 27px;
+  background: var(--superficie-carta);
+}
+.contratar form { display: grid; gap: 12px; margin-top: 12px; }
+.contratar label { display: grid; gap: 4px; font-weight: 600; }
+.contratar input {
+  min-height: 44px; padding: 0 12px;
+  border: 1.5px solid var(--gaucho-marron-sombrero); border-radius: 12px;
+  background: var(--gaucho-crema-tomy); color: inherit; font: inherit;
+}
+.estado-contratacion { margin: 0; font-weight: 600; }
+.pie-propuesta { margin-top: 28px; text-align: center; }
+
+@media (min-width: 720px) {
+  .pagina { padding-top: 24px; }
+  .contratar form { grid-template-columns: 1fr 1fr auto; align-items: end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

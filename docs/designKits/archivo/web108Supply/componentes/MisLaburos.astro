@@ -1,0 +1,34 @@
+---
+// "Mis laburos": panel claro con el carrusel de tarjetas homogéneas (Hackware, LABITCONF, Wallbit, La Ofi).
+import EnlaceExterno from './EnlaceExterno.astro';
+import { laburos } from '../data/laburos.js';
+---
+<!-- LA CINTA: laburos anteriores (panel claro con carrusel) -->
+<section class="panel-claro" id="cinta" aria-labelledby="cinta-titulo">
+  <div class="panel-encabezado etiqueta">
+    <span>Mis laburos</span>
+    <span>Jurado, speaker, presentador y anfitrión</span><!-- solo laburos: lo demás está en Comunidad -->
+    <span>Al día, con soldadura fresca</span>
+  </div>
+  <h2 class="panel-titulo" id="cinta-titulo">Mis laburos.<span>Con menos dramatismo y más soldadura.</span></h2>
+
+  <div class="carrusel" id="carrusel" tabindex="0" aria-label="Mis laburos anteriores">
+    {laburos.map((laburo) => (
+      <article class="ficha">
+        <div class="ficha-marco"><img src={laburo.foto} alt={laburo.textoAlternativo}></div>
+        <div class="ficha-pie"><b class="ficha-nombre"><EnlaceExterno href={laburo.url}>{laburo.nombre}</EnlaceExterno></b><span>{laburo.queHice}</span><span>{laburo.fecha}</span></div>
+      </article>
+    ))}
+  </div>
+
+  <div class="carrusel-controles">
+    <div>
+      <button class="boton-redondo" type="button" data-carrusel="-1" aria-label="Laburo anterior">←</button>
+      <button class="boton-redondo" type="button" data-carrusel="1" aria-label="Laburo siguiente">→</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/carrusel.js';
+</script>

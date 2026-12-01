@@ -1,0 +1,76 @@
+---
+// "Mis laburos" (las secciones "Meet Alpine & Forest" y "Technology" de EVASION):
+//  1. dos tarjetas (Hackware y LABITCONF) que entran desde los costados sobre la palabra gigante "Mis laburos."
+//  2. una grilla con los 4 laburos y su relato: problema, qué hice y cómo terminó (ficción de taller sobre lo confirmado).
+// La lógica del scroll está en src/scripts/tarjetasLaterales.js.
+import EnlaceExterno from './EnlaceExterno.astro';
+import { laburos } from '../data/laburos.js';
+
+const [primerLaburo, segundoLaburo] = laburos;
+const tarjetasLaterales = [
+  { laburo: primerLaburo, lado: 'izq' },
+  { laburo: segundoLaburo, lado: 'der' },
+];
+---
+<!-- MIS LABUROS -->
+<section id="cinta" aria-label="Mis laburos">
+  <!-- La pista mide 200 % de alto: el escenario queda fijo mientras las tarjetas entran -->
+  <div class="cartas-pista" data-tarjetas-laterales>
+    <div class="cartas-escenario">
+      <div class="cartas-caja">
+        <div class="palabra-detras-caja">
+          <p class="palabra-detras" aria-hidden="true">Mis laburos.</p>
+        </div>
+        <div class="cartas-grilla">
+          {tarjetasLaterales.map(({ laburo, lado }) => (
+            <figure class="carta" data-lado={lado}>
+              <img src={laburo.foto} alt={laburo.textoAlternativo} loading="lazy">
+              <figcaption class="pildora-foto">{laburo.nombre} · {laburo.queHice}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="descripcion">
+    <p class="etiqueta">Al día, con soldadura fresca</p>
+    <p>Jurado, speaker, presentador y anfitrión. Con menos dramatismo y más soldadura.</p>
+  </div>
+
+  <div class="titulo-centrado">
+    <h2>Cuatro laburos,<br>cuatro historias.</h2>
+    <p>Tocá "Cómo fue" y te cuento el problema, qué hice y cómo terminó.</p>
+  </div>
+
+  <div class="features">
+    {laburos.map((laburo) => (
+      <article class="feature">
+        <div class="feature-foto">
+          <img src={laburo.foto} alt={laburo.textoAlternativo} loading="lazy">
+          <span class="pildora-foto">{laburo.fecha}</span>
+        </div>
+        <div class="feature-texto">
+          <p class="etiqueta">{laburo.queHice}</p>
+          <div class="meta">
+            <h3>{laburo.nombre}</h3>
+            <EnlaceExterno href={laburo.url}>Ver el laburo</EnlaceExterno>
+          </div>
+          <details class="relato">
+            <summary>Cómo fue</summary>
+            <dl>
+              <div><h4>Problema</h4><dd>{laburo.problema}</dd></div>
+              <div><h4>Qué hice</h4><dd>{laburo.loQueHice}</dd></div>
+              <div><h4>Cómo terminó</h4><dd>{laburo.comoTermino}</dd></div>
+            </dl>
+            <p class="confirmado">{laburo.confirmado}</p>
+          </details>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import '../scripts/tarjetasLaterales.js';
+</script>

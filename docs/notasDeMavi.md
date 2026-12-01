@@ -127,6 +127,28 @@ Para el 1 pondria que se imaginen que es un viernes, y comentaria que lo queria 
 
 ---
 
+PENDIENTE DEL BRIEF (28/11/2026)
+
+
+| Requisito                                                                                              | Estado                                                        | ¿Hecho? |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | :-------: |
+| Back y base relacional                                                                                 | ❌ Va con PostgreSQL en Neon. Todavía no se implementa.        | ☐       |
+| Verlo en acción (problema → qué hizo → final)                                                          | ❌ Siguen siendo eventos con foto y fecha.                     | ☐       |
+| Entrevistar (elegir preguntas y repreguntar)                                                           | ❌ Hoy es solo Llamar / Compartir / Cortar.                    | ☐       |
+| Contratar y que quede guardado                                                                         | ❌ No existe. Depende del back.                                | ☐       |
+| Qué trabajo busca                                                                                      | 🟡 Solo hay empresas candidatas.                              | ☐       |
+| Caída de servicio externo                                                                              | ➖ Depende de si la entrevista usa IA.                         | ☐       |
+| Discovery y Cultura                                                                                    | ❌ No están en el repo, y se escriben sin IA.                  | ☐       |
+| Link en vivo y repo con instrucciones                                                                  | 🟡 El README ya explica cómo correrlo, falta el link en vivo. | ☐       |
+| Hacer carrusel las imágenes que ahora están una debajo de la otra                                      | ❌ Pendiente.                                                  | ☐       |
+| Foto de GAUCHO CORDOBÉS para subir al sitio web (pedido que te hicieron)                               | ❌ Pendiente.                                                  | ☐       |
+| Pasar las tarjetas estáticas a estilo menú de DVD 2000s, onda Shrek 2 (idea de Dieguito)               | ❌ Pendiente.                                                  | ☐       |
+| Carrusel lateral para los laburos que quiere Gaucho                                                    | ❌ Pendiente.                                                  | ☐       |
+| Base de datos con toda la info de Gaucho + API de Gemini para el flujo de la entrevista (idea de Jeza) | ❌ Pendiente. Va en Neon, ver la fila del back.                | ☐       |
+
+
+---
+
 COMO FUI PENSANDO TODO/ MI PROCESO CREATIVO / COSAS QUE FUERON PASANDO EN MEDIO
 
 - Lo maquine desde el lunes, aunque arranque a hacer mockups y plasmar ideas recien el domingo. Fue una semana muy larga, y no queria levantar un MVP con la cabeza completamente quemada y el cuerpo totalmente cansado. 
@@ -158,11 +180,11 @@ COMO FUI PENSANDO TODO/ MI PROCESO CREATIVO / COSAS QUE FUERON PASANDO EN MEDIO
 - Antes de empezar la pagina voy a terminar de diseniar el design kit, y voy a darle una web de referencia. Quiero pegar un level up lindo en disenio. Y no que sea un ai slop como el de Pacta.
 - Martes 24/11 8.46Am, arranco el design kit visual del portfolio y empiezo a explorar opciones. El finde me dio un merecido descanso, ya no me siento la guerrera favorita de dios.
 - Una idea nueva mientras prompteaba "cucha, hacele un CV a gaucho. Y tambien hacele - B. "Gaucho por dentro": el robot abierto, pieza por pieza, con sus specs reales (ESP32, ReSpeaker, cámara). Se puede sumar como una tarjeta más. que parezca CV, asi cuando le piden a Gaucho su CV pase ese primero, por error, se de cuenta que le mando como es le por adentro (lo mismo que mandar una foto en bolas o en bikini), le de verguenza y corte la llamada. Toda la secuencia esa la vamos a implementar despues. Por ahora hacete el falso CV y el CV real"
-- Mientras estaba maqueteando como quiero que sea el flujo de la pagina mis asesores comerciales me obligaron a tomar un break. Sobra aclarar que despues tuve que sacar el teclado del escritorio pq no me dejaban usarlo ![](orca-paste-1795523538855-2e27d050-ab90-4540-9e0c-57796d64c763.png)
-- NDA del proyecto violados e informacion likeada: 1 (link a publicacion de X)
+- Mientras estaba maqueteando como quiero que sea el flujo de la pagina mis asesores comerciales (los gatos) me obligaron a tomar un break. Sobra aclarar que despues tuve que sacar el teclado del escritorio pq no me dejaban usarlo ![](orca-paste-1795523538855-2e27d050-ab90-4540-9e0c-57796d64c763.png)
+- NDA del proyecto violados e informacion leakeada: 1 (link a publicacion de X)
 - En mi delirio de investigacion y saber mas termine viendo un episodio de 1.30h en SLA. Descubri que Nahue usa las mismas keywords. Todo el tiempo. Muchas veces. "super", "dale", "tipo", "viste", "che"
 
-  Ok se puso raro el episodio cuando Nahue empezo a hablar de perfumes de estomagos de bestias y de que huele paisanos. Gagà. Me hizo sentir menos gaga a mi. Gracias.
+  Ok se puso raro el episodio cuando Nahue empezo a hablar de perfumes de estomagos de bestias y a que huele paisanos. Gagà. Me hizo sentir menos gaga a mi. Gracias.
 - ellos tienen unas metricas de discovery, un estudio de discovery, necesito saber
 - preferi hacer lento y hacer bien, y aprender lo mas posible, y curiosear todo lo que pueda, y mejorar muchas cosas que quizas en productos anteriores no me gustaron como me salieron
 - Estoy esperando el episodio 100 para q NIco Producto baile tap
@@ -172,3 +194,21 @@ COMO FUI PENSANDO TODO/ MI PROCESO CREATIVO / COSAS QUE FUERON PASANDO EN MEDIO
 - El video tiene fondo verde para que gaucho este en distintas localizaciobnes 
 - El "cv falso" pasa a ser una foto de gaucho en bikini rosa, despues de eso gaucho se disculpa con mcuha verguenza y corta la llamada 
 - El "cv falso" ya no es el robot abierto. Es solo una foto de Gaucho en bikini (como la de la bikini de bandera de Uruguay). Pasa en la llamada: Gaucho dice "ya fue, te comparto pantalla y mirá mi CV", empieza a compartir pantalla, abre un archivo "CVvVvv.png" en el escritorio y es la foto de él en bikini. Se ve unos 5 segundos, corta el compartir pantalla y dice "AY, ESA FOTO NO ERA, AY ESA ERA PARA PUNTA TECH......." y corta la llamada. Del CV falso anterior queda archivado todo; solo sigue el CV real.
+- mientras trabaja en el portfolio de gaucho y escuchaba "deep work music" me pregunte, "si gaucho tuviera una playlist, cual seria?" y me propuse a hacer una, para inspirar el proceso y de paso dar una contribucion extra. Asi que arme [Gaucho C60 en spotify](https://open.spotify.com/playlist/5jsZOtIzi6Fjc2aMVro8Ma?si=e6de931969ec4fdd&pt=c80fb189ffbc8f1ba4a7c23008c3fb28)
+- Gaucho esta basado en Ricardo Iorio, pero contando cuestiones sobre su propio universo de robot 
+- gaucho tiene varios modos, jurado, presentacion, y ahora va a tener ENTREVISTAAAA
+- usan modo guion para algunas cosas 
+- entrenaron una ultima capa chiquita de un modelo para que gaucho reconozca su nombre
+- usa uns sintetizador para su voz, que modificaron a manopla, no usa eleven labs (pero porbablemente yo si lo use) 
+- **mis amigos me pidieron que haga una foto de  GAUCHO CORDOBESSSS y lo suba al sitio web!** 
+- **le mostre la pagina a un amigo, me sugirio pasar las tarjetas estaticas  a IDEA DE DIEGUITO, DVD 2000ro seleccion imagenes onda shrek 2 O un** un carrusel lateral
+- para los laburos q quiere gaucho hacer un carrusel lateral
+- el viernes cuando volvi de un afteroffice con mis companieros de laburo y estaba esperando 1/4 de pizza en Don Luis me di cuenta que necesito que el portfolio de gaucho sea algo que inolvidable cuando uno esta borracho
+- necesito algo que tenga tal nivel de detalle como el gta vi 
+- (cual sera la definicion de taste?) 
+- **en cuanto al backend, jeza me dijo que levante en una base de datos con toda la info de gaucho, a la que llame la api de gemini, y ahi sea el flujo. Creo que me conviene subir todas las imagenes y bla del repo a la base de datos**
+- Hoy Lunes a las 3.30, despues de ser ignorada por Gaucho en twitter, termine el disenio de su mousepad! Quedo muy fachero eu. Trate de estar en todos los detalles, y poner cosas significativas de las cuales yo sepa. Cuando sepa mas historia de gaucho puedo hacer mas mousepads. 
+- Me queda levantar el backend del sistema de entrevistas y terminar el disenio de la pagina. NADA ME GUSTA LO SUFICIENTE. Siento que me esta costando mas el disenio de absolutamente todo que lo que me va a tardar levantar el backend y el sistema de que se pueda entrevistar a Gaucho. Siempre me pasa igual, que la etapa de disenio me lleva mas que la parte tecnica pura y dura. Creo que es porque le doy mucha mas atencion a la experiencia que al como hacer que funcione. El como hacer que funcione es un detalle menor.  
+- Ayer Domingo, mientras estaba tomando un helado con una amiga se me ocurrio la solucion a mi disconformidad sobre como presentar mi proceso creativo y las respuestas a Discovery y Culture. Una forma en la que pueda mostrar todo, pero no te cagues muriendo de embole leyendo. Y que cosa mejor para representar el proceso creativo sobre un robot de los 80 que una revista? Total estan re discontinuadas, como Gaucho y mi cordura. Voy a literalmente hacer una revista. Que tenga su version web y su version fisica. Al final si voy a hacer un entregable fisico como iba a hacer en un principio, ahora cuando vaya a Bs As el 12. Cuando este todo le voy a mandar a Nahue una pagina web baitera que diga algo tipo "la resolucion de su challenge esta en camino..." con un gaucho yendo a las chapas (o en avion). En la cajita va a estar la revista, un pendrive con un .txt con los enlaces, el mousepad, las figuritas de gaucho, ojala consiga un sombrero, un poncho y una escopeta de juguete, podria tambien imprimir en 3D un falso cartucho de NES con el Gaucho Adventures. Tengo que acordarme de hacer el videito de Gaucho volviendo a la vida a partir de la magia de paisanos 
+- eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+- Referencia para la revista: me gusto la revista **Byte** (1975-1998), sobre todo las tapas pintadas de Robert Tinney. Esta completa y gratis en archive.org: https://archive.org/details/1982-10-byte-magazine-october-1-byte-magazine-21533 (otras que quedaron en la lista: OMNI https://archive.org/details/omni-archive, Mondo 2000, Wired 1.1)
