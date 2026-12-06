@@ -62,6 +62,8 @@ La página es clara (colores del CV real y de `docs/designKits/paletas.md`), usa
 
 La sección "Entrevista" se está convirtiendo en una videollamada tipo Google Meet **emulada** con Gaucho: el contratante deja sus datos en un lobby, habla (o escribe) y Gaucho responde con voz. El navegador escucha con Web Speech API y Gaucho habla con `speechSynthesis`; el cerebro es Gemini (free tier) llamado desde funciones serverless de Vercel, y los datos se guardan en Postgres (Neon). Tiene tope de 5 minutos, límite por IP, tope diario y un modo respaldo con excusa del personaje. La personalidad de Gaucho vive en `src/data/personaGaucho.js` (test: `tests/personaGaucho.test.mjs`). Requisitos, API y plan: [`specs/entrevistaVideollamada.md`](specs/entrevistaVideollamada.md).
 
+**Actualización del 06/12/2026:** la voz pasa a la API de Gaucho que armó Sofi (transcripción, cerebro, memoria y la voz real del robot). El navegador graba cada turno, nuestras rutas lo reenvían con la clave en el servidor y las oraciones de la respuesta se reproducen en orden. Gemini queda para el chat por texto y para extraer la oferta; `speechSynthesis` queda como último respaldo. Spec: [`specs/entrevistaApiGaucho.md`](specs/entrevistaApiGaucho.md).
+
 ## Fotos
 
 Los originales viven en `assets/Gaucho/` (los docs, las specs y `tools/*.py` los referencian ahí). Astro sirve lo que está en `public/`, así que `scripts/sincronizarAssets.mjs` copia a `public/assets/` **solo** `assets/Gaucho/fotitos/` y el CV falso (`assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`). Los videos (97 MB) están en el repo pero no se sirven en la web: no se copian al build y `npm run dev` los bloquea (403). `public/assets/` está en `.gitignore`: es un derivado, no se edita a mano.
@@ -99,6 +101,10 @@ npm test                                    # construye y corre todo
 node --test tests/migracionAstro.test.mjs   # estructura del proyecto Astro y fotos
 node --test tests/webGaucho.test.mjs        # contenido, voz, paleta y estilos (necesita npm run build antes)
 node --test tests/despliegueVercel.test.mjs # rutas, mayúsculas y .vercelignore
+node --test tests/entrevistaApiGaucho.test.mjs        # servidor: cliente de la API de Sofi, turnos de voz, topes y respaldo
+node --test tests/entrevistaCableadoApiGaucho.test.mjs # navegador: despachador de eventos del turno y cierre del turno
+node --test tests/entrevistaTurnosDeVoz.test.mjs      # navegador: grabador, reproductor de oraciones y brain
+node --test tests/eventosSse.test.mjs                 # lector de eventos SSE compartido
 ```
 
 Los tests de la web leen la página ya construida (`dist/index.html`), el CSS desde `src/styles/global.css` y la lógica de scroll desde `src/scripts/`.
@@ -126,6 +132,16 @@ La entrevista es una videollamada hablada con Gaucho. El servidor (rutas `POST /
 
 Sin esas variables las rutas responden 503 con un mensaje que nombra cuáles faltan. Si se agota el cupo diario o Gemini falla, Gaucho "pierde señal" (`modoRespaldo: true`) y pide que le escriban por mail. Los límites (5 minutos de llamada, rate limit por IP, largos máximos) están en `src/api/configuracion.js`.
 
+### Voz real de Gaucho (API de Sofi)
+
+Rutas nuevas: `POST /api/entrevista/turno` (recibe el audio del turno y reenvía el stream de eventos) y `POST /api/entrevista/voz` (devuelve el WAV de una oración). Código: cliente en `src/api/clienteGauchoApi.js`, parser de SSE compartido (servidor y navegador) en `src/compartido/eventosSse.js`, lógica en `src/api/servicioDeEntrevista.js`; en el navegador, `src/scripts/grabadorDeTurnos.js`, `reproductorDeOraciones.js`, `despachadorDeTurno.js` y el cableado en `src/scripts/entrevista.js`. Tests: `tests/entrevistaApiGaucho.test.mjs`, `tests/entrevistaTurnosDeVoz.test.mjs` y `tests/entrevistaCableadoApiGaucho.test.mjs` (con un servidor falso de la API, sin gastar turnos).
+
+**Pasos manuales:**
+
+1. **Aplicar la migración 002** (agrega columnas de turnos): `node --env-file=.env scripts/migrar.mjs`. Sin ella, las rutas de la entrevista fallan en Neon porque ahora piden esas columnas.
+2. **Cargar las variables** en `.env` y en Vercel (Production y Preview): `GAUCHO_API_URL` y `GAUCHO_API_KEY` (la clave te la pasa Sofi; **nunca** se escribe en el repo ni en el chat). Opcionales: `GAUCHO_MAX_TURNOS_POR_LLAMADA` (por defecto 8), `GAUCHO_LIMITE_DIARIO_DE_TURNOS` (por defecto 40) y `GAUCHO_SALDO_MINIMO` (por defecto 10).
+3. Cada turno de voz descuenta un turno del saldo de la API (`GET /creditos` dice cuántos quedan). Sin saldo, o si la API se cae, Gaucho entra en modo respaldo con la excusa del personaje.
+
 ## Specs
 
 - Migración a Astro: [`specs/migracionAstro.md`](specs/migracionAstro.md)
@@ -141,3 +157,4 @@ Sin esas variables las rutas responden 503 con un mensaje que nombra cuáles fal
 Guía de la propuesta original: [`docs/designKits/propuestas/paginaGaucho/guiaDePaginaGaucho.md`](docs/designKits/propuestas/paginaGaucho/guiaDePaginaGaucho.md).
 - Backend de la entrevista: [`specs/entrevistaBackend.md`](specs/entrevistaBackend.md)
 - Interfaz de la videollamada con Gaucho: [`specs/videollamadaGaucho.md`](specs/videollamadaGaucho.md)
+- La entrevista con la API de Gaucho (voz real del robot): [`specs/entrevistaApiGaucho.md`](specs/entrevistaApiGaucho.md)

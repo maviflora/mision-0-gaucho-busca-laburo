@@ -1,18 +1,63 @@
 // Videollamada con Gaucho: conecta el DOM de la sala (src/components/Entrevista.astro) con
 //  - la máquina de estados pura (estadoLlamada.js),
 //  - el cerebro de Gaucho que habla con el backend (gauchoBrain.js),
-//  - la voz del navegador (voz.js).
+//  - la voz del navegador (voz.js), que queda como respaldo,
+//  - el grabador de turnos (grabadorDeTurnos.js) y el reproductor de oraciones (reproductorDeOraciones.js),
+//    que hablan con la API de Gaucho (voz real del robot) a través de nuestras rutas /api/entrevista/turno y /voz.
 // Esta capa solo pinta y escucha eventos; las reglas viven en los módulos puros, que son los que tienen tests.
-// Spec: specs/videollamadaGaucho.md
+// Spec: specs/videollamadaGaucho.md y specs/entrevistaApiGaucho.md
 import {
-  crearEstadoInicial, reducir, hayLlamadaActiva, formatearTiempo, validarFormularioDelLobby,
+  crearEstadoInicial, reducir, hayLlamadaActiva, formatearTiempo, validarFormularioDelLobby, decidirSiHayQueEscuchar, ultimaFraseDeGaucho,
 } from './estadoLlamada.js';
 import { crearGauchoBrain } from './gauchoBrain.js';
 import { crearVoz } from './voz.js';
+import { crearGrabadorDeTurnos, codificarWavMono16 } from './grabadorDeTurnos.js';
+import { crearReproductorDeOraciones } from './reproductorDeOraciones.js';
+import { procesarEventosDelTurno, partirLetraEnOraciones, decidirCierreDelTurno, conRespaldoDeVozDelNavegador } from './despachadorDeTurno.js';
 
 const PAUSA_DE_CONEXION_EN_MS = 1200;
 const MILISEGUNDOS_POR_LETRA_AL_HABLAR_SIN_VOZ = 45;
-const AVISO_SIN_VOZ = 'Tu navegador no tiene voz: charlamos por texto, escribime en el chat.';
+const AVISO_VOZ_NO_DISPONIBLE = 'Mi voz no está disponible ahora: charlamos por texto, escribime en el chat.';
+const AVISO_SIN_AUDIO_DE_GAUCHO = 'No pude traer mi voz esta vez, pero lo que digo queda escrito en el chat.';
+
+// Un único <audio> para toda la llamada: Safari/iOS solo deja sonar audios "desbloqueados" por un gesto del usuario,
+// y un <audio> nuevo por oración se bloquearía. Se desbloquea una vez en el submit del lobby y se reutiliza (B6).
+let elementoDeAudio = null;
+const obtenerElementoDeAudio = () => (elementoDeAudio ??= new Audio());
+
+/** Desbloquea el audio del navegador haciendo sonar un silencio de 10 ms. Tiene que llamarse dentro de un gesto del usuario. */
+function desbloquearAudioDelNavegador() {
+  const audio = obtenerElementoDeAudio();
+  const direccionDelSilencio = URL.createObjectURL(new Blob([codificarWavMono16(new Float32Array(160), 16000)], { type: 'audio/wav' }));
+  audio.src = direccionDelSilencio;
+  audio.play().catch(() => {}).finally(() => URL.revokeObjectURL(direccionDelSilencio));
+}
+
+/**
+ * Hace sonar un audio (Blob WAV) con el navegador. Devuelve { terminado, detener } como pide el reproductor.
+ * Libera la URL temporal del audio cuando termina o se corta.
+ */
+function reproducirAudioDelNavegador(audioBlob) {
+  const audio = obtenerElementoDeAudio();
+  const direccion = URL.createObjectURL(audioBlob);
+  let terminarLaEspera;
+  const terminado = new Promise((resolver, rechazar) => {
+    // El <audio> se reutiliza, así que las escuchas se sueltan al terminar para que no se acumulen entre oraciones.
+    const soltarEscuchas = () => {
+      audio.removeEventListener('ended', alTerminar);
+      audio.removeEventListener('error', alFallar);
+    };
+    const alTerminar = () => { soltarEscuchas(); resolver(); };
+    const alFallar = () => { soltarEscuchas(); rechazar(new Error('No se pudo reproducir el audio.')); };
+    terminarLaEspera = alTerminar;
+    audio.addEventListener('ended', alTerminar);
+    audio.addEventListener('error', alFallar);
+    audio.src = direccion;
+    // Si el navegador bloquea el audio, se avisa como falla de esa oración.
+    audio.play().catch((error) => { soltarEscuchas(); rechazar(error); });
+  }).finally(() => URL.revokeObjectURL(direccion));
+  return { terminado, detener: () => { audio.pause(); terminarLaEspera(); } };
+}
 const TEXTOS_DE_CIERRE = {
   colgo: { titulo: 'Se cortó la llamada', texto: 'Gracias por la charla. Guardé la transcripción para que no se pierda ni un chiste.' },
   tiempo: { titulo: 'Se me acabó la batería', texto: 'Pasaron los 5 minutos. Gracias por la charla, la transcripción quedó guardada.' },
@@ -20,10 +65,18 @@ const TEXTOS_DE_CIERRE = {
 const NOMBRES_DE_AUTOR = { visitante: 'Vos', gaucho: 'Gaucho' };
 
 /**
- * Arma la videollamada sobre #sala-videollamada. `brain` y `voz` se pueden inyectar (tests o pruebas manuales);
- * por defecto usa el backend real (/api/entrevista/*) y la Web Speech API del navegador.
+ * Arma la videollamada sobre #sala-videollamada. `brain`, `voz`, `crearGrabador` y `reproducirAudio` se pueden
+ * inyectar (tests o pruebas manuales); por defecto usa el backend real (/api/entrevista/*), el micrófono y los
+ * audios del navegador, y la Web Speech API como respaldo cuando la API de voz de Gaucho no está disponible.
  */
-export function montarVideollamada({ documento = document, brain = crearGauchoBrain(), voz = crearVoz({ ventana: window }) } = {}) {
+export function montarVideollamada({
+  documento = document,
+  brain = crearGauchoBrain(),
+  voz = crearVoz({ ventana: window }),
+  crearGrabador = (opciones) => crearGrabadorDeTurnos(opciones),
+  reproducirAudio = reproducirAudioDelNavegador,
+  desbloquearAudio = desbloquearAudioDelNavegador,
+} = {}) {
   const sala = documento.querySelector('#sala-videollamada');
   if (!sala) return;
   const buscar = (selector) => sala.querySelector(selector) ?? documento.querySelector(selector);
@@ -36,6 +89,7 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
     estadoConexion: buscar('#estado-conexion'),
     reloj: buscar('#reloj-llamada'),
     avisoDeTiempo: buscar('#aviso-de-tiempo'),
+    indicadorBuscando: buscar('#indicador-buscando'),
     subtitulos: buscar('#subtitulos-en-vivo'),
     pantallaCompartida: buscar('#pantalla-compartida'),
     detalles: buscar('#detalles-llamada'),
@@ -56,19 +110,48 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
     mensajeConectando: buscar('#mensaje-conectando'),
     tituloDeCierre: buscar('#titulo-de-cierre'),
     textoDeCierre: buscar('#texto-de-cierre'),
+    anuncioEstado: buscar('#anuncio-estado'), // región role="status" para lectores de pantalla (B8)
+    anuncioUltimaFrase: buscar('#anuncio-ultima-frase'),
   };
 
   let estado = crearEstadoInicial();
   let temporizador = null;
   let mensajesPintados = 0;
-  let escuchando = false;
+  let escuchandoCon = null; // quién está escuchando ahora: 'grabador', 'reconocimiento' o null (ver decidirSiHayQueEscuchar)
+  let numeroDeLlamada = 0; // sube al empezar y al terminar cada llamada: una espera vieja (permiso del micrófono) se da cuenta de que ya no vale
   let cvVisible = false;
   let nombreDelVisitante = '';
+  // vozPorApi: Gaucho habla con su voz real (reproductor + /api/entrevista/voz). No necesita micrófono.
+  //            Pasa a false si el servidor avisa que la API de voz no está disponible: ahí usa la voz del navegador.
+  // grabadorActivo: lo que dice la persona se graba y va como turno a la API (necesita permiso de micrófono).
+  //            Si no, se escucha con el reconocimiento del navegador (solo si Gaucho tampoco habla por API) o por texto.
+  let vozPorApi = false;
+  let grabadorActivo = false;
+  let avisoDeAudioFallidoMostrado = false;
+  let finalizacionPendiente = Promise.resolve(); // el finalizar de la llamada anterior: "Volver a llamar" lo espera para no chocar con uno mismo (B4)
+
+  // Reproductor: trae el audio de cada oración (/api/entrevista/voz) y los hace sonar en orden.
+  // Si /voz no puede dar el audio (502/503), la oración se dice con la voz del navegador en vez de quedar muda (B2).
+  const audioConRespaldo = conRespaldoDeVozDelNavegador({ obtenerAudio: (texto) => brain.obtenerVozDeOracion(texto), reproducir: reproducirAudio, voz });
+  const reproductor = crearReproductorDeOraciones({
+    obtenerAudio: audioConRespaldo.obtenerAudio,
+    reproducir: audioConRespaldo.reproducir,
+    alEmpezarAHablar: () => despachar({ tipo: 'hablando' }),
+    alTerminarTodo: () => despachar({ tipo: 'escuchando' }),
+    alFallarOracion: () => {
+      if (avisoDeAudioFallidoMostrado) return; // una sola vez por llamada, para no llenar el chat
+      avisoDeAudioFallidoMostrado = true;
+      agregarMensaje('sistema', AVISO_SIN_AUDIO_DE_GAUCHO);
+    },
+  });
+  // Grabador: detecta cuándo hablaste, arma el WAV y lo manda como turno de voz.
+  const grabador = crearGrabador({ alTerminarTurno: (audioWav) => hacerTurnoDeVoz(audioWav) });
 
   // ---------- Pintar ----------
 
   /** Agrega al panel de chat los mensajes nuevos (sin repintar los anteriores). */
   function pintarMensajesNuevos() {
+    const hayMensajesNuevos = estado.mensajes.length > mensajesPintados;
     for (const mensaje of estado.mensajes.slice(mensajesPintados)) {
       const item = documento.createElement('li');
       item.className = `mensaje es-${mensaje.autor}`;
@@ -85,7 +168,8 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
       elementos.listaDeMensajes.append(item);
     }
     mensajesPintados = estado.mensajes.length;
-    elementos.listaDeMensajes.scrollTop = elementos.listaDeMensajes.scrollHeight;
+    // Solo se baja al fondo si llegó algo: si no, cada tick del reloj le arrebataría el scroll a quien está releyendo.
+    if (hayMensajesNuevos) elementos.listaDeMensajes.scrollTop = elementos.listaDeMensajes.scrollHeight;
   }
 
   /** Texto corto que acompaña el nombre de Gaucho en el tile. */
@@ -94,7 +178,7 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
     if (estado.fase === 'terminada') return 'Se fue';
     if (!hayLlamadaActiva(estado)) return 'Esperando';
     const textoPorSubestado = { escuchando: 'Escuchando', pensando: 'Pensando…', hablando: 'Hablando' };
-    const base = textoPorSubestado[estado.subestado] ?? 'En llamada';
+    const base = estado.buscando ? 'Buscando…' : (textoPorSubestado[estado.subestado] ?? 'En llamada');
     return estado.fase === 'modoRespaldo' ? `${base} (con excusa)` : base;
   }
 
@@ -104,6 +188,9 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
     sala.dataset.fase = estado.fase;
     sala.dataset.subestado = estado.subestado ?? '';
     elementos.estadoConexion.textContent = textoDeConexion();
+    elementos.anuncioEstado.textContent = `Gaucho: ${textoDeConexion()}.`;
+    const ultimaFrase = ultimaFraseDeGaucho(estado);
+    elementos.anuncioUltimaFrase.textContent = ultimaFrase ? `Gaucho dijo: ${ultimaFrase}` : '';
     elementos.reloj.textContent = formatearTiempo(estado.segundosTranscurridos);
 
     for (const boton of [elementos.botonMicrofono, elementos.botonSubtitulos, elementos.botonCompartir, elementos.botonColgar]) {
@@ -116,6 +203,7 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
     elementos.pantallaCompartida.hidden = !(cvVisible && activa);
 
     elementos.avisoDeTiempo.hidden = !(activa && estado.avisoDeTiempo);
+    elementos.indicadorBuscando.hidden = !(activa && estado.buscando);
     pintarMensajesNuevos();
     pintarSubtitulos();
 
@@ -158,25 +246,49 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
     moverElFocoSegunLaFase(faseAnterior);
   }
 
-  /** Prende el micrófono del navegador solo cuando corresponde (llamada activa, mic abierto y Gaucho no está hablando). */
+  /**
+   * Prende el micrófono solo cuando corresponde (llamada activa, mic abierto y Gaucho no está hablando).
+   * La decisión de quién escucha es pura (decidirSiHayQueEscuchar): con la API de Gaucho escucha el grabador de turnos,
+   * sin ella el reconocimiento del navegador, y nunca los dos a la vez.
+   */
   function actualizarEscucha() {
-    const debeEscuchar = hayLlamadaActiva(estado) && estado.microfonoActivo && estado.subestado === 'escuchando' && voz.puedeEscuchar;
-    if (debeEscuchar && !escuchando) {
-      escuchando = true;
-      voz.escuchar({ alTextoFinal: (texto) => responderAlVisitante(texto, 'voz'), alError: () => {} });
-    } else if (!debeEscuchar && escuchando) {
-      escuchando = false;
-      voz.dejarDeEscuchar();
-    }
+    const quienDebeEscuchar = decidirSiHayQueEscuchar({ estado, grabadorActivo, vozPorApi, reconocimientoDisponible: voz.puedeEscuchar });
+    if (quienDebeEscuchar === escuchandoCon) return;
+    // Primero se apaga el que escuchaba y recién después se prende el nuevo.
+    if (escuchandoCon === 'grabador') grabador.pausar();
+    else if (escuchandoCon === 'reconocimiento') voz.dejarDeEscuchar();
+    escuchandoCon = quienDebeEscuchar;
+    if (quienDebeEscuchar === 'grabador') grabador.reanudar();
+    else if (quienDebeEscuchar === 'reconocimiento') voz.escuchar({ alTextoFinal: (texto) => responderAlVisitante(texto, 'voz'), alError: () => {} });
   }
 
   function agregarMensaje(autor, texto, origen = 'texto') {
     despachar({ tipo: 'mensaje', autor, texto, origen });
   }
 
-  /** Gaucho dice un texto: lo pone en el chat y lo habla (o simula el tiempo de habla si no hay voz). */
+  /** Pone un texto en la cola de voz de Gaucho (partido en tandas que entran en un pedido) y avisa que no hay más. */
+  function decirConLaVozDeGaucho(texto) {
+    ponerEnLaColaDeVoz(texto);
+    reproductor.marcarFin();
+  }
+
+  /** Pone un texto en la cola del reproductor partido en tandas de hasta 450 caracteres (el servidor acepta 500 por pedido de voz) (B3). */
+  function ponerEnLaColaDeVoz(texto) {
+    for (const tanda of partirLetraEnOraciones(texto)) reproductor.agregarOracion(tanda);
+  }
+
+  /**
+   * Gaucho dice un texto: lo pone en el chat y lo habla.
+   * Con la API de voz lo habla el reproductor (el estado pasa a 'hablando' cuando suena la primera oración);
+   * si no, usa la voz del navegador, o simula el tiempo de habla si tampoco hay.
+   */
   function gauchoDice(texto) {
     agregarMensaje('gaucho', texto);
+    if (vozPorApi) {
+      despachar({ tipo: 'pensando' }); // mic apagado hasta que termine de sonar (el grabador solo escucha en 'escuchando')
+      decirConLaVozDeGaucho(texto);
+      return;
+    }
     despachar({ tipo: 'hablando' });
     const volverAEscuchar = () => despachar({ tipo: 'escuchando' });
     if (voz.puedeHablar) {
@@ -203,6 +315,59 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
     }
   }
 
+  /**
+   * Un turno de voz: manda el audio que grabó el grabador a /api/entrevista/turno y va reaccionando a los eventos
+   * (lo que entendió, cada oración de Gaucho, búsquedas, canto, respaldo). Las oraciones van al reproductor,
+   * que las hace sonar en orden; cuando termina de sonar la última, vuelve a escuchar.
+   */
+  async function hacerTurnoDeVoz(audioWav) {
+    if (!hayLlamadaActiva(estado) || estado.subestado !== 'escuchando') return;
+    const miLlamada = numeroDeLlamada;
+    despachar({ tipo: 'pensando' }); // esto también pausa el grabador (ver actualizarEscucha)
+    let errorDelTurno = null;
+    try {
+      const eventos = await brain.enviarTurnoDeVoz(audioWav);
+      await procesarEventosDelTurno(eventos, {
+        alTranscript: (texto) => agregarMensaje('visitante', texto, 'voz'),
+        alOracion: (texto) => {
+          agregarMensaje('gaucho', texto);
+          ponerEnLaColaDeVoz(texto);
+        },
+        alCanto: (letra) => {
+          agregarMensaje('gaucho', letra);
+          ponerEnLaColaDeVoz(letra);
+        },
+        alBuscando: () => despachar({ tipo: 'buscando' }),
+        alRespaldo: ({ excusa }) => {
+          despachar({ tipo: 'modoRespaldo' });
+          if (excusa) {
+            agregarMensaje('gaucho', excusa);
+            ponerEnLaColaDeVoz(excusa);
+          }
+        },
+        alErrorDeApi: (mensaje) => agregarMensaje('sistema', mensaje),
+      });
+    } catch (error) {
+      errorDelTurno = error;
+    }
+    if (miLlamada !== numeroDeLlamada || !hayLlamadaActiva(estado)) return; // colgaron mientras Gaucho contestaba
+
+    // Todo turno se cierra igual, termine como termine (fin normal, respaldo con o sin excusa, error o corte de red):
+    // marcarFin avisa que no vienen más oraciones; al sonar la última (o enseguida, si no hay ninguna) vuelve a escuchar.
+    const cierre = decidirCierreDelTurno({ error: errorDelTurno });
+    if (cierre.desactivarVozPorApi) {
+      // La API de voz de Gaucho no está disponible: seguimos con la voz del navegador (o por texto).
+      vozPorApi = false;
+      grabadorActivo = false;
+      escuchandoCon = null;
+      grabador.detener().catch(() => {});
+      agregarMensaje('sistema', AVISO_VOZ_NO_DISPONIBLE);
+    } else if (cierre.mensajeParaElChat) {
+      agregarMensaje('sistema', cierre.mensajeParaElChat);
+    }
+    if (cierre.marcarFin) reproductor.marcarFin();
+  }
+
   /** Arranca el reloj de la llamada (un tick por segundo). */
   function arrancarReloj() {
     detenerReloj();
@@ -218,9 +383,19 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
 
   /** Limpieza al terminar (por cortar o por tiempo): corta voz, reloj y avisa al backend sin bloquear la UI. */
   function terminarLaLlamada() {
+    numeroDeLlamada += 1; // invalida cualquier espera que siga en pie (permiso del micrófono, turno en curso)
     detenerReloj();
     voz.callar();
-    brain.finalizar().catch(() => {});
+    reproductor.callar();
+    grabador.detener().catch(() => {});
+    finalizacionPendiente = brain.finalizar().catch(() => {});
+    olvidarComoSeHablabaEnLaLlamada();
+  }
+
+  /** Deja listo el estado de voz para la próxima llamada: nada sobrevive entre llamadas (A2). */
+  function olvidarComoSeHablabaEnLaLlamada() {
+    vozPorApi = false;
+    grabadorActivo = false;
   }
 
   // ---------- Eventos de la UI ----------
@@ -242,6 +417,24 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
     return elementos.formularioLobby.querySelector(`[name="${Object.keys(errores)[0]}"]`);
   }
 
+  /**
+   * Pide el micrófono para esta llamada. Gaucho siempre intenta hablar con su voz real (API); para escucharte necesita
+   * permiso de micrófono. Si no hay micrófono o no dan permiso, se avisa y la charla sigue por texto.
+   * `miLlamada` es el número de llamada que pidió el permiso: si cortaron mientras tanto, no se avisa ni se activa nada.
+   */
+  async function prepararLaVoz(miLlamada) {
+    if (!grabador.disponible) {
+      agregarMensaje('sistema', grabador.motivoDeNoDisponible); // "Este navegador no puede usar el micrófono. Seguimos por texto."
+      return;
+    }
+    try {
+      await grabador.iniciar();
+      if (miLlamada === numeroDeLlamada) grabadorActivo = true;
+    } catch (error) {
+      if (miLlamada === numeroDeLlamada) agregarMensaje('sistema', error.message); // "No tengo permiso para usar el micrófono. Seguimos por texto."
+    }
+  }
+
   elementos.formularioLobby.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     elementos.errorDelLobby.hidden = true;
@@ -252,20 +445,32 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
       primerCampoConError?.focus();
       return;
     }
+    desbloquearAudio(); // dentro del gesto del usuario y antes de cualquier espera: Safari/iOS no deja sonar audios si no (B6)
     nombreDelVisitante = datos.nombre.trim();
+    numeroDeLlamada += 1;
+    const miLlamada = numeroDeLlamada;
+    // La voz de esta llamada se decide ANTES de 'conectado' (A2): así el reconocimiento del navegador no arranca
+    // mientras todavía se espera el permiso del micrófono del grabador.
+    avisoDeAudioFallidoMostrado = false;
+    vozPorApi = true;
+    grabadorActivo = false;
     despachar({ tipo: 'unirse' });
     try {
-      await brain.iniciar(datos);
+      await finalizacionPendiente; // si recién cortó otra llamada, esperar a que termine de cerrarse (si no, el servidor responde 423 contra uno mismo)
+      const { modoRespaldo: arrancaEnRespaldo } = await brain.iniciar(datos);
       await new Promise((resolver) => setTimeout(resolver, PAUSA_DE_CONEXION_EN_MS));
       despachar({ tipo: 'conectado' });
+      if (arrancaEnRespaldo) despachar({ tipo: 'modoRespaldo' }); // sin saldo: Gaucho entra con la excusa del personaje
       arrancarReloj();
-      if (!voz.puedeEscuchar || !voz.puedeHablar) agregarMensaje('sistema', AVISO_SIN_VOZ);
+      await prepararLaVoz(miLlamada);
+      if (miLlamada !== numeroDeLlamada || !hayLlamadaActiva(estado)) return; // cortaron mientras salía el permiso del micrófono
       gauchoDice(`Buenas, ${nombreDelVisitante}. Soy Gaucho, el Omnibot 5402. Contame qué laburo tenés en ${datos.empresa.trim()}.`);
     } catch (error) {
       elementos.errorDelLobby.textContent = error.message;
       elementos.errorDelLobby.hidden = false;
       elementos.errorDelLobby.tabIndex = -1;
-      despachar({ tipo: 'falloConexion', mensaje: error.message });
+      // 423 = Gaucho está en otra llamada: el lobby lo muestra como "ocupado" y no como un error de conexión.
+      despachar({ tipo: 'falloConexion', mensaje: error.message, ocupado: error.status === 423 });
       elementos.errorDelLobby.focus();
     }
   });
@@ -290,6 +495,7 @@ export function montarVideollamada({ documento = document, brain = crearGauchoBr
   });
   elementos.botonVolver.addEventListener('click', () => {
     despachar({ tipo: 'volverAlLobby' });
+    olvidarComoSeHablabaEnLaLlamada();
     mensajesPintados = 0;
     elementos.listaDeMensajes.replaceChildren();
     elementos.estadoLlamada.textContent = 'Antes de entrar te pido unos datos.';

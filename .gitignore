@@ -15,3 +15,6 @@ public/assets/
 !.env.example
 .vercel/
 .neon
+
+# Exportaciones pesadas (unos 75 MB): no se suben nunca
+exports/

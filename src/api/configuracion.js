@@ -8,6 +8,8 @@ export class ErrorDeConfiguracion extends Error {
   }
 }
 
+import { DURACION_MAXIMA_DE_LLAMADA_EN_SEGUNDOS } from '../compartido/constantesDeLlamada.js';
+
 // Modelo por defecto: familia Flash-Lite vigente (la más barata y con cupo gratis).
 // Se puede cambiar con GEMINI_MODEL sin tocar código.
 export const MODELO_DE_GEMINI_POR_DEFECTO = 'gemini-3.1-flash-lite';
@@ -15,7 +17,12 @@ export const MODELO_DE_GEMINI_POR_DEFECTO = 'gemini-3.1-flash-lite';
 // Tope conservador de pedidos a Gemini por día (el free tier ronda los cientos).
 export const LIMITE_DIARIO_DE_GEMINI_POR_DEFECTO = 150;
 
-const CINCO_MINUTOS_EN_MS = 5 * 60 * 1000;
+// API de Gaucho (backend de Sofi): topes por defecto. Ver specs/entrevistaApiGaucho.md (D1, D2, D3).
+export const MAXIMO_DE_TURNOS_POR_LLAMADA_POR_DEFECTO = 8;
+export const LIMITE_DIARIO_DE_TURNOS_DE_GAUCHO_POR_DEFECTO = 40;
+export const SALDO_MINIMO_DE_GAUCHO_POR_DEFECTO = 10;
+
+const CINCO_MINUTOS_EN_MS = DURACION_MAXIMA_DE_LLAMADA_EN_SEGUNDOS * 1000;
 
 /** Convierte un texto de entorno a entero positivo; si no sirve, devuelve el valor por defecto. */
 function leerEnteroPositivo(valorDeEntorno, valorPorDefecto) {
@@ -39,6 +46,12 @@ export function leerConfiguracion(entorno) {
     claveDeGemini: entorno.GEMINI_API_KEY,
     modeloDeGemini: entorno.GEMINI_MODEL || MODELO_DE_GEMINI_POR_DEFECTO,
     limiteDiarioDeGemini: leerEnteroPositivo(entorno.GEMINI_DAILY_LIMIT, LIMITE_DIARIO_DE_GEMINI_POR_DEFECTO),
+    // API de Gaucho: la URL y la clave son opcionales acá; si faltan, las rutas de voz responden 503 (el texto sigue andando).
+    urlDeGauchoApi: entorno.GAUCHO_API_URL || undefined,
+    claveDeGauchoApi: entorno.GAUCHO_API_KEY || undefined,
+    maximoDeTurnosPorLlamada: leerEnteroPositivo(entorno.GAUCHO_MAX_TURNOS_POR_LLAMADA, MAXIMO_DE_TURNOS_POR_LLAMADA_POR_DEFECTO),
+    limiteDiarioDeTurnosDeGaucho: leerEnteroPositivo(entorno.GAUCHO_LIMITE_DIARIO_DE_TURNOS, LIMITE_DIARIO_DE_TURNOS_DE_GAUCHO_POR_DEFECTO),
+    saldoMinimoDeGaucho: leerEnteroPositivo(entorno.GAUCHO_SALDO_MINIMO, SALDO_MINIMO_DE_GAUCHO_POR_DEFECTO),
     duracionMaximaDeLlamadaEnMs: CINCO_MINUTOS_EN_MS,
     // Rate limit por IP: pocas llamadas nuevas por hora, mensajes más holgados por minuto.
     maximoDeInicioPorVentana: 5,

@@ -316,3 +316,86 @@ test('existen los archivos de la integración y el spec', () => {
     assert.ok(existsSync(join(RAIZ_DEL_REPO, ...ruta)), `falta ${ruta.join('/')}`);
   }
 });
+
+// ---------------------------------------------------------------------------
+// A2 (specs/entrevistaApiGaucho.md): quién escucha al visitante en cada momento
+// ---------------------------------------------------------------------------
+const { decidirSiHayQueEscuchar, hayLlamadaActiva } = await import('../src/scripts/estadoLlamada.js');
+
+/** Estado de una llamada en curso, escuchando, con el micrófono abierto. */
+const estadoEscuchando = () => reducir(reducir(reducir(crearEstadoInicial(), { tipo: 'unirse' }), { tipo: 'conectado' }), { tipo: 'escuchando' });
+
+test('A2: con el grabador activo escucha el grabador, nunca el reconocimiento del navegador', () => {
+  const quien = decidirSiHayQueEscuchar({ estado: estadoEscuchando(), grabadorActivo: true, vozPorApi: true, reconocimientoDisponible: true });
+  assert.equal(quien, 'grabador');
+});
+
+test('A2: con voz por API y sin permiso de micrófono no escucha nadie (se sigue por texto)', () => {
+  const quien = decidirSiHayQueEscuchar({ estado: estadoEscuchando(), grabadorActivo: false, vozPorApi: true, reconocimientoDisponible: true });
+  assert.equal(quien, null);
+});
+
+test('A2: sin voz por API escucha el reconocimiento del navegador, si existe', () => {
+  const datos = { estado: estadoEscuchando(), grabadorActivo: false, vozPorApi: false };
+  assert.equal(decidirSiHayQueEscuchar({ ...datos, reconocimientoDisponible: true }), 'reconocimiento');
+  assert.equal(decidirSiHayQueEscuchar({ ...datos, reconocimientoDisponible: false }), null);
+});
+
+test('A2: no escucha nadie si Gaucho piensa o habla, si el micrófono está silenciado o si no hay llamada', () => {
+  const base = { grabadorActivo: true, vozPorApi: true, reconocimientoDisponible: true };
+  assert.equal(decidirSiHayQueEscuchar({ ...base, estado: reducir(estadoEscuchando(), { tipo: 'pensando' }) }), null);
+  assert.equal(decidirSiHayQueEscuchar({ ...base, estado: reducir(estadoEscuchando(), { tipo: 'hablando' }) }), null);
+  assert.equal(decidirSiHayQueEscuchar({ ...base, estado: reducir(estadoEscuchando(), { tipo: 'alternarMicrofono' }) }), null);
+  assert.equal(decidirSiHayQueEscuchar({ ...base, estado: crearEstadoInicial() }), null);
+  assert.equal(hayLlamadaActiva(estadoEscuchando()), true);
+});
+
+// ---------------------------------------------------------------------------
+// B8: región accesible que anuncia el estado y la última frase de Gaucho
+// ---------------------------------------------------------------------------
+const { ultimaFraseDeGaucho } = await import('../src/scripts/estadoLlamada.js');
+
+test('B8: ultimaFraseDeGaucho devuelve lo último que dijo Gaucho (ni lo del visitante ni avisos del sistema)', () => {
+  assert.equal(ultimaFraseDeGaucho(crearEstadoInicial()), '');
+  let estado = estadoEscuchando();
+  estado = reducir(estado, { tipo: 'mensaje', autor: 'gaucho', texto: 'Buenas.' });
+  estado = reducir(estado, { tipo: 'mensaje', autor: 'visitante', texto: 'Hola' });
+  estado = reducir(estado, { tipo: 'mensaje', autor: 'sistema', texto: 'Aviso' });
+  assert.equal(ultimaFraseDeGaucho(estado), 'Buenas.');
+});
+
+test('B8: el componente tiene una región role="status" para anunciar el estado y la última frase', () => {
+  const componente = leer('src', 'components', 'Entrevista.astro');
+  const region = componente.match(/<[^>]*id="anuncio-de-llamada"[^>]*>/)?.[0] ?? '';
+  assert.ok(region, 'falta #anuncio-de-llamada');
+  assert.match(region, /role="status"/);
+  assert.match(componente, /id="anuncio-estado"/);
+  assert.match(componente, /id="anuncio-ultima-frase"/);
+});
+
+// ---------------------------------------------------------------------------
+// B1, B3, B4 y B6: cableado en entrevista.js (se lee la fuente, como el resto de los tests de la UI)
+// ---------------------------------------------------------------------------
+test('B1: el chat solo baja al fondo cuando hubo mensajes nuevos', () => {
+  const fuente = leer('src', 'scripts', 'entrevista.js');
+  assert.match(fuente, /if \(hayMensajesNuevos\)[\s\S]{0,80}scrollTop/);
+});
+
+test('B3: toda oración que llega se parte antes de pedir su voz (el servidor acepta hasta 500 caracteres)', () => {
+  const fuente = leer('src', 'scripts', 'entrevista.js');
+  assert.doesNotMatch(fuente, /reproductor\.agregarOracion\(texto\)/, 'ninguna oración entra sin partir');
+  assert.match(fuente, /function ponerEnLaColaDeVoz/);
+});
+
+test('B4: volver a llamar espera a que termine el finalizar de la llamada anterior', () => {
+  const fuente = leer('src', 'scripts', 'entrevista.js');
+  assert.match(fuente, /finalizacionPendiente\s*=\s*brain\.finalizar\(\)/);
+  assert.match(fuente, /await finalizacionPendiente/);
+});
+
+test('B6: el audio se desbloquea dentro del submit del lobby (gesto del usuario), antes de cualquier await', () => {
+  const fuente = leer('src', 'scripts', 'entrevista.js');
+  const submit = fuente.slice(fuente.indexOf("formularioLobby.addEventListener('submit'"));
+  assert.ok(submit.indexOf('desbloquearAudio()') > -1, 'falta desbloquearAudio() en el submit');
+  assert.ok(submit.indexOf('desbloquearAudio()') < submit.indexOf('await '), 'desbloquearAudio() tiene que ir antes del primer await');
+});

@@ -5,7 +5,9 @@
 // Subestados (solo dentro de la llamada): escuchando | pensando | hablando
 // Spec: specs/videollamadaGaucho.md
 
-export const DURACION_MAXIMA_EN_SEGUNDOS = 5 * 60;
+import { DURACION_MAXIMA_DE_LLAMADA_EN_SEGUNDOS } from '../compartido/constantesDeLlamada.js';
+
+export const DURACION_MAXIMA_EN_SEGUNDOS = DURACION_MAXIMA_DE_LLAMADA_EN_SEGUNDOS;
 export const SEGUNDOS_RESTANTES_PARA_AVISAR = 30;
 
 const FASES_CON_LLAMADA_ACTIVA = ['enLlamada', 'modoRespaldo'];
@@ -25,6 +27,8 @@ export function crearEstadoInicial() {
     mensajes: [],
     motivoDeCierre: null,
     error: null,
+    ocupado: false, // true si el lobby volvió porque Gaucho está en otra llamada (423)
+    buscando: false, // true mientras Gaucho busca algo (evento tool_start)
   };
 }
 
@@ -62,15 +66,23 @@ function cambiarSubestado(estado, subestado) {
 export function reducir(estado, evento) {
   switch (evento.tipo) {
     case 'unirse':
-      return estado.fase === 'lobby' ? { ...estado, fase: 'conectando', error: null } : estado;
+      return estado.fase === 'lobby' ? { ...estado, fase: 'conectando', error: null, ocupado: false } : estado;
     case 'conectado':
       return estado.fase === 'conectando' ? { ...estado, fase: 'enLlamada', subestado: 'escuchando' } : estado;
     case 'falloConexion':
-      return estado.fase === 'conectando' ? { ...estado, fase: 'lobby', error: evento.mensaje ?? 'No pude conectar.' } : estado;
+      // `ocupado` (423): Gaucho está en otra llamada; la UI del lobby lo muestra distinto a un error cualquiera.
+      return estado.fase === 'conectando'
+        ? { ...estado, fase: 'lobby', error: evento.mensaje ?? 'No pude conectar.', ocupado: Boolean(evento.ocupado) }
+        : estado;
     case 'escuchando':
     case 'pensando':
     case 'hablando':
-      return cambiarSubestado(estado, evento.tipo);
+      // Al hablar o escuchar, Gaucho ya terminó de buscar (el indicador se apaga solo).
+      return hayLlamadaActiva(estado) ? { ...cambiarSubestado(estado, evento.tipo), buscando: false } : estado;
+    case 'buscando': // evento tool_start: Gaucho busca algo; no cambia la fase ni el subestado, solo prende el indicador
+      return hayLlamadaActiva(estado) ? { ...estado, buscando: true } : estado;
+    case 'dejoDeBuscar':
+      return { ...estado, buscando: false };
     case 'modoRespaldo':
       return estado.fase === 'enLlamada' ? { ...estado, fase: 'modoRespaldo' } : estado;
     case 'tick':
@@ -88,6 +100,26 @@ export function reducir(estado, evento) {
     default:
       return estado;
   }
+}
+
+/** Lo último que dijo Gaucho en el chat ('' si todavía no dijo nada). Lo usa la región que anuncia a lectores de pantalla. */
+export function ultimaFraseDeGaucho(estado) {
+  return estado.mensajes.filter((mensaje) => mensaje.autor === 'gaucho').at(-1)?.texto ?? '';
+}
+
+/**
+ * Decide quién tiene que estar escuchando al visitante ahora (A2). Devuelve:
+ *   'grabador'        graba lo que dice y lo manda como turno de voz a la API de Gaucho
+ *   'reconocimiento'  reconocimiento de voz del navegador (solo si Gaucho tampoco habla por la API)
+ *   null              nadie: no hay llamada, el micrófono está silenciado, Gaucho piensa o habla, o no hay con qué escuchar
+ * Nunca escuchan los dos a la vez: si el grabador está activo, manda el grabador.
+ */
+export function decidirSiHayQueEscuchar({ estado, grabadorActivo, vozPorApi, reconocimientoDisponible }) {
+  const puedeEscuchar = estado.microfonoActivo && estado.subestado === 'escuchando' && hayLlamadaActiva(estado);
+  if (!puedeEscuchar) return null;
+  if (grabadorActivo) return 'grabador';
+  if (!vozPorApi && reconocimientoDisponible) return 'reconocimiento';
+  return null;
 }
 
 /**

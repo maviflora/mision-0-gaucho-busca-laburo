@@ -91,3 +91,6 @@ Fecha: 01/12/2026. Pedido de Mavi: que la sección "Entrevista" sea una videolla
 - Mandar un mail automático al contratante o a Mavi al terminar.
 - Cuentas de usuario, login y reanudar una llamada cortada.
 - Otros idiomas distintos del español rioplatense.
+
+
+Actualización del 06/12/2026: la integración con la API de voz de Gaucho (backend de Sofi) tiene su propio spec: [`specs/entrevistaApiGaucho.md`](entrevistaApiGaucho.md).

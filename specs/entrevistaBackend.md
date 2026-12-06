@@ -22,3 +22,6 @@ Soportar la videollamada hablada con Gaucho: guardar quién entrevista, la conve
 
 ## Tests
 `node --test tests/entrevistaApi.test.mjs` (dobles de base y Gemini).
+
+
+Actualización del 06/12/2026: la voz y la transcripción de los turnos pasan a la API de Gaucho. Ver [`specs/entrevistaApiGaucho.md`](entrevistaApiGaucho.md) (rutas nuevas `turno` y `voz`, migración 002 y variables `GAUCHO_*`).

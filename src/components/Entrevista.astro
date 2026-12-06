@@ -54,6 +54,10 @@ const iconos = {
 
   <!-- La sala: el tile de Gaucho ocupa todo el fondo; arriba van las capas según la fase (data-fase la maneja entrevista.js) -->
   <div class="sala" id="sala-videollamada" data-fase="lobby" data-subestado="">
+    <!-- Región solo para lectores de pantalla: anuncia el estado de la llamada y la última frase de Gaucho (cambia sin mover el foco) -->
+    <div class="solo-lector" id="anuncio-de-llamada" role="status" aria-live="polite">
+      <span id="anuncio-estado"></span> <span id="anuncio-ultima-frase"></span>
+    </div>
     <div class="escenario-sala">
       <div class="tile-gaucho">
         <img src={fotoDeLaVideollamada.src} alt={fotoDeLaVideollamada.alt}>
@@ -61,6 +65,8 @@ const iconos = {
         <span class="nombre-participante">Gaucho · <span id="estado-conexion">Esperando</span></span>
         <p class="subtitulos" id="subtitulos-en-vivo" hidden></p>
         <p class="aviso-de-tiempo" id="aviso-de-tiempo" role="alert" hidden>Me quedan 30 segundos de batería. Despedite o hacé la última pregunta.</p>
+        <!-- Aparece cuando la API avisa que Gaucho está buscando algo antes de contestar (evento tool_start) -->
+        <p class="indicador-buscando" id="indicador-buscando" role="status" hidden>Gaucho está buscando algo…</p>
       </div>
 
       <div class="tile-cv" id="pantalla-compartida" hidden>
@@ -79,7 +85,7 @@ const iconos = {
           <label>Puesto<input name="puesto" autocomplete="organization-title" required><span class="error-campo" data-error-de="puesto"></span></label>
           <label class="consentimiento">
             <input type="checkbox" name="consentimiento" required>
-            <span>Acepto que se guarde la transcripción de la charla y estos datos. La voz la reconoce tu navegador y puede pedirte permiso para usar el micrófono. Si no querés hablar, escribime en el chat.</span>
+            <span>Acepto que se guarde la transcripción de la charla y estos datos. Tu voz se transcribe en un servidor externo (el del backend de Gaucho) y el audio no se guarda: solo queda el texto. Tu navegador va a pedirte permiso para usar el micrófono. Si no querés hablar, escribime en el chat.</span>
           </label>
           <span class="error-campo" data-error-de="consentimiento"></span>
           <button class="boton boton-lleno" type="submit" id="boton-unirse" aria-label="Unirme a la llamada con Gaucho">Unirme</button>

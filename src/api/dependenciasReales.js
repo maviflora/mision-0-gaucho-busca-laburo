@@ -1,6 +1,7 @@
 // Arma el servicio de la entrevista con las piezas REALES (Neon + Gemini + prompts del personaje).
 // Es lo único que lee variables de entorno; las rutas lo usan y los tests no lo necesitan.
 import { crearBaseDeDatosNeon } from './baseDeDatos.js';
+import { crearClienteGauchoApi } from './clienteGauchoApi.js';
 import { crearClienteGemini } from './clienteGemini.js';
 import { ErrorDeConfiguracion, leerConfiguracion } from './configuracion.js';
 import { crearServicioDeEntrevista } from './servicioDeEntrevista.js';
@@ -25,6 +26,11 @@ export function obtenerServicioDeEntrevista() {
     baseDeDatos: crearBaseDeDatosNeon(configuracion.urlDeBaseDeDatos),
     gemini: crearClienteGemini({ claveDeGemini: configuracion.claveDeGemini, modeloDeGemini: configuracion.modeloDeGemini }),
     prompts: { promptDeGaucho: personaje.PROMPT_DE_GAUCHO, promptDeExtraccion: personaje.PROMPT_DE_EXTRACCION_DE_OFERTA },
+    // Sin URL o sin clave no hay cliente: el servicio responde 503 nombrando la variable que falta.
+    clienteGaucho:
+      configuracion.urlDeGauchoApi && configuracion.claveDeGauchoApi
+        ? crearClienteGauchoApi({ urlBase: configuracion.urlDeGauchoApi, clave: configuracion.claveDeGauchoApi })
+        : null,
     configuracion,
   });
   return servicioCompartido;

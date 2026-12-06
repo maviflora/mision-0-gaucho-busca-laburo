@@ -58,3 +58,6 @@ Ninguno: `webGaucho.test.mjs` sigue pidiendo "Llamame", "Ver mi CV", "Cortar", u
 - Backend `/api/entrevista/*` (otro agente).
 - Probar a mano en navegador real (Chrome para reconocimiento de voz) y celu.
 - Voz de Gaucho más allá de `speechSynthesis` (por ejemplo ElevenLabs).
+
+
+Actualización del 06/12/2026: Gaucho habla con la voz real de su API (grabador de turnos + reproductor de oraciones) y `speechSynthesis` queda como respaldo. Ver [`specs/entrevistaApiGaucho.md`](entrevistaApiGaucho.md).

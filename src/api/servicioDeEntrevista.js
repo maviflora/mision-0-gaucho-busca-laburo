@@ -2,8 +2,16 @@
 // Todo lo externo (base de datos, Gemini, prompts, reloj) entra inyectado: así se testea con dobles de prueba.
 // Las rutas de src/pages/api/entrevista/ solo traducen HTTP <-> este servicio.
 import { ErrorDeApi } from './errorDeApi.js';
+import { MENSAJE_DE_GAUCHO_OCUPADO } from '../compartido/constantesDeLlamada.js';
 import { crearLimitadorDeRitmo } from './limitadorDeRitmo.js';
-import { validarDatosDeContratante, validarIdDeEntrevista, validarTextoDeMensaje } from './validaciones.js';
+import { ErrorDeGauchoApi } from './clienteGauchoApi.js';
+import {
+  validarAudioDeTurno,
+  validarDatosDeContratante,
+  validarIdDeEntrevista,
+  validarTextoDeMensaje,
+  validarTextoDeVoz,
+} from './validaciones.js';
 
 export { ErrorDeApi };
 
@@ -13,6 +21,45 @@ export const NOMBRE_DEL_CAMPO_TRAMPA = 'sitioWeb';
 // Excusa del personaje cuando no se puede hablar con Gemini (cupo agotado o falla).
 export const EXCUSA_DE_GAUCHO_EN_MODO_RESPALDO =
   'Uy, se me cortó la señal acá en el campo, no te escucho más. Escribime por mail y seguimos por ahí, ¿dale?';
+
+// Mensaje amable cuando Gaucho ya está en otra llamada (la API de Sofi tiene una sola memoria global: supuesto S1).
+// Vive en src/compartido/ porque el navegador muestra el mismo texto.
+export { MENSAJE_DE_GAUCHO_OCUPADO };
+
+// Cuánto se recuerda la respuesta de GET /creditos antes de volver a consultarla.
+const MILISEGUNDOS_DE_CACHE_DE_CREDITOS = 60 * 1000;
+// Un turno de voz que no termina (cliente que se fue sin avisar, API colgada) suelta solo el candado a los 90 s.
+const MILISEGUNDOS_DE_VENCIMIENTO_DEL_CANDADO = 90 * 1000;
+const MENSAJE_DE_ERROR_GENERICO_DE_GAUCHO = 'No pude procesar ese turno. Probá de nuevo.';
+
+/**
+ * C2: lo único que se le reenvía al navegador de lo que manda la API de Sofi. Solo pasan los eventos conocidos y,
+ * de cada uno, solo los campos conocidos; el mensaje del evento "error" se reemplaza por uno genérico (el original
+ * podría traer detalles internos). Devuelve null si el evento no se reenvía (ping, desconocidos o con datos rotos).
+ */
+function depurarEventoDeLaApi(evento, datos) {
+  switch (evento) {
+    case 'transcript':
+      return typeof datos?.text === 'string' ? { evento, datos: { text: datos.text } } : null;
+    case 'sentence':
+      if (typeof datos?.text !== 'string') return null;
+      return { evento, datos: Number.isInteger(datos.index) ? { text: datos.text, index: datos.index } : { text: datos.text } };
+    case 'sing':
+      return typeof datos?.lyrics === 'string' ? { evento, datos: { lyrics: datos.lyrics } } : null;
+    case 'tool_start':
+      return { evento, datos: {} };
+    case 'error':
+      return { evento, datos: { message: MENSAJE_DE_ERROR_GENERICO_DE_GAUCHO } };
+    case 'done':
+      return { evento, datos: typeof datos?.full === 'string' ? { full: datos.full } : {} };
+    default:
+      return null;
+  }
+}
+
+// Valores por defecto de los topes de la API de Gaucho si la configuración no los trae.
+const MAXIMO_DE_TURNOS_POR_VENTANA_POR_DEFECTO = 6; // turnos de voz por IP por ventana de ritmo
+const MAXIMO_DE_VOZ_POR_VENTANA_POR_DEFECTO = 60; // pedidos de /voz por IP: hay uno por oración
 
 /** Convierte un instante en la fecha (UTC, AAAA-MM-DD) con la que se cuenta el uso diario de Gemini. */
 function fechaDelDia(instanteEnMs) {
@@ -70,9 +117,10 @@ function ofertaExtraida(jsonDeGemini, contratante) {
  * @param {{generar: (pedido: object) => Promise<string>}} dependencias.gemini
  * @param {{promptDeGaucho: string, promptDeExtraccion: string}} dependencias.prompts
  * @param {object} dependencias.configuracion límites (ver src/api/configuracion.js)
+ * @param {object|null} [dependencias.clienteGaucho] cliente de la API de Sofi (src/api/clienteGauchoApi.js); null si falta su configuración
  * @param {() => number} [dependencias.ahora] reloj en ms (inyectable para tests)
  */
-export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, configuracion, ahora = Date.now }) {
+export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, configuracion, clienteGaucho = null, ahora = Date.now }) {
   const limitadorDeInicio = crearLimitadorDeRitmo({
     maximo: configuracion.maximoDeInicioPorVentana,
     ventanaMs: configuracion.ventanaDeInicioEnMs ?? configuracion.ventanaDeRitmoEnMs,
@@ -83,6 +131,45 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
     ventanaMs: configuracion.ventanaDeRitmoEnMs,
     ahora,
   });
+
+  const limitadorDeTurnosDeVoz = crearLimitadorDeRitmo({
+    maximo: configuracion.maximoDeTurnosPorVentana ?? MAXIMO_DE_TURNOS_POR_VENTANA_POR_DEFECTO,
+    ventanaMs: configuracion.ventanaDeRitmoEnMs,
+    ahora,
+  });
+  const limitadorDeVoz = crearLimitadorDeRitmo({
+    maximo: configuracion.maximoDeVozPorVentana ?? MAXIMO_DE_VOZ_POR_VENTANA_POR_DEFECTO,
+    ventanaMs: configuracion.ventanaDeRitmoEnMs,
+    ahora,
+  });
+
+  // El turno de voz en curso, o null: la memoria de Gaucho es global, no se pisan dos turnos (423).
+  // Es { desde, controlador }: `controlador` aborta el pedido a Sofi si el visitante se va. Se vence solo (ver arriba).
+  let turnoEnCurso = null;
+  // true si una llamada terminó mientras había un turno corriendo: el reset de la memoria de Gaucho quedó pendiente.
+  let reseteoPendiente = false;
+
+  /** True si hay un turno de voz corriendo que todavía no venció. */
+  const hayUnTurnoEnCurso = () => turnoEnCurso !== null && ahora() - turnoEnCurso.desde < MILISEGUNDOS_DE_VENCIMIENTO_DEL_CANDADO;
+  function tomarElCandadoDeTurno() {
+    turnoEnCurso = { desde: ahora(), controlador: new AbortController() };
+    return turnoEnCurso;
+  }
+  /** Suelta el candado solo si sigue siendo de ese turno (un turno viejo no puede soltar el de otro). */
+  function soltarElCandadoDeTurno(turno) {
+    if (turno && turnoEnCurso === turno) turnoEnCurso = null;
+  }
+
+  /** Guarda un mensaje sin frenar la charla: si la base falla, ese mensaje se pierde pero el turno sigue (C3). */
+  async function guardarMensajeSinFrenarElTurno(mensaje) {
+    try {
+      await baseDeDatos.guardarMensaje(mensaje);
+    } catch {
+      // se ignora a propósito: es preferible perder una línea de la transcripción a cortarle la voz al visitante
+    }
+  }
+  // Última respuesta de GET /creditos y cuándo se la pidió.
+  let creditosRecordados = null;
 
   /** Busca la entrevista o lanza 404. */
   async function buscarEntrevistaExistente(entrevistaId) {
@@ -115,6 +202,149 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
     return { respuesta: EXCUSA_DE_GAUCHO_EN_MODO_RESPALDO, modoRespaldo: true };
   }
 
+  /** Busca la entrevista y exige que siga en curso: 404 si no existe, 409 si terminó, 410 si pasaron los 5 minutos. */
+  async function buscarEntrevistaEnCurso(entrevistaId) {
+    const entrevista = await buscarEntrevistaExistente(entrevistaId);
+    if (entrevista.fin) throw new ErrorDeApi(409, 'La llamada ya terminó.');
+    const milisegundosTranscurridos = ahora() - new Date(entrevista.inicio).getTime();
+    if (milisegundosTranscurridos > configuracion.duracionMaximaDeLlamadaEnMs) {
+      throw new ErrorDeApi(410, 'Se acabó el tiempo de la llamada (máximo 5 minutos).');
+    }
+    return entrevista;
+  }
+
+  /** Lanza 503 nombrando qué variable falta (nunca su valor) si no hay cliente de la API de Gaucho. */
+  function exigirApiDeGaucho() {
+    if (clienteGaucho) return clienteGaucho;
+    const variablesFaltantes = [];
+    if (!configuracion.urlDeGauchoApi) variablesFaltantes.push('GAUCHO_API_URL');
+    if (!configuracion.claveDeGauchoApi) variablesFaltantes.push('GAUCHO_API_KEY');
+    const queFalta = variablesFaltantes.length > 0 ? variablesFaltantes.join(' y ') : 'la configuración de la API de Gaucho';
+    throw new ErrorDeApi(503, `La voz de Gaucho no está disponible: falta configurar ${queFalta}.`);
+  }
+
+  /** Pide a Sofi que olvide la charla. Si falla no importa: nunca debe frenar el cierre de una llamada. */
+  async function resetearConversacionDeGaucho() {
+    try {
+      await clienteGaucho.reset();
+      reseteoPendiente = false;
+    } catch {
+      // se ignora a propósito
+    }
+  }
+
+  /**
+   * C1 y C2: Gaucho atiende de a una llamada. Si otra sigue en curso lanza 423; las vencidas sin cerrar se cierran
+   * y se resetea la memoria de Gaucho para que no arrastre esa charla.
+   */
+  async function prepararLlamadaNueva() {
+    // C7: con un turno corriendo no se cierra ni se resetea nada (se le borraría la memoria a mitad de frase).
+    if (hayUnTurnoEnCurso()) throw new ErrorDeApi(423, MENSAJE_DE_GAUCHO_OCUPADO);
+    const sinTerminar = await baseDeDatos.listarEntrevistasSinTerminar();
+    const vencidas = [];
+    for (const entrevista of sinTerminar) {
+      const edadEnMs = ahora() - new Date(entrevista.inicio).getTime();
+      if (edadEnMs > configuracion.duracionMaximaDeLlamadaEnMs) {
+        vencidas.push(entrevista);
+        continue;
+      }
+      // C6: solo ocupa a Gaucho una llamada que usó su voz y no está en modo respaldo. Una que va por texto
+      // (o con excusa) no toca la memoria de Sofi, así que no hace falta cerrarle la puerta a otra persona.
+      if (!entrevista.modoRespaldo && (entrevista.turnosDeVoz ?? 0) > 0) throw new ErrorDeApi(423, MENSAJE_DE_GAUCHO_OCUPADO);
+    }
+    if (vencidas.length === 0 && !reseteoPendiente) return;
+    for (const entrevista of vencidas) await baseDeDatos.cerrarEntrevista(entrevista.id, new Date(ahora()));
+    await resetearConversacionDeGaucho();
+  }
+
+  /** D3: true si el saldo de Sofi está por debajo del mínimo (consulta con caché corto). Si no se puede consultar, false. */
+  async function elSaldoDeGauchoEsBajo() {
+    if (!creditosRecordados || ahora() - creditosRecordados.instante >= MILISEGUNDOS_DE_CACHE_DE_CREDITOS) {
+      try {
+        creditosRecordados = { instante: ahora(), datos: await clienteGaucho.creditos() };
+      } catch {
+        return false;
+      }
+    }
+    const { activo, saldo } = creditosRecordados.datos ?? {};
+    const saldoMinimo = configuracion.saldoMinimoDeGaucho ?? 0;
+    return activo === false || (typeof saldo === 'number' && saldo < saldoMinimo);
+  }
+
+  /** Guarda la excusa de Gaucho, marca la entrevista en respaldo y emite el único evento "respaldo". */
+  async function* cerrarEnModoRespaldo(entrevistaId, motivo, { guardarExcusa = true } = {}) {
+    if (guardarExcusa) {
+      // Si la base falla igual se avisa al visitante: el evento "respaldo" es lo que destraba su pantalla.
+      try {
+        await baseDeDatos.guardarMensaje({ entrevistaId, autor: 'gaucho', texto: EXCUSA_DE_GAUCHO_EN_MODO_RESPALDO });
+        await baseDeDatos.marcarModoRespaldo(entrevistaId);
+      } catch {
+        // se ignora a propósito
+      }
+    }
+    yield { evento: 'respaldo', datos: { motivo, excusa: EXCUSA_DE_GAUCHO_EN_MODO_RESPALDO } };
+  }
+
+  /**
+   * Corre un turno de voz ya validado: controla los topes, gasta el turno y reenvía los eventos de la API
+   * guardando en la base lo que dijo cada uno. Cualquier falla de la API termina en UN evento "respaldo".
+   */
+  async function* ejecutarTurnoDeVoz(entrevista, audio, turno) {
+    const señal = turno?.controlador.signal;
+    try {
+      if (entrevista.modoRespaldo) {
+        yield* cerrarEnModoRespaldo(entrevista.id, 'api_caida', { guardarExcusa: false });
+        return;
+      }
+      if ((entrevista.turnosDeVoz ?? 0) >= (configuracion.maximoDeTurnosPorLlamada ?? Infinity)) {
+        yield* cerrarEnModoRespaldo(entrevista.id, 'tope_de_turnos');
+        return;
+      }
+      const fecha = fechaDelDia(ahora());
+      if ((await baseDeDatos.leerTurnosDeGauchoDelDia(fecha)) >= (configuracion.limiteDiarioDeTurnosDeGaucho ?? Infinity)) {
+        yield* cerrarEnModoRespaldo(entrevista.id, 'tope_diario');
+        return;
+      }
+
+      // Turno aceptado: se cuenta ya (la API descuenta saldo aunque no entienda el audio).
+      await baseDeDatos.sumarTurnoDeVozDeEntrevista(entrevista.id);
+      await baseDeDatos.sumarTurnoDeGauchoDelDia(fecha);
+
+      let terminoElTurno = false;
+      let huboErrorDeLaApi = false;
+      try {
+        const eventos = await clienteGaucho.converse({ audio, señal });
+        for await (const { evento, datos } of eventos) {
+          const eventoParaElNavegador = depurarEventoDeLaApi(evento, datos); // C2: ping y desconocidos no pasan
+          if (!eventoParaElNavegador) continue;
+          if (evento === 'transcript' && datos.text.trim() !== '') {
+            await guardarMensajeSinFrenarElTurno({ entrevistaId: entrevista.id, autor: 'contratante', texto: datos.text.trim() });
+          } else if (evento === 'sentence' && datos.text.trim() !== '') {
+            await guardarMensajeSinFrenarElTurno({ entrevistaId: entrevista.id, autor: 'gaucho', texto: datos.text.trim() });
+          } else if (evento === 'error') {
+            huboErrorDeLaApi = true; // se reenvía (genérico), pero no se guarda nada de Gaucho
+          }
+          yield eventoParaElNavegador;
+          if (evento === 'done') {
+            terminoElTurno = true;
+            break;
+          }
+        }
+      } catch (error) {
+        if (!(error instanceof ErrorDeGauchoApi)) throw error;
+        if (señal?.aborted) return; // el visitante se fue: no es una caída de la API, no hay excusa que guardar (C4)
+        // C8: sin créditos, la próxima llamada no tiene que volver a probar con Sofi hasta que se renueve el caché.
+        if (error.motivo === 'sin_creditos') creditosRecordados = { instante: ahora(), datos: { activo: false, saldo: 0 } };
+        yield* cerrarEnModoRespaldo(entrevista.id, error.motivo);
+        return;
+      }
+      // El stream se cerró sin "done" ni "error": se cortó a mitad de turno.
+      if (!terminoElTurno && !huboErrorDeLaApi && !señal?.aborted) yield* cerrarEnModoRespaldo(entrevista.id, 'api_caida');
+    } finally {
+      soltarElCandadoDeTurno(turno);
+    }
+  }
+
   return {
     /** POST /api/entrevista/iniciar */
     async iniciar(datos, ip) {
@@ -126,7 +356,19 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
         return { entrevistaId: `trampa-${ahora()}` };
       }
       const contratante = validarDatosDeContratante(datos);
+      // Sin API de Gaucho configurada no hay memoria compartida que proteger ni saldo que mirar.
+      if (!clienteGaucho) {
+        const entrevistaId = await baseDeDatos.crearEntrevista({ contratante, inicio: new Date(ahora()) });
+        return { entrevistaId };
+      }
+      await prepararLlamadaNueva();
+      const sinSaldo = await elSaldoDeGauchoEsBajo();
       const entrevistaId = await baseDeDatos.crearEntrevista({ contratante, inicio: new Date(ahora()) });
+      if (sinSaldo) {
+        // D3: la llamada arranca igual, pero Gaucho ya está "sin señal" (se habla por texto).
+        await baseDeDatos.marcarModoRespaldo(entrevistaId);
+        return { entrevistaId, modoRespaldo: true };
+      }
       return { entrevistaId };
     },
 
@@ -137,13 +379,7 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
       }
       const entrevistaId = validarIdDeEntrevista(datos?.entrevistaId);
       const texto = validarTextoDeMensaje(datos?.texto);
-      const entrevista = await buscarEntrevistaExistente(entrevistaId);
-
-      if (entrevista.fin) throw new ErrorDeApi(409, 'La llamada ya terminó.');
-      const milisegundosTranscurridos = ahora() - new Date(entrevista.inicio).getTime();
-      if (milisegundosTranscurridos > configuracion.duracionMaximaDeLlamadaEnMs) {
-        throw new ErrorDeApi(410, 'Se acabó el tiempo de la llamada (máximo 5 minutos).');
-      }
+      const entrevista = await buscarEntrevistaEnCurso(entrevistaId);
 
       await baseDeDatos.guardarMensaje({ entrevistaId, autor: 'contratante', texto });
 
@@ -161,11 +397,63 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
       return { respuesta: respuestaDeGemini, modoRespaldo: false };
     },
 
+    /**
+     * POST /api/entrevista/turno: {entrevistaId, audio} -> iterable de eventos {evento, datos}.
+     * Valida todo ANTES de devolver el iterable (así la ruta puede responder 4xx/5xx en JSON); los eventos
+     * empiezan a fluir recién cuando se lo recorre.
+     * @param {{entrevistaId: string, audio: Uint8Array}} datos audio WAV mono 16 kHz
+     */
+    async turnoDeVoz(datos, ip) {
+      if (!limitadorDeTurnosDeVoz.intentar(ip)) {
+        throw new ErrorDeApi(429, 'Estás hablando muy rápido. Esperá un ratito.');
+      }
+      const entrevistaId = validarIdDeEntrevista(datos?.entrevistaId);
+      exigirApiDeGaucho();
+      const entrevista = await buscarEntrevistaEnCurso(entrevistaId);
+      const audio = validarAudioDeTurno(datos?.audio, configuracion.tamanoMaximoDeAudioEnBytes);
+      // Una llamada en modo respaldo no usa a Sofi (solo devuelve la excusa): ni espera ni ocupa el candado.
+      if (!entrevista.modoRespaldo && hayUnTurnoEnCurso()) throw new ErrorDeApi(423, MENSAJE_DE_GAUCHO_OCUPADO);
+      // El candado se toma ya, antes de devolver el iterable: si no, dos pedidos podrían pasar la validación a la vez.
+      const turno = entrevista.modoRespaldo ? null : tomarElCandadoDeTurno();
+      const eventos = ejecutarTurnoDeVoz(entrevista, audio, turno);
+      // Lo llama la ruta si el navegador corta: aborta el pedido a Sofi y suelta el candado (si el iterable nunca se
+      // llegó a recorrer, su `finally` no corre, por eso se suelta acá también).
+      eventos.cancelar = () => {
+        turno?.controlador.abort();
+        soltarElCandadoDeTurno(turno);
+      };
+      return eventos;
+    },
+
+    /** POST /api/entrevista/voz: {entrevistaId, texto} -> bytes del WAV con la voz de Gaucho (/tts). */
+    async voz(datos, ip) {
+      if (!limitadorDeVoz.intentar(ip)) {
+        throw new ErrorDeApi(429, 'Demasiados pedidos de voz. Esperá un ratito.');
+      }
+      const entrevistaId = validarIdDeEntrevista(datos?.entrevistaId);
+      const texto = validarTextoDeVoz(datos?.texto);
+      exigirApiDeGaucho();
+      await buscarEntrevistaEnCurso(entrevistaId);
+      try {
+        return await clienteGaucho.tts({ texto });
+      } catch {
+        // No se reenvía el error original: la UI cae a la voz del navegador.
+        throw new ErrorDeApi(502, 'La voz de Gaucho no está disponible ahora.');
+      }
+    },
+
     /** POST /api/entrevista/finalizar */
     async finalizar(datos) {
       const entrevistaId = validarIdDeEntrevista(datos?.entrevistaId);
       const entrevista = await buscarEntrevistaExistente(entrevistaId);
       if (entrevista.fin) throw new ErrorDeApi(409, 'La llamada ya estaba finalizada.');
+
+      // La próxima llamada tiene que arrancar de cero en la memoria de Gaucho (si falla, igual se cierra).
+      if (clienteGaucho) {
+        // C7: con un turno corriendo no se toca la memoria de Gaucho; el reset se hace antes de la próxima llamada.
+        if (hayUnTurnoEnCurso()) reseteoPendiente = true;
+        else await resetearConversacionDeGaucho();
+      }
 
       const mensajes = await baseDeDatos.listarMensajes(entrevistaId);
       let oferta = ofertaDelFormulario(entrevista.contratante);

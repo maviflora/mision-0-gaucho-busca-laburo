@@ -27,7 +27,7 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos) {
       // Un id con formato inválido haría fallar a Postgres: se trata como "no existe".
       if (!FORMATO_DE_UUID.test(entrevistaId)) return null;
       const [fila] = await sql.query(
-        `SELECT e.id, e.inicio, e.fin, e.modo_respaldo,
+        `SELECT e.id, e.inicio, e.fin, e.modo_respaldo, e.turnos_de_voz,
                 c.nombre, c.email, c.empresa, c.puesto, c.consentimiento
            FROM entrevistas e JOIN contratantes c ON c.id = e.contratante_id
           WHERE e.id = $1`,
@@ -39,6 +39,7 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos) {
         inicio: fila.inicio,
         fin: fila.fin,
         modoRespaldo: fila.modo_respaldo,
+        turnosDeVoz: fila.turnos_de_voz ?? 0,
         contratante: {
           nombre: fila.nombre,
           email: fila.email,
@@ -93,6 +94,37 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos) {
       await sql.query(
         `INSERT INTO uso_diario (fecha, pedidos_gemini) VALUES ($1, 1)
          ON CONFLICT (fecha) DO UPDATE SET pedidos_gemini = uso_diario.pedidos_gemini + 1`,
+        [fecha],
+      );
+    },
+
+    // --- API de Gaucho (specs/entrevistaApiGaucho.md): requiere db/migraciones/002_api_gaucho.sql ---
+
+    /**
+     * Entrevistas que todavía no se cerraron: [{id, inicio, modoRespaldo, turnosDeVoz}].
+     * Sirve para saber si Gaucho está en otra llamada (solo cuenta una que usó su voz y no está en respaldo).
+     */
+    async listarEntrevistasSinTerminar() {
+      const filas = await sql.query('SELECT id, inicio, modo_respaldo, turnos_de_voz FROM entrevistas WHERE fin IS NULL ORDER BY inicio');
+      return filas.map((fila) => ({ id: fila.id, inicio: fila.inicio, modoRespaldo: fila.modo_respaldo, turnosDeVoz: fila.turnos_de_voz ?? 0 }));
+    },
+
+    /** Suma 1 al contador de turnos de voz de la entrevista. */
+    async sumarTurnoDeVozDeEntrevista(entrevistaId) {
+      await sql.query('UPDATE entrevistas SET turnos_de_voz = turnos_de_voz + 1 WHERE id = $1', [entrevistaId]);
+    },
+
+    /** Cuántos turnos de voz de Gaucho se gastaron en la fecha (AAAA-MM-DD). */
+    async leerTurnosDeGauchoDelDia(fecha) {
+      const [fila] = await sql.query('SELECT turnos_gaucho FROM uso_diario WHERE fecha = $1', [fecha]);
+      return fila ? fila.turnos_gaucho : 0;
+    },
+
+    /** Suma un turno de voz al contador del día (lo crea si es el primero). */
+    async sumarTurnoDeGauchoDelDia(fecha) {
+      await sql.query(
+        `INSERT INTO uso_diario (fecha, turnos_gaucho) VALUES ($1, 1)
+         ON CONFLICT (fecha) DO UPDATE SET turnos_gaucho = uso_diario.turnos_gaucho + 1`,
         [fecha],
       );
     },
