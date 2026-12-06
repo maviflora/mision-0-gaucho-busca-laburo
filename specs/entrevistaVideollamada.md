@@ -5,7 +5,7 @@ Fecha: 01/12/2026. Pedido de Mavi: que la sección "Entrevista" sea una videolla
 ## Decisiones ya tomadas
 
 - **Meet emulado** dentro de la web (no es Meet real). Gaucho se ve a pantalla completa con la foto de la campera de cuero (`fotos.campera` en `src/data/fotosDelEscenario.js`). Un panel lateral, "Mensajes en la llamada", sirve de entrada por texto y de transcripción en vivo.
-- **Voz**: el navegador escucha con Web Speech API (`es-AR`) y Gaucho habla con `speechSynthesis` (mejorable después, por ejemplo con ElevenLabs).
+- **Voz**: Gaucho habla con su voz real de la API de Gaucho (el navegador graba lo que decís y lo manda como turno de voz; ver `specs/entrevistaApiGaucho.md`). Si esa API no está disponible, el navegador escucha con Web Speech API (`es-AR`) y Gaucho habla con `speechSynthesis`.
 - **Cerebro**: API de Gemini en free tier (solo texto), llamada desde funciones serverless de Astro en Vercel. La key nunca llega al navegador.
 - **Base de datos**: Postgres en Neon.
 - **Los datos del contratante se piden al entrar** (lobby), antes de la llamada.
@@ -20,7 +20,7 @@ Fecha: 01/12/2026. Pedido de Mavi: que la sección "Entrevista" sea una videolla
 4. **A4.** `enLlamada`: Gaucho a pantalla completa, barra inferior con micrófono (activar/silenciar), colgar y mostrar/ocultar mensajes, temporizador visible con el tiempo restante (máximo 5 minutos) y el panel lateral "Mensajes en la llamada".
 5. **A5.** Dentro de `enLlamada`, Gaucho tiene tres sub-estados visibles: `escuchando` (indicador de que oye), `pensando` (esperando la respuesta de la API) y `hablando` (reproduciendo la respuesta). Mientras habla o piensa no se envía otro mensaje.
 6. **A6.** El panel de mensajes muestra la transcripción en vivo: cada mensaje del contratante y de Gaucho, con nombre y hora. También tiene un campo de texto para escribir en vez de hablar.
-7. **A7.** Si el navegador no soporta Web Speech API o el usuario niega el micrófono, la llamada sigue funcionando solo por texto y se avisa con un mensaje claro. Si no hay `speechSynthesis`, Gaucho responde solo por texto.
+7. **A7.** Si el navegador no puede grabar (sin `getUserMedia`) o el usuario niega el micrófono, la llamada sigue funcionando solo por texto y se avisa con un mensaje claro. Si la voz real de Gaucho no está disponible usa `speechSynthesis`; si tampoco hay, Gaucho responde solo por texto.
 8. **A8.** `modoRespaldo`: cuando la API responde `modoRespaldo: true`, Gaucho dice una excusa del personaje (se cortó la señal en el campo, escribime por mail) y se muestran los canales de contacto de `src/data/contacto.js`. La web no se rompe y la llamada puede terminar con normalidad.
 9. **A9.** `terminada`: pantalla de cierre con agradecimiento, la oferta que entendió Gaucho (si hay) y el botón "Volver a llamar" (que vuelve al lobby). La llamada termina por colgar, por llegar a los 5 minutos o por modo respaldo.
 10. **A10.** Mobile first: el CSS base es el del celu, el panel de mensajes se abre como cajón y solo hay `@media (min-width)`. El diseño respeta la paleta `--gaucho-*` y el estilo de EVASION (`specs/webGaucho.md`).
@@ -79,14 +79,14 @@ Fecha: 01/12/2026. Pedido de Mavi: que la sección "Entrevista" sea una videolla
 
 1. **Fase 1: personalidad y spec** (hecha): este documento, `personaGaucho.js` y su test.
 2. **Fase 2: API y base**: esquema SQL en Neon, funciones serverless (C1 a C3), cliente de Gemini, límites (D1 a D5) y adaptador de Vercel en Astro. Tests con Gemini y base simulados.
-3. **Fase 3: interfaz**: lobby, estados de la llamada, panel de mensajes, `GauchoBrain` y voz (Web Speech API y `speechSynthesis`).
+3. **Fase 3: interfaz**: lobby, estados de la llamada, panel de mensajes, `GauchoBrain` y voz (grabador de turnos y reproductor de oraciones con la API de Gaucho; Web Speech API y `speechSynthesis` de respaldo).
 4. **Fase 4: privacidad y pulido**: aviso y derechos (P1 a P6), anti-spam (S1 a S5), accesibilidad y prueba en celu.
 5. **Fase 5: despliegue**: variables de entorno en Vercel (`GEMINI_API_KEY`, `DATABASE_URL`), prueba punta a punta en producción.
 
 ## Fuera de alcance (por ahora)
 
 - Videollamada real (Google Meet, WebRTC) y video animado de Gaucho: hoy es una foto fija.
-- Voz de calidad (ElevenLabs u otra): se evalúa después; la web usa la voz del navegador.
+- Voz de calidad (ElevenLabs u otra): resuelta con la API de Gaucho (Sofi); la voz del navegador queda solo de respaldo.
 - Panel para que Mavi vea las entrevistas y ofertas (por ahora se miran directo en Neon).
 - Mandar un mail automático al contratante o a Mavi al terminar.
 - Cuentas de usuario, login y reanudar una llamada cortada.

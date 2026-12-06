@@ -35,11 +35,11 @@ Nombre, email (formato válido), empresa, puesto y consentimiento (checkbox obli
 
 ## Integración con el backend (`src/scripts/gauchoBrain.js`)
 
-`crearGauchoBrain({ fetchImpl })` expone `iniciar(datos)`, `enviarMensaje(texto) -> { respuesta, modoRespaldo }` y `finalizar()`, contra `POST /api/entrevista/iniciar | mensaje | finalizar` (cuerpos en el comentario del archivo). Si la red o el servidor fallan tira un `ErrorDelBrain` con mensaje amable. Mientras el backend no exista, el lobby muestra ese error y la página no se rompe.
+`crearGauchoBrain({ fetchImpl })` expone `iniciar(datos)`, `enviarMensaje(texto) -> { respuesta, modoRespaldo }`, `enviarTurnoDeVoz(audio)` (stream de eventos), `obtenerVozDeOracion(texto)` y `finalizar()`, contra `POST /api/entrevista/iniciar | mensaje | turno | voz | finalizar` (cuerpos en el comentario del archivo). Si la red o el servidor fallan tira un `ErrorDelBrain` con mensaje amable. Si el backend no responde, el lobby muestra ese error y la página no se rompe.
 
 ## Voz (`src/scripts/voz.js`)
 
-`crearVoz({ ventana })`: `SpeechRecognition` en `es-AR` para escuchar y `speechSynthesis` para hablar. Si falta alguna, `puedeEscuchar`/`puedeHablar` son `false`, la UI muestra un aviso en el chat y sigue por texto (simulando el tiempo de habla para el anillo).
+`crearVoz({ ventana })`: `SpeechRecognition` en `es-AR` para escuchar y `speechSynthesis` para hablar. Es el **respaldo**: Gaucho habla con su voz real de la API (grabador de turnos + reproductor de oraciones) y este módulo se usa cuando esa API no está disponible. Si falta alguna de las dos funciones, `puedeEscuchar`/`puedeHablar` son `false`, la UI muestra un aviso en el chat y sigue por texto (simulando el tiempo de habla para el anillo).
 
 ## UI
 
@@ -57,7 +57,7 @@ Ninguno: `webGaucho.test.mjs` sigue pidiendo "Llamame", "Ver mi CV", "Cortar", u
 
 - Backend `/api/entrevista/*` (otro agente).
 - Probar a mano en navegador real (Chrome para reconocimiento de voz) y celu.
-- Voz de Gaucho más allá de `speechSynthesis` (por ejemplo ElevenLabs).
+- ~~Voz de Gaucho más allá de `speechSynthesis`~~: hecha, la voz real viene de la API de Gaucho (Sofi).
 
 
 Actualización del 06/12/2026: Gaucho habla con la voz real de su API (grabador de turnos + reproductor de oraciones) y `speechSynthesis` queda como respaldo. Ver [`specs/entrevistaApiGaucho.md`](entrevistaApiGaucho.md).
