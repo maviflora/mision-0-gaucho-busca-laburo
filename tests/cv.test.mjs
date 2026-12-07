@@ -103,8 +103,10 @@ for (const [nombre, html] of [['real', cvReal]]) {
   });
 }
 
-test('R10: el CV real muestra al menos una foto de Gaucho', () => {
-  assert.match(cvReal, /<img[^>]*src="[^"]*gaucho_robot_cartel_neon_paisanos_bandera\.png"/);
+// El CV usa la copia WebP liviana, no el original de 62 MB (que queda solo en el repo).
+test('R10: el CV real muestra al menos una foto de Gaucho (copia liviana)', () => {
+  assert.match(cvReal, /<img[^>]*src="[^"]*gaucho_robot_cartel_neon_paisanos_bandera_web\.webp"/);
+  assert.doesNotMatch(cvReal, /gaucho_robot_cartel_neon_paisanos_bandera\.png/);
 });
 
 // ---------- R11 ----------

@@ -46,7 +46,7 @@ export const laburos = [
     url: 'https://ofi.paisanos.io/',
     queHice: 'Cuido la ofi',
     fecha: '2026',
-    foto: '/assets/Gaucho/fotitos/fotos/gaucho_robot_cartel_neon_paisanos_bandera.png',
+    foto: '/assets/Gaucho/fotitos/fotos/gaucho_robot_cartel_neon_paisanos_bandera_web.webp',
     textoAlternativo: 'Gaucho frente al cartel de neón de Paisanos, en la oficina donde hace de anfitrión',
     problema: 'Una oficina comunitaria abierta los jueves donde entra gente que no conozco. Yo solo con dos motores y una Raspberry, y alguien tiene que cuidar la puerta.',
     loQueHice: 'Cuido que todo salga bien y estén cómodos, explico las reglas y los puntos en el onboarding, y si alguien se pasa de vivo el firmware toma nota.',

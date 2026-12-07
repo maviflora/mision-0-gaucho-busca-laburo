@@ -55,3 +55,5 @@ de celular, ancho mínimo (sin pérdida de resolución) y que el neón mida exac
 
 ## Foto del hero para la web
 El master del cartel de neón (PNG de 7424x6552, ~62 MB, hecho con un AI enhancer externo) se queda en `assets/` y es el que valida `tests/recortesDeAssets.test.mjs`. El hero no lo carga: usa `gaucho_robot_cartel_neon_paisanos_bandera_web.webp` (3712x3276, calidad 90), generada con `python tools/optimizarFotoDelHero.py` y referenciada en `src/data/fotosDelEscenario.js`. Test: `tests/fotoDelHeroWeb.test.mjs`. El respaldo de la foto anterior (1856x1638) está en `assets/Gaucho/fotitos/fotos/_upscale/`.
+
+El original queda solo en el repo: `scripts/sincronizarAssets.mjs` no lo copia a `public/assets/` (ni `_upscale/`), y la web (hero, tarjeta "La Ofi" y CV real) sirve la copia WebP.

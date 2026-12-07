@@ -56,7 +56,8 @@ for (const [archivo, proporcionEsperada, anchoMinimo, tolerancia = TOLERANCIA_DE
   });
 }
 
-test('el cartel de neón de Paisanos tiene upscale x2', () => {
+// Upscale x8 a propósito (decisión de Mavi, 06/12/2026): se partió de la foto original de 928x819.
+test('el cartel de neón de Paisanos tiene upscale x8', () => {
   const { ancho, alto } = leerMedidas(join(CARPETA_FOTITOS, 'fotos', 'gaucho_robot_cartel_neon_paisanos_bandera.png'));
-  assert.deepEqual([ancho, alto], [928 * 2, 819 * 2]);
+  assert.deepEqual([ancho, alto], [928 * 8, 819 * 8]);
 });

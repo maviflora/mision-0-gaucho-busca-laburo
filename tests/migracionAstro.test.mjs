@@ -73,7 +73,9 @@ test('sincronizarAssets copia las fotos que usa la web y NO copia los videos', a
   // Se parte de cero para comprobar que la copia realmente se hace
   rmSync(rutaDesdeLaRaiz('public', 'assets'), { recursive: true, force: true });
   sincronizarAssets();
-  assert.ok(existsSync(rutaDesdeLaRaiz('public', 'assets', 'Gaucho', 'fotitos', 'fotos', 'gaucho_robot_cartel_neon_paisanos_bandera.png')), 'falta la foto del hero');
+  assert.ok(existsSync(rutaDesdeLaRaiz('public', 'assets', 'Gaucho', 'fotitos', 'fotos', 'gaucho_robot_cartel_neon_paisanos_bandera_web.webp')), 'falta la copia liviana de la foto del hero');
+  assert.ok(!existsSync(rutaDesdeLaRaiz('public', 'assets', 'Gaucho', 'fotitos', 'fotos', 'gaucho_robot_cartel_neon_paisanos_bandera.png')), 'el original de 62 MB queda solo en el repo: no se publica');
+  assert.ok(!existsSync(rutaDesdeLaRaiz('public', 'assets', 'Gaucho', 'fotitos', 'fotos', '_upscale')), '_upscale son intermedios del upscale (17 MB): no se publican');
   assert.ok(existsSync(rutaDesdeLaRaiz('public', 'assets', 'Gaucho', 'cvFalso', 'gaucho_bikini_cv_falso.png')), 'falta el CV falso');
   assert.ok(!existsSync(rutaDesdeLaRaiz('public', 'assets', 'Gaucho', 'videitos')), 'los videos pesan 97 MB: no se copian');
   assert.ok(!existsSync(rutaDesdeLaRaiz('public', 'assets', 'Gaucho', 'cvFalso', 'referencia_bikini_uruguay.png')), 'la referencia del CV falso no se usa en la web');

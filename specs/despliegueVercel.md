@@ -8,6 +8,7 @@ Fecha: 26/11/2026. Mavi importó el repo a Vercel y la URL daba `404 NOT_FOUND`.
 
 - Vercel detecta Astro, corre `npm run build` (que antes copia las fotos a `public/assets/` con `scripts/sincronizarAssets.mjs`) y publica `dist/`. La página sale en `/`.
 - **No hay `vercel.json`**: ya no hace falta redirigir nada (antes redirigía `/` a `/webGaucho/`).
+- El original del cartel de Paisanos (PNG de 62 MB) y `assets/Gaucho/fotitos/fotos/_upscale/` quedan solo en el repo: `scripts/sincronizarAssets.mjs` no los copia a `public/assets/`, así que `dist/` solo lleva las copias livianas (test en `tests/imagenesLivianasParaLaWeb.test.mjs` y `tests/migracionAstro.test.mjs`).
 - `.vercelignore` deja afuera lo que la web no necesita, para que el despliegue sea chico y rápido: `docs/`, `specs/`, `tests/`, `tools/`, los videos (`assets/Gaucho/videitos`, 97 MB), la foto de referencia del CV falso, las capturas sueltas de la raíz y los `.md` de instrucciones.
 - Lo que el build y la página usan **no** puede quedar ignorado: `src/`, `public/`, `scripts/`, `package.json`, `package-lock.json`, `astro.config.mjs`, `assets/Gaucho/fotitos/` y `assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`.
 - Vercel corre en Linux y distingue mayúsculas y minúsculas: las rutas de la página tienen que coincidir exactamente con los archivos.
