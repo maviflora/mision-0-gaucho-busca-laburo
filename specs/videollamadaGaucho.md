@@ -6,7 +6,9 @@ Fecha: 01/12/2026. Requisitos generales y backend: `specs/entrevistaVideollamada
 
 Reemplazar la llamada simulada de `#entrevista` por una experiencia de videollamada: el visitante deja sus datos, "entra" a una sala donde Gaucho ocupa todo el tile, y charla con él por voz o por texto durante hasta 5 minutos. La inspiración es una sala de videollamada genérica (fondo oscuro, tile centrado, barra inferior, panel lateral de mensajes); no se usan logos, nombres ni íconos de ninguna marca de terceros.
 
-## Decisión: dentro de la sección, no ruta aparte
+## Decisión: dentro de la sección, no ruta aparte (REEMPLAZADA el 06/12/2026)
+
+> Actualización: la sala se mudó a la ruta `/videollamada/` en pantalla completa; `#entrevista` quedó como invitación. Ver `specs/videollamadaPantallaCompleta.md`. Lo que sigue es el texto original.
 
 Vive en `#entrevista` (misma página). Motivos: el orden de secciones y los ids están fijados por los tests de `webGaucho.test.mjs`; no agrega una ruta ni toca `astro.config`/`package.json` (otro agente los está cambiando); y el botón "Llamame" del encabezado simplemente lleva al lobby. Si más adelante se quiere pantalla completa real, el componente se puede mover a `/entrevista` sin cambiar la lógica (todo está en `src/scripts/`).
 
@@ -50,6 +52,8 @@ Nombre, email (formato válido), empresa, puesto y consentimiento (checkbox obli
 - Accesibilidad: todo botón con `aria-label`, `aria-pressed`/`aria-expanded`, `role="status"` y `aria-live`, foco movido al cambiar de fase, Escape cierra el chat, targets de 44 px.
 
 ## Cambios sobre tests existentes
+
+> 06/12/2026: con la mudanza a `/videollamada/` se adaptaron `webGaucho.test.mjs`, `entrevistaVideollamada.test.mjs` y `entrevistaCableadoApiGaucho.test.mjs` (detalle en `specs/videollamadaPantallaCompleta.md`). Lo que sigue es el texto original.
 
 Ninguno: `webGaucho.test.mjs` sigue pidiendo "Llamame", "Ver mi CV", "Cortar", un `<form>` y el CV falso, y todos siguen en la sección. Cambió texto de pantalla: la etiqueta "Demo local, de acá no sale nada" pasó a "Videollamada de 5 minutos" porque ya no era cierta (ahora se guarda la transcripción).
 

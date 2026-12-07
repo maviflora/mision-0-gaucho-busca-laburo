@@ -16,7 +16,7 @@ Otros comandos:
 ```
 npm run build      # genera la web lista para publicar en dist/
 npm run preview    # sirve dist/ para ver cómo queda publicada
-npm test           # construye la web y corre todos los tests
+npm test           # construye la web y corre todos los tests (de a un archivo por vez: --test-concurrency=1)
 ```
 
 Antes de `dev` y de `build` se corre solo `scripts/sincronizarAssets.mjs`, que copia a `public/assets/` las fotos que usa la web (ver "Fotos" más abajo).
@@ -26,14 +26,16 @@ Antes de `dev` y de `build` se corre solo `scripts/sincronizarAssets.mjs`, que c
 ```
 src/
   pages/index.astro       arma la página con un componente por sección
+  pages/videollamada/     la sala de videollamada con Gaucho a pantalla completa (ruta /videollamada/)
   layouts/Layout.astro    <html>, <head> (título, favicon, tipografías) y <body>
   components/             BarraDeNavegacion, Hero, Perfil, MisLaburos, Comunidad, Taller,
-                          Entrevista, Contacto, Pie y EnlaceExterno
+                          Entrevista (la invitación a llamar), SalaDeVideollamada, Contacto, Pie y EnlaceExterno
   data/                   los datos de las tarjetas: laburos (con su relato), línea de tiempo, pelis y
                           juegos, arte de fans, taller, links del pie, contacto y fotos de los escenarios
   scripts/                JS del navegador: mecánicas de scroll (escenarios, tarjetas laterales, texto que
-                          se prende, galería, nav), videollamada con Gaucho (estadoLlamada, gauchoBrain, voz, entrevista) y contratación
-  styles/                global.css (la página) y videollamada.css (la sala de la entrevista)
+                          se prende, galería, nav), videollamada con Gaucho (estadoLlamada, gauchoBrain, voz, entrevista, videollamadaPagina,
+                          dispositivosDeMedios, salaDeVideollamada) y contratación
+  styles/                global.css (la página) y videollamada.css (la sala de la videollamada)
 public/                   favicon-16.png, favicon-32.png, favicon.ico, apple-touch-icon.png
 scripts/                  sincronizarAssets.mjs
 assets/                   fotos y videos originales (no se mueven: los usan docs y tools)
@@ -66,7 +68,7 @@ La sección "Entrevista" se está convirtiendo en una videollamada tipo Google M
 
 ## Fotos
 
-Los originales viven en `assets/Gaucho/` (los docs, las specs y `tools/*.py` los referencian ahí). Astro sirve lo que está en `public/`, así que `scripts/sincronizarAssets.mjs` copia a `public/assets/` **solo** `assets/Gaucho/fotitos/` y el CV falso (`assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`). Los videos (97 MB) están en el repo pero no se sirven en la web: no se copian al build y `npm run dev` los bloquea (403). `public/assets/` está en `.gitignore`: es un derivado, no se edita a mano.
+Los originales viven en `assets/Gaucho/` (los docs, las specs y `tools/*.py` los referencian ahí). Astro sirve lo que está en `public/`, así que `scripts/sincronizarAssets.mjs` copia a `public/assets/` **solo** `assets/Gaucho/fotitos/` y el CV falso (`assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`). El master de la oficina (PNG de ~62 MB) no se sirve en el hero ni en el fondo de la videollamada: el hero usa su WebP (`tools/optimizarFotoDelHero.py`) y el fondo `oficina` una copia JPEG de 1600 px (`python scripts/generarCopiasLivianas.py`, necesita Pillow; test: `tests/imagenesLivianasParaLaWeb.test.mjs`). El original (PNG de 62 MB) y `_upscale/` quedan solo en el repo: `sincronizarAssets.mjs` no los copia a `public/assets/` (la web y el despliegue sirven solo las copias livianas, también la tarjeta "La Ofi"; `public/assets` + `dist` pasaron de ~101 MB a ~25 MB). Los videos (97 MB) están en el repo pero no se sirven en la web: no se copian al build y `npm run dev` los bloquea (403). `public/assets/` está en `.gitignore`: es un derivado, no se edita a mano.
 
 En la página las fotos se piden como `/assets/Gaucho/...`.
 
@@ -105,7 +107,12 @@ node --test tests/entrevistaApiGaucho.test.mjs        # servidor: cliente de la 
 node --test tests/entrevistaCableadoApiGaucho.test.mjs # navegador: despachador de eventos del turno y cierre del turno
 node --test tests/entrevistaTurnosDeVoz.test.mjs      # navegador: grabador, reproductor de oraciones y brain
 node --test tests/eventosSse.test.mjs                 # lector de eventos SSE compartido
+node --test tests/fondosDeGaucho.test.mjs # fondos al azar de la videollamada y ojos que titilan
+node --test tests/saludoPorFondo.test.mjs # saludo propio de cada fondo y fondoId en POST /api/entrevista/iniciar
+node --test tests/videollamadaPantallaCompleta.test.mjs # ruta /videollamada/: cámara y micrófono, 2 s de Gaucho, pantalla completa, sin batería
 ```
+
+`npm test` corre con `--test-concurrency=1` porque varios tests sincronizan o borran `public/assets/`; en paralelo se pisaban y `tests/migracionAstro.test.mjs` fallaba a veces con ENOTEMPTY. Es la opción más simple y robusta (la suite tarda unos segundos más). Si corrés `node --test` a mano con muchos archivos, agregá ese flag.
 
 Los tests de la web leen la página ya construida (`dist/index.html`), el CSS desde `src/styles/global.css` y la lógica de scroll desde `src/scripts/`.
 
@@ -117,6 +124,12 @@ Los tests de la web leen la página ya construida (`dist/index.html`), el CSS de
 - **CV falso**: ya es una foto (Gaucho en bikini, `assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`). Lo que Mavi pidió para la secuencia completa (el archivo en el escritorio, los 5 segundos, la disculpa y el corte) está en `docs/notasDeMavi.md`; hoy la página solo muestra la foto al compartir pantalla.
 - **Empresas de "Mi taller"**: contactos y logos sin confirmar (la página lo avisa).
 - **Base de datos relacional (Postgres)**: próxima etapa, con su propia spec. Astro deja la puerta abierta con rutas de API y el adaptador de Vercel.
+
+## Videollamada en pantalla completa (`/videollamada/`)
+
+El botón "Llamame" de `#entrevista` es un link a la ruta `/videollamada/`; la sala ya no aparece en la página principal. La ruta tiene una pantalla previa (vista previa de la cámara, selectores de cámara y micrófono, nivel del micrófono y los datos de siempre), pasa a pantalla completa al tocar "Unirse", y a los 2 segundos Gaucho "se une". La cámara solo se muestra en la página: no se envía a ningún servidor. La ruta no carga los easter eggs, y además Gaucho no se duerme con ninguna fase de sala abierta. Spec: [`specs/videollamadaPantallaCompleta.md`](specs/videollamadaPantallaCompleta.md). Código: `src/pages/videollamada/index.astro`, `src/components/SalaDeVideollamada.astro`, `src/scripts/videollamadaPagina.js` (DOM), `dispositivosDeMedios.js` y `salaDeVideollamada.js` (puros, con tests). Gaucho aparece en uno de 4 fondos elegido al azar (`src/data/fondosDeGaucho.js`, `src/scripts/fondoDeLaSala.js`) y sus ojos titilan según escuche, piense o hable (capa `.ojos-de-gaucho`). Estado y pendientes: [`specs/contextoYFondosDeGaucho.md`](specs/contextoYFondosDeGaucho.md).
+
+La pantalla del celular no se apaga durante la llamada (Screen Wake Lock, `src/scripts/pantallaPrendida.js`, test en `tests/pantallaPrendida.test.mjs`): solo HTTPS o localhost; si el navegador no lo soporta, no pasa nada.
 
 ## Backend de la entrevista
 
@@ -140,7 +153,8 @@ Rutas nuevas: `POST /api/entrevista/turno` (recibe el audio del turno y reenvía
 
 1. **Aplicar la migración 002** (agrega columnas de turnos): `node --env-file=.env scripts/migrar.mjs`. Sin ella, las rutas de la entrevista fallan en Neon porque ahora piden esas columnas. El mismo comando aplica también la **migración 003** (`ultimo_turno_de_voz_en`): sin ella fallan los turnos de voz y el inicio de llamada con la API de Gaucho.
 2. **Cargar las variables** en `.env` y en Vercel (Production y Preview): `GAUCHO_API_URL` y `GAUCHO_API_KEY` (la clave te la pasa Sofi; **nunca** se escribe en el repo ni en el chat). Opcionales: `GAUCHO_MAX_TURNOS_POR_LLAMADA` (por defecto 8), `GAUCHO_LIMITE_DIARIO_DE_TURNOS` (por defecto 40) y `GAUCHO_SALDO_MINIMO` (por defecto 10).
-3. Cada turno de voz descuenta un turno del saldo de la API (`GET /creditos` dice cuántos quedan). Sin saldo, o si la API se cae, Gaucho entra en modo respaldo con la excusa del personaje.
+3. **Contexto de la llamada** (migración 004, columna `fondo_id`): al iniciar, el servidor le "dice" a Gaucho con quién habla y en qué fondo está (turno de contexto invisible: `src/api/contextoDeLlamada.js` -> `/tts` -> `src/api/audioWav.js` -> `/audio/converse`, respuesta descartada) y Gemini recibe el mismo texto en su prompt. **Cuesta 1 turno de saldo de Sofi por llamada** (cuenta en los topes diario y por llamada). Se apaga con la variable `GAUCHO_ENVIAR_CONTEXTO=false`; si falla, la llamada sigue sin contexto. Tests: `tests/contextoDeLlamada.test.mjs`, `tests/audioWav.test.mjs`.
+4. Cada turno de voz descuenta un turno del saldo de la API (`GET /creditos` dice cuántos quedan). Sin saldo, o si la API se cae, Gaucho entra en modo respaldo con la excusa del personaje.
 
 ## Specs
 
@@ -148,7 +162,8 @@ Rutas nuevas: `POST /api/entrevista/turno` (recibe el audio del turno y reenvía
 - Web: [`specs/webGaucho.md`](specs/webGaucho.md)
 - Despliegue: [`specs/despliegueVercel.md`](specs/despliegueVercel.md)
 - Recortes de fotos: [`specs/recortesDeAssets.md`](specs/recortesDeAssets.md)
-- Logo y favicon: [`specs/logoGaucho16bits.md`](specs/logoGaucho16bits.md)- Propuestas de "Mis laburos": [`specs/laburosPropuestas.md`](specs/laburosPropuestas.md) (guía: [`docs/designKits/propuestas/laburos/guiaDeLaburos.md`](docs/designKits/propuestas/laburos/guiaDeLaburos.md))
+- Logo y favicon: [`specs/logoGaucho16bits.md`](specs/logoGaucho16bits.md)
+- Omnibot 5402 en STL (paso 1 de la matrioshka de Gaucho): [`specs/omnibot5402Stl.md`](specs/omnibot5402Stl.md). Se regenera con `python tools/generarOmnibot5402.py` (necesita `trimesh`, `manifold3d`) y deja los STL en `exports/omnibot5402/`. Fotos de referencia en `docs/referencias3d/omnibot5402/`.- Propuestas de "Mis laburos": [`specs/laburosPropuestas.md`](specs/laburosPropuestas.md) (guía: [`docs/designKits/propuestas/laburos/guiaDeLaburos.md`](docs/designKits/propuestas/laburos/guiaDeLaburos.md))
 - Propuestas con el estilo de EVASION (3, sin figuritas; Mavi eligió la 1, "Evasión crema", y está implementada): [`specs/estiloEvasionPropuestas.md`](specs/estiloEvasionPropuestas.md) (guía: [`docs/designKits/propuestas/estiloEvasion/guiaDeEstiloEvasion.md`](docs/designKits/propuestas/estiloEvasion/guiaDeEstiloEvasion.md))
 - Figuritas de la comunidad (pausadas desde el 01/12/2026): [`specs/figuritasComunidad.md`](specs/figuritasComunidad.md)
 - Diseño 108 Supply archivado: [`docs/designKits/archivo/web108Supply/README.md`](docs/designKits/archivo/web108Supply/README.md)

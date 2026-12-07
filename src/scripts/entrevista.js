@@ -1,21 +1,24 @@
-// Videollamada con Gaucho: conecta el DOM de la sala (src/components/Entrevista.astro) con
+// Videollamada con Gaucho: conecta el DOM de la sala (src/components/SalaDeVideollamada.astro) con
 //  - la máquina de estados pura (estadoLlamada.js),
 //  - el cerebro de Gaucho que habla con el backend (gauchoBrain.js),
 //  - la voz del navegador (voz.js), que queda como respaldo,
 //  - el grabador de turnos (grabadorDeTurnos.js) y el reproductor de oraciones (reproductorDeOraciones.js),
 //    que hablan con la API de Gaucho (voz real del robot) a través de nuestras rutas /api/entrevista/turno y /voz.
 // Esta capa solo pinta y escucha eventos; las reglas viven en los módulos puros, que son los que tienen tests.
-// Spec: specs/videollamadaGaucho.md y specs/entrevistaApiGaucho.md
+// Ya no se monta solo: lo monta src/scripts/videollamadaPagina.js (ruta /videollamada/), que maneja cámara, pantalla completa
+// y selectores de dispositivos, y se engancha con este módulo mediante `integracion` (ver montarVideollamada).
+// Spec: specs/videollamadaGaucho.md, specs/entrevistaApiGaucho.md y specs/videollamadaPantallaCompleta.md
 import {
   crearEstadoInicial, reducir, hayLlamadaActiva, formatearTiempo, validarFormularioDelLobby, decidirSiHayQueEscuchar, ultimaFraseDeGaucho,
 } from './estadoLlamada.js';
 import { crearGauchoBrain } from './gauchoBrain.js';
+import { armarSaludoParaElFondo, resolverIdDelFondo } from './saludoDelFondo.js';
 import { crearVoz } from './voz.js';
 import { crearGrabadorDeTurnos, codificarWavMono16 } from './grabadorDeTurnos.js';
+import { programarEntradaDeGaucho } from './salaDeVideollamada.js';
 import { crearReproductorDeOraciones } from './reproductorDeOraciones.js';
 import { procesarEventosDelTurno, partirLetraEnOraciones, decidirCierreDelTurno, conRespaldoDeVozDelNavegador } from './despachadorDeTurno.js';
 
-const PAUSA_DE_CONEXION_EN_MS = 1200;
 const MILISEGUNDOS_POR_LETRA_AL_HABLAR_SIN_VOZ = 45;
 const AVISO_VOZ_NO_DISPONIBLE = 'Mi voz no está disponible ahora: charlamos por texto, escribime en el chat.';
 const AVISO_SIN_AUDIO_DE_GAUCHO = 'No pude traer mi voz esta vez, pero lo que digo queda escrito en el chat.';
@@ -68,23 +71,31 @@ const NOMBRES_DE_AUTOR = { visitante: 'Vos', gaucho: 'Gaucho' };
  * Arma la videollamada sobre #sala-videollamada. `brain`, `voz`, `crearGrabador` y `reproducirAudio` se pueden
  * inyectar (tests o pruebas manuales); por defecto usa el backend real (/api/entrevista/*), el micrófono y los
  * audios del navegador, y la Web Speech API como respaldo cuando la API de voz de Gaucho no está disponible.
+ *
+ * `integracion` (todo opcional) es cómo la página engancha lo que este módulo no sabe (cámara, pantalla completa):
+ *  - alUnirse(datos): síncrono, dentro del gesto del submit (pantalla completa, soltar el micrófono de la vista previa).
+ *  - microfonoInicialActivo(): si devuelve false, la llamada arranca con el micrófono silenciado.
+ *  - obtenerIdDelMicrofono(): id del micrófono que abre el grabador de turnos.
+ *  - alVolverALaPrevia(): "Volver a llamar", o falló la conexión: sale de pantalla completa y reabre la vista previa.
+ *  - alTerminarLaLlamada(): colgaron o se acabó el tiempo: apaga cámara y micrófono y sale de pantalla completa.
+ * Devuelve { reabrirMicrofono }, para cuando se cambia de micrófono en plena llamada.
  */
 export function montarVideollamada({
   documento = document,
+  integracion = {},
   brain = crearGauchoBrain(),
   voz = crearVoz({ ventana: window }),
-  crearGrabador = (opciones) => crearGrabadorDeTurnos(opciones),
+  crearGrabador = (opciones) => crearGrabadorDeTurnos({ ...opciones, obtenerIdDelMicrofono: () => integracion.obtenerIdDelMicrofono?.() ?? null }),
   reproducirAudio = reproducirAudioDelNavegador,
   desbloquearAudio = desbloquearAudioDelNavegador,
 } = {}) {
   const sala = documento.querySelector('#sala-videollamada');
-  if (!sala) return;
+  if (!sala) return {};
   const buscar = (selector) => sala.querySelector(selector) ?? documento.querySelector(selector);
 
   const elementos = {
     formularioLobby: buscar('#formulario-lobby'),
     errorDelLobby: buscar('#error-del-lobby'),
-    botonLlamar: buscar('#boton-llamar'),
     estadoLlamada: buscar('#estado-llamada'),
     estadoConexion: buscar('#estado-conexion'),
     reloj: buscar('#reloj-llamada'),
@@ -390,6 +401,7 @@ export function montarVideollamada({
     grabador.detener().catch(() => {});
     finalizacionPendiente = brain.finalizar().catch(() => {});
     olvidarComoSeHablabaEnLaLlamada();
+    integracion.alTerminarLaLlamada?.(); // apaga cámara y micrófono y sale de pantalla completa
   }
 
   /** Deja listo el estado de voz para la próxima llamada: nada sobrevive entre llamadas (A2). */
@@ -446,7 +458,11 @@ export function montarVideollamada({
       return;
     }
     desbloquearAudio(); // dentro del gesto del usuario y antes de cualquier espera: Safari/iOS no deja sonar audios si no (B6)
+    integracion.alUnirse?.(datos); // también dentro del gesto: la pantalla completa solo se concede así
     nombreDelVisitante = datos.nombre.trim();
+    // Fondo de esta llamada: montarFondoDeLaSala (videollamadaPagina.js) lo deja en tile.dataset.fondo antes de montar la sala,
+    // así que se lee del DOM sin tocar `integracion`. Un id ausente o desconocido cae al fondo por defecto.
+    const fondoId = resolverIdDelFondo(documento.querySelector('.tile-gaucho')?.dataset.fondo);
     numeroDeLlamada += 1;
     const miLlamada = numeroDeLlamada;
     // La voz de esta llamada se decide ANTES de 'conectado' (A2): así el reconocimiento del navegador no arranca
@@ -455,29 +471,31 @@ export function montarVideollamada({
     vozPorApi = true;
     grabadorActivo = false;
     despachar({ tipo: 'unirse' });
+    if (integracion.microfonoInicialActivo?.() === false) despachar({ tipo: 'alternarMicrofono' }); // lo silenciaste en la pantalla previa
+    // Estás solo en la sala y a los 2 s exactos Gaucho "se une". El reloj de los 2 s corre en paralelo al pedido al backend:
+    // Gaucho entra cuando pasaron los dos (nunca antes de los 2 s).
+    const esperaDeGaucho = new Promise((resolver) => programarEntradaDeGaucho(resolver));
     try {
-      await finalizacionPendiente; // si recién cortó otra llamada, esperar a que termine de cerrarse (si no, el servidor responde 423 contra uno mismo)
-      const { modoRespaldo: arrancaEnRespaldo } = await brain.iniciar(datos);
-      await new Promise((resolver) => setTimeout(resolver, PAUSA_DE_CONEXION_EN_MS));
+      const inicioEnElBackend = (async () => {
+        await finalizacionPendiente; // si recién cortó otra llamada, esperar a que termine de cerrarse (si no, el servidor responde 423 contra uno mismo)
+        return brain.iniciar({ ...datos, fondoId }); // solo el id del fondo: el servidor arma el contexto
+      })();
+      const [{ modoRespaldo: arrancaEnRespaldo }] = await Promise.all([inicioEnElBackend, esperaDeGaucho]);
       despachar({ tipo: 'conectado' });
       if (arrancaEnRespaldo) despachar({ tipo: 'modoRespaldo' }); // sin saldo: Gaucho entra con la excusa del personaje
       arrancarReloj();
       await prepararLaVoz(miLlamada);
       if (miLlamada !== numeroDeLlamada || !hayLlamadaActiva(estado)) return; // cortaron mientras salía el permiso del micrófono
-      gauchoDice(`Buenas, ${nombreDelVisitante}. Soy Gaucho, el Omnibot 5402. Contame qué laburo tenés en ${datos.empresa.trim()}.`);
+      gauchoDice(armarSaludoParaElFondo({ fondoId, nombre: nombreDelVisitante, empresa: datos.empresa })); // saludo propio del fondo elegido
     } catch (error) {
       elementos.errorDelLobby.textContent = error.message;
       elementos.errorDelLobby.hidden = false;
       elementos.errorDelLobby.tabIndex = -1;
       // 423 = Gaucho está en otra llamada: el lobby lo muestra como "ocupado" y no como un error de conexión.
       despachar({ tipo: 'falloConexion', mensaje: error.message, ocupado: error.status === 423 });
+      integracion.alVolverALaPrevia?.(); // sale de pantalla completa y vuelve a prender la vista previa
       elementos.errorDelLobby.focus();
     }
-  });
-
-  elementos.botonLlamar.addEventListener('click', () => {
-    sala.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    elementos.formularioLobby.querySelector('[name="nombre"]').focus({ preventScroll: true });
   });
 
   elementos.botonMicrofono.addEventListener('click', () => despachar({ tipo: 'alternarMicrofono' }));
@@ -496,6 +514,7 @@ export function montarVideollamada({
   elementos.botonVolver.addEventListener('click', () => {
     despachar({ tipo: 'volverAlLobby' });
     olvidarComoSeHablabaEnLaLlamada();
+    integracion.alVolverALaPrevia?.(); // vuelve a prender la vista previa (la cámara y el micrófono se habían apagado al colgar)
     mensajesPintados = 0;
     elementos.listaDeMensajes.replaceChildren();
     elementos.estadoLlamada.textContent = 'Antes de entrar te pido unos datos.';
@@ -519,8 +538,9 @@ export function montarVideollamada({
   }
   elementos.botonChat.addEventListener('click', () => alternarChat(elementos.panelChat.hidden));
   elementos.botonCerrarChat.addEventListener('click', () => alternarChat(false));
-  elementos.panelChat.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape') alternarChat(false);
+  // Escape cierra el chat esté donde esté el foco (dentro de la sala).
+  documento.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && !elementos.panelChat.hidden) alternarChat(false);
   });
 
   elementos.campoMensaje.addEventListener('input', pintar);
@@ -532,8 +552,23 @@ export function montarVideollamada({
     responderAlVisitante(texto, 'texto');
   });
 
-  pintar();
-}
+  /** Cambió el micrófono en plena llamada: se suelta el grabador y se vuelve a abrir con el dispositivo nuevo. */
+  async function reabrirMicrofono() {
+    if (!grabadorActivo) return;
+    const miLlamada = numeroDeLlamada;
+    escuchandoCon = null;
+    await grabador.detener();
+    try {
+      await grabador.iniciar();
+    } catch (error) {
+      if (miLlamada === numeroDeLlamada) {
+        grabadorActivo = false;
+        agregarMensaje('sistema', error.message);
+      }
+    }
+    if (miLlamada === numeroDeLlamada) actualizarEscucha();
+  }
 
-// En el navegador se monta solo; en los tests se importa `montarVideollamada` con dobles.
-if (typeof document !== 'undefined' && document.querySelector('#sala-videollamada')) montarVideollamada();
+  pintar();
+  return { reabrirMicrofono };
+}

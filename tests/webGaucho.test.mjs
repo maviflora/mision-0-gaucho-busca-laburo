@@ -149,9 +149,15 @@ test('es mobile first: sin @media max-width y con targets de 44 px', () => {
 // Contenido: portfolio laboral de Gaucho
 // ---------------------------------------------------------------------------
 test('incluye el contenido real de Gaucho', () => {
-  for (const dato of ['Omnibot', 'Paisanos', 'Hackware', 'LABITCONF', 'Wallbit', 'La Ofi', 'cvFalso']) {
+  for (const dato of ['Omnibot', 'Paisanos', 'Hackware', 'LABITCONF', 'Wallbit', 'La Ofi']) {
     assert.ok(html.includes(dato), `falta: ${dato}`);
   }
+});
+
+test('el CV falso de Gaucho (Ver mi CV) está en la sala de /videollamada/, no en la página principal', () => {
+  const rutaDeLaSala = join(RAIZ_DEL_REPO, 'dist', 'videollamada', 'index.html');
+  const sala = existsSync(rutaDeLaSala) ? readFileSync(rutaDeLaSala, 'utf8') : '';
+  assert.ok(sala.includes('cvFalso'), 'falta el CV falso en /videollamada/');
 });
 
 test('los 4 laburos muestran rol, fecha, link y el relato: problema, qué hice y cómo terminó', () => {
@@ -195,13 +201,15 @@ test('el taller muestra las 3 empresas y avisa que son ideas suyas', () => {
   assert.ok(taller.includes('Son ideas mías'));
 });
 
-test('la entrevista es simulada y la contratación se guarda en el navegador (demo; el guardado real irá con Neon)', () => {
+test('la entrevista es una invitación a /videollamada/ y la contratación se guarda en el navegador (demo; el guardado real irá con Neon)', () => {
   const entrevista = html.slice(html.indexOf('id="entrevista"'), html.indexOf('id="contacto"'));
-  for (const boton of ['Llamame', 'Ver mi CV', 'Cortar']) assert.ok(entrevista.includes(boton), `falta ${boton}`);
-  assert.match(entrevista, /<form/);
+  assert.ok(entrevista.includes('Llamame'), 'falta Llamame');
+  assert.match(entrevista, /<a[^>]*href="\/videollamada\/"[^>]*>\s*Llamame/, 'Llamame es un link a la ruta nueva');
+  assert.match(entrevista, /<form/); // el formulario de contratación
   assert.match(scripts, /gaucho-contratacion/);
   assert.match(scripts, /localStorage/);
-  assert.ok(entrevista.includes('cvFalso') || html.includes('gaucho_bikini_cv_falso'));
+  // La sala (Ver mi CV, Cortar, el CV falso) ya no está en la página principal: vive en /videollamada/.
+  for (const noDeberia of ['Ver mi CV', 'Cortar', 'sala-videollamada']) assert.ok(!entrevista.includes(noDeberia), `${noDeberia} no va en la página principal`);
 });
 
 test('abajo de todo hay "Contactame" con links reales, y un footer de 4 columnas', () => {

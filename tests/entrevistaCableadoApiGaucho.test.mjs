@@ -119,9 +119,9 @@ test('partirLetraEnOraciones corta un renglón gigante y devuelve [] si no hay l
   assert.deepEqual(partirLetraEnOraciones(undefined), []);
 });
 
-// ---------- Textos del componente (src/components/Entrevista.astro) ----------
+// ---------- Textos del componente (src/components/SalaDeVideollamada.astro; antes estaba en Entrevista.astro) ----------
 
-const componente = readFileSync(new URL('../src/components/Entrevista.astro', import.meta.url), 'utf8');
+const componente = readFileSync(new URL('../src/components/SalaDeVideollamada.astro', import.meta.url), 'utf8');
 
 test('el aviso del lobby dice que la voz se transcribe en un servidor externo y que no se guarda el audio (F1)', () => {
   const aviso = componente.match(/<label class="consentimiento">[\s\S]*?<\/label>/)?.[0] ?? '';

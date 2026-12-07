@@ -1,5 +1,7 @@
 // Interfaz GauchoBrain: el "cerebro" de Gaucho en la entrevista. Habla con el backend:
-//   POST /api/entrevista/iniciar   { nombre, email, empresa, puesto, consentimiento } -> { entrevistaId, modoRespaldo? }
+//   POST /api/entrevista/iniciar   { nombre, email, empresa, puesto, consentimiento, fondoId } -> { entrevistaId, modoRespaldo? }
+//        fondoId: id del fondo de la sala (uruguay, oficina, sierras, campera). Solo el id: el texto del contexto lo arma el
+//        servidor desde src/compartido/textosDeLosFondos.js (así no se puede inyectar texto desde el navegador).
 //   POST /api/entrevista/mensaje   { entrevistaId, texto }                            -> { respuesta, modoRespaldo }   (chat por texto, Gemini)
 //   POST /api/entrevista/turno     multipart { entrevistaId, file: WAV mono 16 kHz }  -> stream SSE de eventos          (voz, API de Gaucho)
 //        eventos: transcript, sentence, sing, tool_start, error, done y respaldo { motivo, excusa }
@@ -66,8 +68,8 @@ export function crearGauchoBrain({ fetchImpl = (...argumentos) => globalThis.fet
 
   return {
     /** Arranca la entrevista con los datos del lobby y guarda el id. */
-    async iniciar({ nombre, email, empresa, puesto, consentimiento }) {
-      const respuesta = await publicarJson('/api/entrevista/iniciar', { nombre, email, empresa, puesto, consentimiento });
+    async iniciar({ nombre, email, empresa, puesto, consentimiento, fondoId }) {
+      const respuesta = await publicarJson('/api/entrevista/iniciar', { nombre, email, empresa, puesto, consentimiento, fondoId });
       if (!respuesta?.entrevistaId) throw new ErrorDelBrain(MENSAJE_DE_ERROR_AMABLE);
       entrevistaId = respuesta.entrevistaId;
       return { modoRespaldo: Boolean(respuesta.modoRespaldo) }; // true si el servidor ya arranca a Gaucho en respaldo (sin saldo)

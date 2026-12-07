@@ -1,4 +1,4 @@
-// Tests de la videollamada con Gaucho (UI estilo sala de videollamada, dentro de #entrevista).
+// Tests de la videollamada con Gaucho (UI estilo sala de videollamada; desde el 06/12/2026 vive en /videollamada/, ver specs/videollamadaPantallaCompleta.md).
 // Spec: specs/videollamadaGaucho.md (y la sección "Videollamada con Gaucho" de specs/webGaucho.md)
 // La lógica pura (estados, formulario, brain, voz) se prueba importando los módulos con dobles de prueba;
 // el markup y el CSS se leen desde sus fuentes (no hace falta construir la web).
@@ -241,13 +241,15 @@ test('habla con speechSynthesis en es-AR y avisa al empezar y al terminar', () =
 // ---------------------------------------------------------------------------
 // Markup, accesibilidad y responsive
 // ---------------------------------------------------------------------------
-const componente = leer('src', 'components', 'Entrevista.astro');
+// La sala se mudó de Entrevista.astro (ahora solo la invitación) a SalaDeVideollamada.astro.
+const componente = leer('src', 'components', 'SalaDeVideollamada.astro');
+const invitacion = leer('src', 'components', 'Entrevista.astro');
 const cssVideollamada = leer('src', 'styles', 'videollamada.css');
 
-test('la sección Entrevista tiene la sala: tile con la foto de la campera, nombre y barra de controles', () => {
+test('la sala de videollamada tiene: tile con un fondo del catálogo, nombre y barra de controles', () => {
   assert.match(componente, /id="sala-videollamada"/);
-  assert.match(componente, /fotoDeLaVideollamada/);
-  assert.match(leer('src', 'data', 'fotosDelEscenario.js'), /fotoDeLaVideollamada\s*=\s*fotos\.campera/);
+  // Antes era una foto fija (fotoDeLaVideollamada, la campera); ahora el tile usa el catálogo de fondos (tests/fondosDeGaucho.test.mjs).
+  assert.match(componente, /fondosDeGaucho/);
   assert.match(componente, /class="nombre-participante"/);
   assert.match(componente, /id="barra-de-controles"/);
   assert.match(componente, /id="reloj-llamada"/);
@@ -258,10 +260,11 @@ test('tiene los controles: mic, cámara, subtítulos, ver mi CV, cortar, info, p
   for (const id of ['boton-microfono', 'boton-camara', 'boton-subtitulos', 'boton-compartir', 'boton-colgar', 'boton-info', 'boton-personas', 'boton-chat']) {
     assert.ok(componente.includes(`id="${id}"`), `falta el botón ${id}`);
   }
-  assert.ok(componente.includes('Ver mi CV') && componente.includes('Cortar') && componente.includes('Llamame'));
+  assert.ok(componente.includes('Ver mi CV') && componente.includes('Cortar'));
+  assert.ok(invitacion.includes('Llamame'), 'Llamame sigue en la invitación de la página principal');
 });
 
-test('el lobby tiene el formulario completo y el aviso de que se guarda la transcripción', () => {
+test('la pantalla previa tiene el formulario completo y el aviso de que se guarda la transcripción', () => {
   for (const nombre of ['nombre', 'email', 'empresa', 'puesto', 'consentimiento']) {
     assert.ok(componente.includes(`name="${nombre}"`), `falta el campo ${nombre}`);
   }
@@ -283,9 +286,8 @@ test('no usa marcas ni logos de terceros', () => {
 });
 
 test('accesibilidad: todo botón tiene aria-label y los estados se anuncian', () => {
-  // Solo la sala y el botón Llamame: el formulario "Contratame" es anterior a la videollamada y tiene texto visible.
-  const zonaDeLaVideollamada = componente.slice(componente.indexOf('id="boton-llamar"'), componente.indexOf('class="entrevista-cierre"'));
-  const botones = zonaDeLaVideollamada.match(/<button\b[^>]*>/g) ?? [];
+  // Toda la sala (el formulario "Contratame" quedó en la página principal y tiene texto visible).
+  const botones = componente.match(/<button\b[^>]*>/g) ?? [];
   assert.ok(botones.length >= 10);
   const sinNombre = botones.filter((boton) => !/aria-label=/.test(boton));
   assert.deepEqual(sinNombre, [], 'botones sin aria-label');
@@ -365,7 +367,7 @@ test('B8: ultimaFraseDeGaucho devuelve lo último que dijo Gaucho (ni lo del vis
 });
 
 test('B8: el componente tiene una región role="status" para anunciar el estado y la última frase', () => {
-  const componente = leer('src', 'components', 'Entrevista.astro');
+  const componente = leer('src', 'components', 'SalaDeVideollamada.astro');
   const region = componente.match(/<[^>]*id="anuncio-de-llamada"[^>]*>/)?.[0] ?? '';
   assert.ok(region, 'falta #anuncio-de-llamada');
   assert.match(region, /role="status"/);

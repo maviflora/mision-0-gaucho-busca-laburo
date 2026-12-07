@@ -147,6 +147,7 @@ function unirFrames(frames) {
  *  - crearContextoDeAudio: fábrica del AudioContext (en tests, un doble).
  *  - alTerminarTurno(wavBlob): se llama una vez por turno con voz. Si no se detecta voz, nunca se llama.
  *  - alEmpezarAHablar(): opcional, cuando se detecta el inicio de una frase.
+ *  - obtenerIdDelMicrofono(): opcional, id del micrófono que eligió la persona (null = el que el navegador prefiera).
  * `disponible` pasa a false si no hay micrófono o se niega el permiso; `motivoDeNoDisponible` dice por qué,
  * para que la UI avise y siga por texto (E8).
  */
@@ -155,6 +156,7 @@ export function crearGrabadorDeTurnos({
   crearContextoDeAudio = () => new (globalThis.AudioContext ?? globalThis.webkitAudioContext)(),
   alTerminarTurno = () => {},
   alEmpezarAHablar = () => {},
+  obtenerIdDelMicrofono = () => null,
   ...opciones
 } = {}) {
   const { framesDeColchon } = { ...OPCIONES_POR_DEFECTO, ...opciones };
@@ -232,7 +234,10 @@ export function crearGrabadorDeTurnos({
       const miIntento = numeroDeIntentoDeInicio;
       let flujoPedido;
       try {
-        flujoPedido = await navegador.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+        const idDelMicrofono = obtenerIdDelMicrofono();
+        const restriccionesDeAudio = { channelCount: 1, echoCancellation: true, noiseSuppression: true };
+        if (idDelMicrofono) restriccionesDeAudio.deviceId = { exact: idDelMicrofono }; // el micrófono elegido en la pantalla previa
+        flujoPedido = await navegador.mediaDevices.getUserMedia({ audio: restriccionesDeAudio });
       } catch (error) {
         // No se marca como no disponible para siempre: el visitante puede dar el permiso o enchufar un micrófono
         // y volver a llamar. Cada iniciar() vuelve a intentarlo (B5).

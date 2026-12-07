@@ -1,7 +1,8 @@
-/* Videollamada con Gaucho (sección #entrevista): sala oscura con el tile de Gaucho a pantalla completa,
-   barra de controles abajo y panel de chat. Mobile first; todos los colores salen de los tokens de global.css.
-   Los estados los maneja src/scripts/entrevista.js con data-fase y data-subestado en #sala-videollamada.
-   Spec: specs/videollamadaGaucho.md */
+/* Videollamada con Gaucho (ruta /videollamada/): pantalla completa oscura con pantalla previa, tile grande de Gaucho,
+   tile chico de la persona abajo a la derecha, barra inferior redondeada y panel de chat. Mobile first; todos los
+   colores salen de los tokens de global.css. Los estados los maneja src/scripts/entrevista.js con data-fase y
+   data-subestado en #sala-videollamada, y src/scripts/videollamadaPagina.js con data-camara (encendida / apagada).
+   Specs: specs/videollamadaPantallaCompleta.md y specs/videollamadaGaucho.md */
 
 /* Texto solo para lectores de pantalla: no se ve, pero se anuncia (región del estado de la llamada, B8) */
 .solo-lector {
@@ -13,28 +14,77 @@
   white-space: nowrap;
 }
 
-/* ---------- La sala ---------- */
-.sala {
-  position: relative;
-  height: 88svh;
-  min-height: 560px;
-  margin: 0 12px;
-  overflow: hidden;
-  border-radius: var(--radio);
-  background: var(--gaucho-taller);
-  color: var(--gaucho-crema-tomy);
+/* ---------- La página: ocupa toda la ventana (aunque el navegador no conceda la pantalla completa real) ---------- */
+.contenedor-de-videollamada { margin: 0; padding: 0; }
+.pagina-videollamada {
+  position: fixed; inset: 0; width: 100dvw; height: 100svh; overflow: hidden;
+  background: var(--gaucho-taller); color: var(--gaucho-crema-tomy);
 }
-.escenario-sala { position: absolute; inset: 0 0 72px; }
-.tile-gaucho, .tile-cv { position: absolute; inset: 0; overflow: hidden; background: var(--gaucho-azul-omnibot); }
+.sala { position: relative; width: 100%; height: 100%; }
+.sala [hidden] { display: none; }
+
+/* ---------- Pantalla previa (fase lobby): vista previa de la cámara y formulario ---------- */
+.previa {
+  position: absolute; inset: 0; display: none; align-content: start; gap: 16px; padding: 16px; overflow-y: auto;
+}
+.sala[data-fase="lobby"] .previa { display: grid; }
+.previa-medios { display: grid; gap: 12px; width: min(100%, 640px); margin-inline: auto; }
+.marco-de-video, .tile-usuario { position: relative; overflow: hidden; border-radius: var(--radio); background: var(--gaucho-azul-tinta); }
+.marco-de-video { aspect-ratio: 4 / 3; }
+/* El video de la persona va espejado (como un espejo) */
+/* Las imágenes decorativas no se arrastran ni se seleccionan (evita la miniatura fantasma al hacer clic y arrastrar) */
+.sala img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.video-del-usuario { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+/* Con la cámara apagada (o sin cámara) se ve un avatar con la inicial en lugar del video */
+.avatar-inicial {
+  position: absolute; inset: 0; display: none; place-items: center;
+  background: var(--gaucho-azul-tinta);
+}
+.avatar-inicial span {
+  display: grid; place-items: center; width: clamp(56px, 28%, 120px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--gaucho-celeste); color: var(--gaucho-taller); font-size: 32px; font-weight: 600;
+}
+.sala:not([data-camara="encendida"]) .avatar-inicial { display: grid; }
+.sala:not([data-camara="encendida"]) .video-del-usuario { visibility: hidden; }
+.controles-previa { position: absolute; left: 50%; bottom: 12px; z-index: 2; display: flex; gap: 12px; transform: translateX(-50%); }
+.nivel { height: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--gaucho-crema-tomy) 18%, var(--gaucho-taller)); }
+.nivel-barra { display: block; width: 100%; height: 100%; background: var(--gaucho-celeste); transform-origin: left; transform: scaleX(var(--nivel, 0)); }
+.selectores { display: grid; gap: 8px; }
+.selectores label, .menu-dispositivos label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
+.selectores select, .menu-dispositivos select {
+  min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--borde);
+  background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy);
+}
+.aviso-de-medios { font-size: 14px; color: var(--gaucho-crema-sucio); }
+.enlace-volver { display: grid; place-items: center; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: underline; }
+
+/* ---------- El escenario: tiles redondeados, con lugar arriba para el reloj y abajo para la barra ---------- */
+.escenario-sala { position: absolute; inset: 56px 12px 128px; display: none; }
+.sala:not([data-fase="lobby"]) .escenario-sala { display: block; }
+.tile-gaucho, .tile-cv { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radio); background: var(--gaucho-azul-omnibot); }
+/* Encuadre de la foto de Gaucho: los ojos quedan arriba (20-30% desde el borde), así que con cover se ancla a 25% de alto
+   y un tile apaisado recorta de abajo, no la cara. Se puede sobreescribir por fondo con --encuadre-del-fondo. */
+.tile-gaucho { --encuadre-del-fondo: center 25%; } /* fondoDeLaSala.js lo pisa con el encuadre del fondo elegido */
+.tile-gaucho img, .tile-cv img { width: 100%; height: 100%; object-fit: cover; }
+.tile-gaucho img { object-position: var(--encuadre-del-fondo, center 25%); }
 .tile-cv { z-index: 2; }
 .tile-cv img { object-fit: contain; background: var(--gaucho-crema-tomy); }
 .tile-cv[hidden] { display: none; }
+/* Gaucho solo aparece cuando "se une" (a los 2 s de entrar); antes y después la sala no lo muestra */
+.sala:not([data-fase="enLlamada"]):not([data-fase="modoRespaldo"]) .tile-gaucho { display: none; }
 .nombre-participante {
-  position: absolute; left: 16px; bottom: 16px; z-index: 1;
+  position: absolute; left: 12px; bottom: 12px; z-index: 1;
   padding: 6px 12px; border-radius: 8px;
   background: color-mix(in srgb, var(--gaucho-taller) 55%, transparent);
   font-size: 14px; font-weight: 500;
 }
+
+/* Tu tile: mientras estás solo ocupa la sala; cuando Gaucho se une pasa a la esquina inferior derecha */
+.tile-usuario { position: absolute; z-index: 3; right: 0; bottom: 0; width: 112px; aspect-ratio: 3 / 4; border: 2px solid var(--gaucho-taller); }
+.tile-usuario .nombre-participante { left: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px 8px; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.sala[data-fase="conectando"] .tile-usuario { inset: 0; width: auto; aspect-ratio: auto; border: 0; }
+.sala[data-fase="conectando"] .tile-usuario .nombre-participante { left: 12px; bottom: 12px; max-width: none; padding: 6px 12px; font-size: 14px; }
+.sala[data-fase="terminada"] .tile-usuario { display: none; }
 
 /* Anillo que pulsa cuando Gaucho habla (y respira despacio cuando piensa) */
 .anillo-voz {
@@ -51,9 +101,24 @@
   50% { transform: translate(-50%, -50%) scale(1.08); }
 }
 
+/* Ojos de Gaucho: dos luces (una por ojo) sobre los LEDs reales de la foto. fondoDeLaSala.js las ubica (left, top y
+   width) según el fondo y el recorte del tile. No dibujan ojos nuevos. Cada luz tiene dos capas:
+   - ::before: halo rojo siempre prendido (los ojos quedan encendidos y brillando).
+   - ::after: disco oscuro que tapa el LED de la foto. Parpadear es APAGAR el LED un instante: un resplandor no puede
+     apagarlo (el LED de la foto ya está al máximo), por eso el parpadeo es este disco que aparece y desaparece. */
+.ojos-de-gaucho { position: absolute; inset: 0; pointer-events: none; }
+.sala:not([data-fase="enLlamada"]):not([data-fase="modoRespaldo"]) .ojos-de-gaucho { display: none; }
+.luz-del-ojo { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.luz-del-ojo::before, .luz-del-ojo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.luz-del-ojo::before { background: radial-gradient(circle, var(--gaucho-rojo-glow) 0%, var(--gaucho-rojo-ojos) 35%, transparent 70%); opacity: 0.55; }
+.luz-del-ojo::after { background: radial-gradient(circle, var(--gaucho-taller) 0 68%, transparent 82%); opacity: 0; }
+/* Lo único que se sabe del Gaucho real: sus ojos parpadean cuando está pensando. Escuchando y hablando quedan prendidos y fijos. */
+.sala[data-subestado="pensando"] .luz-del-ojo::after { animation: titilar-pensando 1.2s ease-in-out infinite; }
+@keyframes titilar-pensando { 0%, 40% { opacity: 0; } 50%, 85% { opacity: 0.9; } 100% { opacity: 0; } } /* prendido, se apaga un rato y vuelve */
+
 /* Subtítulos (CC) y aviso de tiempo */
 .subtitulos {
-  position: absolute; left: 50%; bottom: 64px; z-index: 1; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 56px; z-index: 1; transform: translateX(-50%);
   max-width: min(90%, 640px); padding: 8px 14px; border-radius: 8px; text-align: center;
   background: color-mix(in srgb, var(--gaucho-taller) 78%, transparent); font-size: 16px;
 }
@@ -70,25 +135,24 @@
   background: var(--gaucho-taller); color: var(--gaucho-sol); font-size: 14px; font-weight: 600;
 }
 
-/* ---------- Capas según la fase: lobby, conectando y terminada tapan el tile con un velo ---------- */
-.capa {
-  position: absolute; inset: 0; z-index: 4; display: none; place-items: center; padding: 16px; overflow-y: auto;
-  background: color-mix(in srgb, var(--gaucho-taller) 72%, transparent);
-  backdrop-filter: blur(6px);
-}
-.sala[data-fase="lobby"] .capa-lobby,
+/* ---------- Capas según la fase: conectando es un mensaje abajo; terminada tapa todo con un velo ---------- */
+.capa { position: absolute; inset: 0; z-index: 4; display: none; place-items: center; padding: 16px; overflow-y: auto; }
+.capa-terminada { background: color-mix(in srgb, var(--gaucho-taller) 72%, transparent); backdrop-filter: blur(6px); }
+.capa-conectando { place-items: start center; pointer-events: none; }
 .sala[data-fase="conectando"] .capa-conectando,
 .sala[data-fase="terminada"] .capa-terminada { display: grid; }
 .tarjeta-sala {
-  display: grid; gap: 12px; width: min(100%, 420px); padding: 24px; border-radius: var(--radio);
+  display: grid; gap: 12px; width: min(100%, 420px); margin-inline: auto; padding: 24px; border-radius: var(--radio);
   background: var(--gaucho-crema-tomy); color: var(--gaucho-taller);
 }
-.tarjeta-sala h3 { font-size: 20px; font-weight: 600; }
+.previa .tarjeta-sala { align-self: start; }
+.tarjeta-sala h1, .tarjeta-sala h2 { font-size: 20px; font-weight: 600; }
 .tarjeta-sala label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
 .tarjeta-sala input:not([type="checkbox"]) {
   min-height: 44px; padding: 0 14px; border-radius: 12px;
   border: 1px solid var(--borde); background: var(--fondo);
 }
+.tarjeta-sala .boton-lleno { background: var(--gaucho-taller); color: var(--gaucho-crema-tomy); border-color: var(--gaucho-taller); }
 .consentimiento { grid-template-columns: 24px 1fr; align-items: start; gap: 10px; font-weight: 400; line-height: 1.4; }
 .consentimiento input { width: 24px; height: 24px; margin: 0; }
 .error-campo, .error-general { min-height: 0; font-size: 13px; font-weight: 500; color: var(--gaucho-taller); }
@@ -96,47 +160,72 @@
 .error-campo:empty::before { content: none; }
 .error-general { padding: 10px 12px; border-radius: 12px; background: var(--gaucho-sol); }
 .error-general[hidden] { display: none; }
-.mensaje-grande { font-size: 24px; font-weight: 500; text-align: center; }
-
-/* ---------- Barra inferior: hora | sala, controles al centro, info a la derecha ---------- */
-.barra-de-controles {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: 72px;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px;
-  background: var(--gaucho-taller);
+.mensaje-grande {
+  padding: 10px 18px; border-radius: 999px; font-size: 18px; font-weight: 500; text-align: center;
+  background: color-mix(in srgb, var(--gaucho-taller) 70%, transparent);
 }
-.barra-izquierda { display: none; align-items: center; gap: 10px; font-size: 14px; }
-.barra-centro, .barra-derecha { display: flex; align-items: center; gap: 8px; }
-.barra-centro { flex: 1; justify-content: center; }
-.barra-derecha { display: none; }
+
+/* ---------- Arriba: reloj y nombre de la sala a la izquierda, personas a la derecha ---------- */
+.encabezado-de-sala, .boton-personas { display: none; position: absolute; z-index: 5; top: 8px; }
+.sala:not([data-fase="lobby"]) .encabezado-de-sala { display: flex; }
+.sala:not([data-fase="lobby"]) .boton-personas { display: inline-flex; }
+/* Margen respecto de los bordes y de las zonas seguras (notch, barras del sistema) */
+.encabezado-de-sala { left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px)); align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
+.boton-personas { right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px)); top: max(8px, calc(env(safe-area-inset-top, 0px) + 4px)); }
 .separador { opacity: 0.5; }
-.boton-icono {
+
+/* ---------- Barra inferior: píldora redondeada y centrada; chat e info a la derecha ---------- */
+.barra-de-controles {
+  position: absolute; left: 0; right: 0; bottom: 12px; z-index: 5;
+  display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; pointer-events: none;
+}
+.sala[data-fase="conectando"] .barra-de-controles,
+.sala[data-fase="enLlamada"] .barra-de-controles,
+.sala[data-fase="modoRespaldo"] .barra-de-controles { display: flex; }
+.barra-centro, .barra-derecha {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--gaucho-crema-tomy) 10%, var(--gaucho-taller)); pointer-events: auto;
+}
+.grupo-con-flecha { display: flex; align-items: center; gap: 2px; }
+.boton-icono, .boton-flecha {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px;
   background: color-mix(in srgb, var(--gaucho-crema-tomy) 14%, var(--gaucho-taller)); color: var(--gaucho-crema-tomy);
 }
-.boton-icono:not(:disabled):hover { background: color-mix(in srgb, var(--gaucho-crema-tomy) 26%, var(--gaucho-taller)); }
+.boton-flecha { background: transparent; }
+.boton-icono:not(:disabled):hover, .boton-flecha:hover { background: color-mix(in srgb, var(--gaucho-crema-tomy) 26%, var(--gaucho-taller)); }
 .boton-icono[aria-pressed="true"] { background: var(--gaucho-celeste); color: var(--gaucho-taller); }
 .boton-icono:disabled { opacity: 0.4; cursor: not-allowed; }
+/* Micrófono y cámara: la rayita aparece y el botón se pinta de rojo cuando están apagados (aria-pressed="true") */
+.boton-icono svg + svg { display: none; position: absolute; }
+#boton-microfono[aria-pressed="true"], #boton-camara[aria-pressed="true"],
+#boton-microfono-previa[aria-pressed="true"], #boton-camara-previa[aria-pressed="true"] { background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); }
+#boton-microfono[aria-pressed="true"] svg + svg, #boton-camara[aria-pressed="true"] svg + svg,
+#boton-microfono-previa[aria-pressed="true"] svg + svg, #boton-camara-previa[aria-pressed="true"] svg + svg { display: block; }
 .boton-cortar { min-width: 60px; background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); }
 .boton-cortar:not(:disabled):hover { background: var(--gaucho-rojo-glow); }
 .icono-texto { font-size: 13px; font-weight: 700; }
-.contador { position: absolute; top: 2px; right: 0; padding: 0 5px; border-radius: 999px; background: var(--gaucho-sol); color: var(--gaucho-taller); font-size: 11px; font-weight: 700; }
-.sala:focus-within :focus-visible, .sala :focus-visible { outline: 2px solid var(--gaucho-celeste); outline-offset: 3px; }
-/* Fuera de la llamada los controles no hacen nada: se ven apagados */
-.sala:not([data-fase="enLlamada"]):not([data-fase="modoRespaldo"]) .barra-centro { opacity: 0.45; }
+.contador { position: absolute; top: 4px; right: 4px; min-width: 16px; text-align: center; padding: 0 5px; border-radius: 999px; background: var(--gaucho-sol); color: var(--gaucho-taller); font-size: 11px; font-weight: 700; }
+.sala :focus-visible { outline: 2px solid var(--gaucho-celeste); outline-offset: 3px; }
+/* Mientras estás solo los controles no hacen nada de la llamada: se ven apagados */
+.sala:not([data-fase="enLlamada"]):not([data-fase="modoRespaldo"]) .barra-centro .boton-icono:disabled { opacity: 0.4; }
 .detalles-llamada {
-  position: absolute; left: 12px; right: 12px; bottom: 84px; z-index: 6; padding: 12px 16px; border-radius: 12px;
+  position: absolute; left: 12px; right: 12px; bottom: 136px; z-index: 6; padding: 12px 16px; border-radius: 12px;
   background: var(--gaucho-crema-tomy); color: var(--gaucho-taller); font-size: 14px;
+}
+.menu-dispositivos {
+  position: absolute; left: 50%; bottom: 140px; z-index: 8; width: min(90%, 320px); transform: translateX(-50%);
+  padding: 12px; border-radius: var(--radio); background: var(--gaucho-azul-omnibot); color: var(--gaucho-crema-tomy);
 }
 
 /* ---------- Panel de chat: en celu es una hoja que cubre la sala ---------- */
 .panel-chat {
-  position: fixed; inset: 12px 12px 88px; z-index: 40; display: flex; flex-direction: column; gap: 12px;
+  position: fixed; inset: 12px 12px 136px; z-index: 40; display: flex; flex-direction: column; gap: 12px;
   padding: 16px; border-radius: var(--radio); background: var(--gaucho-crema-tomy); color: var(--gaucho-taller);
 }
 .panel-chat[hidden] { display: none; }
 .panel-chat header { display: flex; align-items: center; justify-content: space-between; }
-.panel-chat h3 { font-size: 18px; font-weight: 600; }
+.panel-chat h2 { font-size: 18px; font-weight: 600; }
 .panel-chat .boton-icono { background: var(--superficie); color: var(--gaucho-taller); }
 .aviso-chat { padding: 10px 12px; border-radius: 12px; background: var(--superficie); font-size: 13px; color: var(--tenue); }
 .lista-mensajes { flex: 1; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
@@ -149,23 +238,26 @@
 .enviar-mensaje input:focus-visible { outline: none; }
 .enviar-mensaje .boton-icono:not(:disabled) { background: var(--gaucho-taller); color: var(--gaucho-crema-tomy); }
 
-/* ---------- Desde 760 px: barra completa y chat como panel lateral dentro de la sala ---------- */
+/* ---------- Desde 760 px: previa en dos columnas, barra de una fila, chat como panel lateral ---------- */
 @media (min-width: 760px) {
-  .sala { height: min(78svh, 720px); margin: 0 48px; }
-  .barra-de-controles { padding: 0 24px; }
-  .barra-izquierda, .barra-derecha { display: flex; flex: 1; }
-  .barra-derecha { justify-content: flex-end; }
-  .barra-centro { flex: 0 0 auto; gap: 12px; }
-  .panel-chat { position: absolute; inset: 12px 12px 84px auto; width: 360px; z-index: 6; }
+  .previa { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-content: center; align-items: center; gap: 32px; padding: 32px 48px; }
+  .previa-medios { width: 100%; }
+  .marco-de-video { aspect-ratio: 16 / 10; }
+  .escenario-sala { inset: 64px 24px 96px; }
+  .tile-usuario { width: 220px; aspect-ratio: 16 / 10; }
+  .barra-de-controles { bottom: 16px; flex-wrap: nowrap; }
+  .barra-derecha { position: absolute; right: 24px; bottom: 0; }
+  .encabezado-de-sala { left: max(24px, calc(env(safe-area-inset-left, 0px) + 12px)); top: max(12px, calc(env(safe-area-inset-top, 0px) + 4px)); }
+  .boton-personas { right: max(24px, calc(env(safe-area-inset-right, 0px) + 12px)); top: max(12px, calc(env(safe-area-inset-top, 0px) + 4px)); }
+  .panel-chat { position: absolute; inset: 64px 24px 96px auto; width: 360px; z-index: 6; }
+  .detalles-llamada { left: auto; right: 24px; bottom: 96px; width: 320px; }
+  .menu-dispositivos { bottom: 96px; }
   .nombre-participante { left: 24px; bottom: 24px; }
-}
-
-@media (min-width: 1024px) {
-  .sala { margin: 0 80px; }
 }
 
 /* Sin movimiento: el anillo no late, solo se prende */
 @media (prefers-reduced-motion: reduce) {
   .sala .anillo-voz { animation: none; }
+  .sala .luz-del-ojo::after { animation: none; opacity: 0; } /* los ojos quedan prendidos y fijos: nunca se apagan */
   .sala[data-subestado="hablando"] .anillo-voz { transform: translate(-50%, -50%) scale(1); }
 }

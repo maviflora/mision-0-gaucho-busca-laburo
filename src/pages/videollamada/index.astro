@@ -1,0 +1,15 @@
+---
+// Ruta /videollamada/: la sala de videollamada con Gaucho a pantalla completa, sin barra de navegación.
+// No carga los easter eggs (ni la pantalla de "sin batería"): con la videollamada abierta Gaucho nunca se duerme.
+// Spec: specs/videollamadaPantallaCompleta.md
+import Layout from '../../layouts/Layout.astro';
+import SalaDeVideollamada from '../../components/SalaDeVideollamada.astro';
+---
+<Layout
+  titulo="Videollamada con Gaucho"
+  descripcion="Videollamada de hasta 5 minutos con Gaucho, el Omnibot 5402: elegí tu cámara y tu micrófono y charlamos."
+>
+  <main class="contenedor-de-videollamada">
+    <SalaDeVideollamada />
+  </main>
+</Layout>
