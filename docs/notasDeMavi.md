@@ -145,6 +145,7 @@ PENDIENTE DEL BRIEF (28/11/2026)
 | Pasar las tarjetas estáticas a estilo menú de DVD 2000s, onda Shrek 2 (idea de Dieguito)               | ❌ Pendiente.                                                  | ☐       |
 | Carrusel lateral para los laburos que quiere Gaucho                                                    | ❌ Pendiente.                                                  | ☐       |
 | Base de datos con toda la info de Gaucho + API de Gemini para el flujo de la entrevista (idea de Jeza) | ❌ Pendiente. Va en Neon, ver la fila del back.                | ☐       |
+| LIMITACIÓN: Gaucho solo puede tener una llamada a la vez (la API de voz tiene una sola memoria global) | ⚠️ Limitación conocida. Si está ocupado, se avisa con un mensaje amable. | ☐       |
 
 
 ---
