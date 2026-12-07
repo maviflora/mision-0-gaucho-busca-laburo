@@ -78,3 +78,34 @@ test('crearEntrevista sin exigirGauchoLibreDesde sigue funcionando como antes (d
   assert.equal(id, 'e1');
   assert.equal(sql.consultas.length, 2);
 });
+
+// --- Migración 004: fondo de la videollamada guardado en la entrevista ---
+
+test('crearEntrevista guarda el fondoId (con y sin exigirGauchoLibreDesde)', async () => {
+  const sqlAtomico = crearSqlFalso([{ id: 'nueva' }]);
+  await crearBaseDeDatosNeon('url-falsa', sqlAtomico).crearEntrevista({ contratante, inicio: instante, exigirGauchoLibreDesde: instante, fondoId: 'sierras' });
+  assert.match(sqlAtomico.consultas[0].texto, /INSERT INTO entrevistas \(contratante_id, inicio, fondo_id\)/);
+  assert.equal(sqlAtomico.consultas[0].parametros.at(-1), 'sierras');
+
+  const sqlSimple = crearSqlFalso([{ id: 'c1' }], [{ id: 'e1' }]);
+  await crearBaseDeDatosNeon('url-falsa', sqlSimple).crearEntrevista({ contratante, inicio: instante, fondoId: 'campera' });
+  assert.match(sqlSimple.consultas[1].texto, /fondo_id/);
+  assert.equal(sqlSimple.consultas[1].parametros.at(-1), 'campera');
+});
+
+test('crearEntrevista sin fondoId usa el fondo por defecto', async () => {
+  const sql = crearSqlFalso([{ id: 'c1' }], [{ id: 'e1' }]);
+  await crearBaseDeDatosNeon('url-falsa', sql).crearEntrevista({ contratante, inicio: instante });
+  assert.equal(sql.consultas[1].parametros.at(-1), 'oficina');
+});
+
+test('obtenerEntrevista devuelve el fondoId (las filas viejas sin fondo caen al de por defecto)', async () => {
+  const idValido = '123e4567-e89b-12d3-a456-426614174000';
+  const fila = { id: idValido, inicio: instante, fin: null, modo_respaldo: false, turnos_de_voz: 0, nombre: 'Ana', email: 'a@b.co', empresa: 'E', puesto: 'P', consentimiento: true };
+  const conFondo = await crearBaseDeDatosNeon('url-falsa', crearSqlFalso([{ ...fila, fondo_id: 'uruguay' }])).obtenerEntrevista(idValido);
+  assert.equal(conFondo.fondoId, 'uruguay');
+  const sql = crearSqlFalso([fila]);
+  const sinFondo = await crearBaseDeDatosNeon('url-falsa', sql).obtenerEntrevista(idValido);
+  assert.equal(sinFondo.fondoId, 'oficina');
+  assert.match(sql.consultas[0].texto, /e\.fondo_id/);
+});

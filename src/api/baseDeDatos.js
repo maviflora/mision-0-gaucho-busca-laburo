@@ -1,6 +1,7 @@
 // Acceso a Postgres (Neon) para la entrevista. Misma interfaz que el doble de prueba de tests/entrevistaApi.test.mjs.
 // Usa el driver HTTP serverless de Neon: no mantiene conexiones abiertas, ideal para funciones de Vercel.
 import { neon } from '@neondatabase/serverless';
+import { ID_DEL_FONDO_POR_DEFECTO } from '../compartido/textosDeLosFondos.js';
 
 const FORMATO_DE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -20,8 +21,9 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos, sql = neon(urlDeBaseDeDat
      * Con `exigirGauchoLibreDesde` (una fecha) todo pasa en UNA sentencia que solo inserta si ninguna otra llamada
      * abierta y fuera de respaldo usó la voz desde esa fecha: así "una llamada a la vez" lo decide la base y no la
      * memoria de cada instancia. Si Gaucho está ocupado no se inserta nada y devuelve null.
+     * `fondoId` es el fondo de videollamada ya validado (columna fondo_id de la migración 004).
      */
-    async crearEntrevista({ contratante, inicio, exigirGauchoLibreDesde = null }) {
+    async crearEntrevista({ contratante, inicio, exigirGauchoLibreDesde = null, fondoId = ID_DEL_FONDO_POR_DEFECTO }) {
       if (exigirGauchoLibreDesde) {
         const [entrevistaNueva] = await sql.query(
           `WITH gaucho_libre AS (
@@ -35,12 +37,12 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos, sql = neon(urlDeBaseDeDat
              SELECT $1, $2, $3, $4, $5 FROM gaucho_libre WHERE esta_libre
              RETURNING id
            )
-           INSERT INTO entrevistas (contratante_id, inicio)
-           SELECT id, $7::timestamptz FROM contratante_nuevo
+           INSERT INTO entrevistas (contratante_id, inicio, fondo_id)
+           SELECT id, $7::timestamptz, $8 FROM contratante_nuevo
            RETURNING id`,
           [
             contratante.nombre, contratante.email, contratante.empresa, contratante.puesto, contratante.consentimiento,
-            exigirGauchoLibreDesde.toISOString(), inicio.toISOString(),
+            exigirGauchoLibreDesde.toISOString(), inicio.toISOString(), fondoId,
           ],
         );
         return entrevistaNueva?.id ?? null;
@@ -50,8 +52,8 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos, sql = neon(urlDeBaseDeDat
         [contratante.nombre, contratante.email, contratante.empresa, contratante.puesto, contratante.consentimiento],
       );
       const [entrevista] = await sql.query(
-        'INSERT INTO entrevistas (contratante_id, inicio) VALUES ($1, $2) RETURNING id',
-        [contratanteGuardado.id, inicio.toISOString()],
+        'INSERT INTO entrevistas (contratante_id, inicio, fondo_id) VALUES ($1, $2, $3) RETURNING id',
+        [contratanteGuardado.id, inicio.toISOString(), fondoId],
       );
       return entrevista.id;
     },
@@ -61,7 +63,7 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos, sql = neon(urlDeBaseDeDat
       // Un id con formato inválido haría fallar a Postgres: se trata como "no existe".
       if (!FORMATO_DE_UUID.test(entrevistaId)) return null;
       const [fila] = await sql.query(
-        `SELECT e.id, e.inicio, e.fin, e.modo_respaldo, e.turnos_de_voz,
+        `SELECT e.id, e.inicio, e.fin, e.modo_respaldo, e.turnos_de_voz, e.fondo_id,
                 c.nombre, c.email, c.empresa, c.puesto, c.consentimiento
            FROM entrevistas e JOIN contratantes c ON c.id = e.contratante_id
           WHERE e.id = $1`,
@@ -74,6 +76,7 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos, sql = neon(urlDeBaseDeDat
         fin: fila.fin,
         modoRespaldo: fila.modo_respaldo,
         turnosDeVoz: fila.turnos_de_voz ?? 0,
+        fondoId: fila.fondo_id ?? ID_DEL_FONDO_POR_DEFECTO,
         contratante: {
           nombre: fila.nombre,
           email: fila.email,

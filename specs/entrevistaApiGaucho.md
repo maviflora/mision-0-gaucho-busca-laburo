@@ -249,3 +249,7 @@ Archivo: `db/migraciones/003_turnos_atomicos.sql` (idempotente). **Escrita, test
 
 ### Pendientes que no son código
 Aplicar la migración 002 a Neon (`node --env-file=.env scripts/migrar.mjs`) con el OK de Mavi, commitear sin `exports/`, cargar `GAUCHO_API_URL` y `GAUCHO_API_KEY` cuando Sofi las pase, prueba real de la fase 4, y las preguntas S1 a S6 a Sofi.
+
+## Contexto de la llamada y fondo (06/12/2026)
+
+Implementado (detalle en `specs/contextoYFondosDeGaucho.md`, C1 a C3, T2 y F2). Como la API de Sofi no acepta contexto, `iniciar` hace un **turno de contexto invisible**: texto de `construirContextoDeLlamada` -> `/tts` -> `convertirWavAMono16k` -> `/audio/converse`, con la respuesta descartada. **Cuesta 1 turno de voz** (suma al tope diario y al de la llamada y Sofi lo descuenta del saldo real). Se apaga con la variable de entorno `GAUCHO_ENVIAR_CONTEXTO=false`. Nunca bloquea `iniciar`: si algo falla (incluido el 402) se anota en el log sin datos personales y la llamada sigue sin contexto. Migración 004: `entrevistas.fondo_id`.

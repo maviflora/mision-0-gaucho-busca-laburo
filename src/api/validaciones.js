@@ -1,6 +1,7 @@
 // Validación y normalización del input de la API de la entrevista.
 // Cada función devuelve el dato limpio o lanza un ErrorDeApi 400 (definido en errorDeApi.js).
 import { ErrorDeApi } from './errorDeApi.js';
+import { ID_DEL_FONDO_POR_DEFECTO, TEXTOS_DE_LOS_FONDOS } from '../compartido/textosDeLosFondos.js';
 
 export const LARGO_MAXIMO = {
   nombre: 80,
@@ -43,6 +44,17 @@ export function validarDatosDeContratante(datos) {
     puesto: leerTextoObligatorio(datos.puesto, 'puesto', LARGO_MAXIMO.puesto),
     consentimiento: true,
   };
+}
+
+/**
+ * Normaliza el fondo de videollamada que mandó el navegador (F2). Es opcional y NUNCA es error: si falta, no es texto
+ * o no está en el catálogo (src/compartido/textosDeLosFondos.js), se usa el fondo por defecto.
+ */
+export function validarFondoId(fondoId) {
+  if (typeof fondoId !== 'string') return ID_DEL_FONDO_POR_DEFECTO;
+  const idNormalizado = fondoId.trim().toLowerCase();
+  // hasOwn evita que "__proto__" o "constructor" pasen por ser propiedades heredadas del objeto.
+  return Object.hasOwn(TEXTOS_DE_LOS_FONDOS, idNormalizado) ? idNormalizado : ID_DEL_FONDO_POR_DEFECTO;
 }
 
 /** Valida el id de una entrevista (texto no vacío y de largo razonable). */

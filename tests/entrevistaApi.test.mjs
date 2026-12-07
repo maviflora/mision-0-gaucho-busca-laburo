@@ -21,9 +21,9 @@ function crearBaseFalsa() {
   const datos = { contratantes: [], entrevistas: [], mensajes: [], ofertas: [], usoDiario: {} };
   return {
     datos,
-    async crearEntrevista({ contratante, inicio }) {
+    async crearEntrevista({ contratante, inicio, fondoId = 'oficina' }) {
       datos.contratantes.push({ ...contratante });
-      const entrevista = { id: `e${datos.entrevistas.length + 1}`, contratante: { ...contratante }, inicio, fin: null, modoRespaldo: false };
+      const entrevista = { id: `e${datos.entrevistas.length + 1}`, contratante: { ...contratante }, fondoId, inicio, fin: null, modoRespaldo: false };
       datos.entrevistas.push(entrevista);
       return entrevista.id;
     },
@@ -177,7 +177,9 @@ test('flujo iniciar -> mensaje -> finalizar guarda todo y extrae la oferta', asy
     [['contratante', 1], ['gaucho', 2]],
   );
   // Gemini recibió el prompt del personaje y el historial.
-  assert.equal(gemini.llamadas[0].instruccionDeSistema, 'PROMPT-GAUCHO-DE-PRUEBA');
+  // C3: el prompt de Gaucho lleva al final el contexto de la llamada (nombre, empresa, puesto y fondo).
+  assert.ok(gemini.llamadas[0].instruccionDeSistema.startsWith('PROMPT-GAUCHO-DE-PRUEBA'));
+  assert.match(gemini.llamadas[0].instruccionDeSistema, /Ana Reclutadora/);
   assert.equal(gemini.llamadas[0].historial.at(-1).texto, 'Hola Gaucho, te ofrezco un puesto');
 
   const cierre = await servicio.finalizar({ entrevistaId: id });

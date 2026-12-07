@@ -1,4 +1,4 @@
-// POST /api/entrevista/iniciar: {nombre,email,empresa,puesto,consentimiento} -> {entrevistaId}
+// POST /api/entrevista/iniciar: {nombre,email,empresa,puesto,consentimiento,fondoId?} -> {entrevistaId}
 // Ruta server-side: la lógica vive en src/api/servicioDeEntrevista.js.
 import { responderConServicio } from '../../../api/respuestasHttp.js';
 

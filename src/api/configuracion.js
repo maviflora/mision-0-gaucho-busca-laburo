@@ -22,12 +22,20 @@ export const MAXIMO_DE_TURNOS_POR_LLAMADA_POR_DEFECTO = 8;
 export const LIMITE_DIARIO_DE_TURNOS_DE_GAUCHO_POR_DEFECTO = 40;
 export const SALDO_MINIMO_DE_GAUCHO_POR_DEFECTO = 10;
 
+// Valores de GAUCHO_ENVIAR_CONTEXTO que APAGAN el turno de contexto (cualquier otro valor, o la variable ausente, lo deja encendido).
+const VALORES_QUE_APAGAN_UNA_OPCION = ['false', '0', 'no', 'off'];
+
 const CINCO_MINUTOS_EN_MS = DURACION_MAXIMA_DE_LLAMADA_EN_SEGUNDOS * 1000;
 
 /** Convierte un texto de entorno a entero positivo; si no sirve, devuelve el valor por defecto. */
 function leerEnteroPositivo(valorDeEntorno, valorPorDefecto) {
   const numero = Number.parseInt(valorDeEntorno, 10);
   return Number.isInteger(numero) && numero > 0 ? numero : valorPorDefecto;
+}
+
+/** Opción encendida por defecto: solo se apaga si la variable vale false, 0, no u off (sin importar mayúsculas). */
+function leerOpcionEncendidaPorDefecto(valorDeEntorno) {
+  return !VALORES_QUE_APAGAN_UNA_OPCION.includes(String(valorDeEntorno ?? '').trim().toLowerCase());
 }
 
 /**
@@ -52,6 +60,9 @@ export function leerConfiguracion(entorno) {
     maximoDeTurnosPorLlamada: leerEnteroPositivo(entorno.GAUCHO_MAX_TURNOS_POR_LLAMADA, MAXIMO_DE_TURNOS_POR_LLAMADA_POR_DEFECTO),
     limiteDiarioDeTurnosDeGaucho: leerEnteroPositivo(entorno.GAUCHO_LIMITE_DIARIO_DE_TURNOS, LIMITE_DIARIO_DE_TURNOS_DE_GAUCHO_POR_DEFECTO),
     saldoMinimoDeGaucho: leerEnteroPositivo(entorno.GAUCHO_SALDO_MINIMO, SALDO_MINIMO_DE_GAUCHO_POR_DEFECTO),
+    // Turno de contexto invisible (C2 de specs/contextoYFondosDeGaucho.md): gasta 1 turno de saldo de Sofi por llamada.
+    // GAUCHO_ENVIAR_CONTEXTO=false lo apaga para ahorrar saldo (la llamada sigue, solo que sin contexto en la voz).
+    enviarContextoAGaucho: leerOpcionEncendidaPorDefecto(entorno.GAUCHO_ENVIAR_CONTEXTO),
     duracionMaximaDeLlamadaEnMs: CINCO_MINUTOS_EN_MS,
     // Rate limit por IP: pocas llamadas nuevas por hora, mensajes más holgados por minuto.
     maximoDeInicioPorVentana: 5,
