@@ -17,7 +17,7 @@ San Gaucho (recortar márgenes y ampliar) y el cartel de neón de Paisanos (solo
 | `eventos/charla_fijacion_labitconf_gaucho_en_escenario.png` | 1043x1327 | 0,786 | recorte |
 | `eventos/hackware_jurados_gaucho_devrel.png` | 925x984 | 0,940 | recorte |
 | `fotos/gaucho_campera_cuero_y_lentes_gonzalo_martinese.png` | 895x889 | 1,007 | recorte |
-| `fotos/gaucho_robot_cartel_neon_paisanos_bandera.png` | 1856x1638 | 1,133 | upscale x2 (de 928x819) |
+| `fotos/gaucho_robot_cartel_neon_paisanos_bandera.png` | 7424x6552 | 1,133 | upscale x8 (de 928x819), intencional (Mavi, 06/12/2026); antes x2 (1856x1638) |
 | `juego/gaucho_adventures_juego_sega_gonzalo_martinese.png` | 1164x1415 | 0,823 | recorte |
 
 Nota sobre San Gaucho: la referencia de Mavi tiene proporción 0,717 y la estampita real, sin 8 px de
@@ -52,3 +52,6 @@ de git: `git checkout HEAD -- <ruta>` (o `git checkout <commit> -- <ruta>`) y se
 ## Tests
 `tests/recortesDeAssets.test.mjs` verifica proporción contra la referencia, que no siga siendo captura
 de celular, ancho mínimo (sin pérdida de resolución) y que el neón mida exactamente el doble.
+
+## Foto del hero para la web
+El master del cartel de neón (PNG de 7424x6552, ~62 MB, hecho con un AI enhancer externo) se queda en `assets/` y es el que valida `tests/recortesDeAssets.test.mjs`. El hero no lo carga: usa `gaucho_robot_cartel_neon_paisanos_bandera_web.webp` (3712x3276, calidad 90), generada con `python tools/optimizarFotoDelHero.py` y referenciada en `src/data/fotosDelEscenario.js`. Test: `tests/fotoDelHeroWeb.test.mjs`. El respaldo de la foto anterior (1856x1638) está en `assets/Gaucho/fotitos/fotos/_upscale/`.

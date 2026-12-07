@@ -3,7 +3,7 @@
 const foto = (ruta, textoAlternativo) => ({ src: `/assets/Gaucho/fotitos/${ruta}`, alt: textoAlternativo });
 
 const fotos = {
-  neon: foto('fotos/gaucho_robot_cartel_neon_paisanos_bandera.png', 'Gaucho, el robot Omnibot, frente al cartel de neón de Paisanos y una bandera argentina'),
+  neon: foto('fotos/gaucho_robot_cartel_neon_paisanos_bandera_web.webp', 'Gaucho, el robot Omnibot, frente al cartel de neón de Paisanos y una bandera argentina'),
   campera: foto('fotos/gaucho_campera_cuero_y_lentes_gonzalo_martinese.png', 'Gaucho con campera de cuero y anteojos oscuros'),
   chinita: foto('fotos/gaucho_y_la_chinita_omnibot_2000.png', 'Gaucho junto a la chinita, otro Omnibot de la época'),
   labitconf: foto('eventos/charla_fijacion_labitconf_gaucho_en_escenario.png', 'Gaucho sentado en un banquito en el escenario de LABITCONF'),
@@ -35,5 +35,3 @@ export const fotoDeLaChinita = fotos.chinita;
 export const fotoDelContacto = fotos.render;
 /** Foto de la llamada de la entrevista. */
 export const fotoDeLaLlamada = fotos.neon;
-/** Foto de Gaucho que ocupa todo el tile de la videollamada de la entrevista (la de la campera de cuero). */
-export const fotoDeLaVideollamada = fotos.campera;
