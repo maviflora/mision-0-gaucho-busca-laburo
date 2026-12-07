@@ -13,6 +13,7 @@ import {
   calcularZoomMaximoDeLaGaleria,
   calcularLargoDeScrollDeLaGaleria,
   calcularEstadoDeLaGaleria,
+  galeriaEstaEnPantallaCompleta,
 } from '../src/scripts/logicaDeAnimaciones.js';
 import {
   crearDetectorDeInactividad,
@@ -144,6 +145,13 @@ test('galería: el zoom avanza de a poco (es continuo: nunca salta entre dos pí
     assert.ok(Math.abs(actual.desplazamiento - anterior.desplazamiento) < 3, `salto de desplazamiento en ${scroll}`);
     anterior = actual;
   }
+});
+
+test('galería: la pantalla completa (donde el header se esconde) empieza en 60 % del zoom', () => {
+  assert.equal(galeriaEstaEnPantallaCompleta(0), false);
+  assert.equal(galeriaEstaEnPantallaCompleta(0.3), false);
+  assert.equal(galeriaEstaEnPantallaCompleta(0.6), true);
+  assert.equal(galeriaEstaEnPantallaCompleta(1), true);
 });
 
 // ---------------------------------------------------------------------------

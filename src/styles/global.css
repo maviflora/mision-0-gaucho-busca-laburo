@@ -72,9 +72,11 @@ ul { padding: 0; list-style: none; }
   background: color-mix(in srgb, var(--fondo) 80%, transparent);
   backdrop-filter: blur(12px);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--gaucho-azul-omnibot) 4%, transparent), 0 3px 3px -1.5px color-mix(in srgb, var(--gaucho-azul-tinta) 4%, transparent), 0 12px 12px -6px color-mix(in srgb, var(--gaucho-azul-omnibot) 4%, transparent), 0 24px 24px -12px color-mix(in srgb, var(--gaucho-azul-omnibot) 4%, transparent);
-  transition: background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+  transition: background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 .nav-pildora.sobre-foto { background: transparent; backdrop-filter: none; box-shadow: none; color: var(--gaucho-crema-tomy); }
+/* Con la galería en pantalla completa el header se desvanece y sube (conserva el translateX que lo centra) */
+.nav-pildora.oculto-por-pantalla-completa { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(-120%); }
 .nav-barra { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; }
 .nav-logo { display: inline-flex; align-items: center; min-height: 44px; font-size: 18px; font-weight: 500; letter-spacing: -0.025em; }
 .nav-links { display: none; align-items: center; gap: 40px; }

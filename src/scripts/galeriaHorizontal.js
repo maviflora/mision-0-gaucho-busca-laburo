@@ -9,6 +9,7 @@ import {
   calcularEstadoDeLaGaleria,
   calcularLargoDeScrollDeLaGaleria,
   calcularZoomMaximoDeLaGaleria,
+  galeriaEstaEnPantallaCompleta,
 } from './logicaDeAnimaciones.js';
 
 const seccion = document.querySelector('.galeria');
@@ -48,6 +49,9 @@ if (seccion && !pidioMovimientoReducido()) {
     seccion.style.height = `${innerHeight + calcularLargoDeScrollDeLaGaleria(medidas)}px`;
   };
 
+  // El header flotante se esconde mientras la galería está en pantalla completa (la regla CSS hace el fade).
+  const headerFlotante = document.querySelector('.nav-pildora');
+
   const mover = () => {
     const scrolleado = -seccion.getBoundingClientRect().top;
     const { zoom, desplazamiento, progresoDelZoom } = calcularEstadoDeLaGaleria({ ...medidas, scrolleado });
@@ -55,6 +59,7 @@ if (seccion && !pidioMovimientoReducido()) {
     capaDelZoom.style.transform = `translate3d(0, ${subidaParaCentrar}px, 0) scale(${zoom})`;
     fila.style.transform = `translate3d(${-desplazamiento}px, 0, 0)`;
     titulo.style.opacity = String(1 - progresoDelZoom); // el título se va mientras la foto llena la pantalla
+    headerFlotante?.classList.toggle('oculto-por-pantalla-completa', galeriaEstaEnPantallaCompleta(progresoDelZoom));
   };
 
   const remedirYMover = () => { medirGaleria(); mover(); };

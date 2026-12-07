@@ -9,6 +9,7 @@ import {
   crearDetectorDeClicsRapidos,
   crearDetectorDeCombinacion,
   crearDetectorDeInactividad,
+  gauchoPuedeDormirse,
   elegirGagDeCafe,
   calcularEscenaDelSaludo,
   dibujarPixelArt,
@@ -20,8 +21,6 @@ const MILISEGUNDOS_SIN_ACTIVIDAD_PARA_DORMIRSE = 20 * 1000;
 const MILISEGUNDOS_QUE_DURA_EL_AVISO = 5 * 1000;
 const MILISEGUNDOS_QUE_DURA_EL_SACUDON = 600;
 const MILISEGUNDOS_QUE_SE_VE_EL_TILDE_FALLIDO = 900;
-// Mientras haya una videollamada con Gaucho, la persona habla sin mover el mouse: ahí no se duerme.
-const FASES_DE_LLAMADA_EN_CURSO = ['conectando', 'enLlamada', 'modoRespaldo'];
 
 const aviso = document.getElementById('aviso-de-modo');
 let temporizadorDelAviso = null;
@@ -74,15 +73,12 @@ document.getElementById('check-de-robot-cerrar').addEventListener('click', () =>
 // --- 2. Sin batería: 20 segundos sin tocar nada ---
 const pantallaSinBateria = document.getElementById('pantalla-sin-bateria');
 const sala = document.getElementById('sala-videollamada');
-const hayLlamadaEnCurso = () => FASES_DE_LLAMADA_EN_CURSO.includes(sala?.dataset.fase);
-
+// Mientras haya una sala de videollamada abierta (previa, conectando o en llamada) la persona no mueve el mouse: ahí no se duerme.
+// En la página principal ya no hay sala (la videollamada vive en /videollamada/, que no carga estos easter eggs).
 const detectorDeInactividad = crearDetectorDeInactividad({
   milisegundos: MILISEGUNDOS_SIN_ACTIVIDAD_PARA_DORMIRSE,
+  puedeDormirse: () => gauchoPuedeDormirse(sala?.dataset.fase),
   alDormir: () => {
-    if (hayLlamadaEnCurso()) {
-      detectorDeInactividad.huboActividad(); // en plena llamada no se duerme: vuelve a contar
-      return;
-    }
     pantallaSinBateria.hidden = false;
   },
   alDespertar: () => {

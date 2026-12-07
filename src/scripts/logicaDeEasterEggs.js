@@ -7,13 +7,35 @@ import { SPRITES_GENERADOS } from './spritesDelEncuentro.js';
 // Easter egg 2: Gaucho se queda sin batería si nadie toca nada
 // ---------------------------------------------------------------------------
 
+/** Fases de la sala de videollamada en las que Gaucho NO se duerme: la persona está en la previa, conectando o hablando con él. */
+export const FASES_DONDE_GAUCHO_NO_SE_DUERME = ['lobby', 'conectando', 'enLlamada', 'modoRespaldo'];
+
+/**
+ * Dice si Gaucho puede quedarse sin batería según la fase de la sala (el `data-fase` de #sala-videollamada).
+ * Sin sala (página principal, fase undefined) o con la llamada terminada puede dormirse; con la sala abierta, nunca.
+ */
+export const gauchoPuedeDormirse = (fase) => !FASES_DONDE_GAUCHO_NO_SE_DUERME.includes(fase);
+
 /**
  * Avisa cuando pasó `milisegundos` sin actividad (`alDormir`) y cuando vuelve la actividad (`alDespertar`).
+ * `puedeDormirse` (opcional) se consulta justo antes de dormir: si dice false, no se duerme y se vuelve a contar,
+ * sin pasar por `alDespertar` (así no hay sacudón ni aviso de "¡Presente!" en plena videollamada).
  * `programar` y `cancelar` son setTimeout y clearTimeout; se inyectan para poder probarlo con un reloj de mentira.
  */
-export function crearDetectorDeInactividad({ milisegundos, alDormir, alDespertar, programar = setTimeout, cancelar = clearTimeout }) {
+export function crearDetectorDeInactividad({ milisegundos, alDormir, alDespertar, puedeDormirse = () => true, programar = setTimeout, cancelar = clearTimeout }) {
   let estaDormido = false;
   let temporizador = null;
+  function programarElSueno() {
+    cancelar(temporizador);
+    temporizador = programar(() => {
+      if (!puedeDormirse()) {
+        programarElSueno(); // hay videollamada abierta: no se duerme, vuelve a contar
+        return;
+      }
+      estaDormido = true;
+      alDormir();
+    }, milisegundos);
+  }
   return {
     /** Llamar con cada movimiento del mouse, tecla, toque o scroll. */
     huboActividad() {
@@ -21,11 +43,7 @@ export function crearDetectorDeInactividad({ milisegundos, alDormir, alDespertar
         estaDormido = false;
         alDespertar();
       }
-      cancelar(temporizador);
-      temporizador = programar(() => {
-        estaDormido = true;
-        alDormir();
-      }, milisegundos);
+      programarElSueno();
     },
     detener() {
       cancelar(temporizador);

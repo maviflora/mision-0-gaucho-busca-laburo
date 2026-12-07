@@ -96,3 +96,11 @@ export function calcularEstadoDeLaGaleria({
   }
   return { zoom: mezclar(1, zoomMaximo, progresoDelZoom), desplazamiento, progresoDelZoom };
 }
+
+/** Desde este progreso del zoom (0 a 1) se considera que la foto ya ocupa casi toda la pantalla. */
+const PROGRESO_DEL_ZOOM_EN_PANTALLA_COMPLETA = 0.6;
+
+/** ¿La galería está en pantalla completa? Sirve para esconder el header flotante mientras dura el zoom. */
+export function galeriaEstaEnPantallaCompleta(progresoDelZoom) {
+  return progresoDelZoom >= PROGRESO_DEL_ZOOM_EN_PANTALLA_COMPLETA;
+}
