@@ -171,7 +171,8 @@ ul { padding: 0; list-style: none; }
 .galeria { position: relative; background: var(--fondo); }
 .galeria-escenario { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; height: 100svh; overflow: hidden; }
 .galeria-titulo { padding-inline: 24px; font-size: 24px; font-weight: 500; letter-spacing: -0.025em; }
-.galeria-fila { display: flex; gap: 24px; padding-inline: 24px; will-change: transform; touch-action: pan-y; }
+.galeria-zoom { will-change: transform; } /* la agranda galeriaHorizontal.js; se agranda desde su centro, que es el centro de la ventana */
+.galeria-fila { position: relative; display: flex; gap: 24px; padding-inline: 24px; will-change: transform; touch-action: pan-y; }
 .galeria-item { position: relative; flex: none; width: 85vw; height: 70svh; overflow: hidden; border-radius: var(--radio); background: var(--superficie); }
 
 /* ---------- Accesorios (el taller): carrusel con snap en celu, grilla de 3 columnas en pantalla ancha ---------- */
@@ -299,6 +300,77 @@ ul { padding: 0; list-style: none; }
   .pie-final { padding-inline: 80px; }
 }
 
+/* ---------- Animaciones del Hero y la navegación + easter eggs (spec: specs/animacionesYEasterEggs.md) ---------- */
+@keyframes latido { 0%, 100% { scale: 1; } 50% { scale: 1.07; } }
+@keyframes sacudon { 0%, 100% { translate: 0 0; } 15% { translate: -7px 2px; } 35% { translate: 6px -3px; } 55% { translate: -5px 1px; } 75% { translate: 4px -2px; } }
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes parpadeoDeBateria { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+@keyframes saltitoDeOmnibot { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+@keyframes explosion { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* Nav: barra de progreso del scroll, subrayado que se desliza y botón que late */
+.nav-progreso { position: absolute; left: 24px; right: 24px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--gaucho-rojo-ojos); transform: scaleX(var(--progreso, 0)); transform-origin: left; pointer-events: none; }
+.nav-links a { position: relative; transition: color 0.2s; }
+.nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: var(--gaucho-rojo-ojos); transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease-out; }
+.nav-links a:hover::after, .nav-links a[aria-current="true"]::after { transform: scaleX(1); }
+.nav-links a[aria-current="true"] { color: var(--texto); }
+.nav-pildora.sobre-foto .nav-links a[aria-current="true"] { color: var(--gaucho-crema-tomy); }
+.nav-logo:hover { animation: sacudon 0.4s; }
+.nav-cta { animation: latido 2.6s ease-in-out infinite; }
+.nav-cta:hover { animation-play-state: paused; }
+
+/* Hero: la foto de Gaucho sigue al mouse (parallax) y las letras de la marca saltan al pasar el cursor */
+.expande-centro > img[data-reacciona-al-mouse] { transform: translate(var(--mouse-x, 0), var(--mouse-y, 0)) scale(1.06); transition: transform 0.25s ease-out; }
+.marca-gigante .letra { transition: translate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), color 0.2s; cursor: default; }
+.marca-gigante .letra:hover { translate: 0 -6%; color: var(--gaucho-sol); }
+
+/* Easter egg 1: check "no soy un robot" */
+.check-de-robot { width: min(360px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); color: var(--texto); }
+.check-de-robot::backdrop { background: color-mix(in srgb, var(--gaucho-taller) 70%, transparent); }
+.check-de-robot h2 { margin-bottom: 16px; font-size: 18px; font-weight: 500; }
+.check-de-robot-caja { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border: 2px solid var(--borde); border-radius: 8px; background: var(--superficie); font-size: 16px; cursor: pointer; }
+.check-de-robot-caja input { width: 24px; height: 24px; accent-color: var(--gaucho-azul-omnibot); }
+.check-de-robot-mensaje { margin: 16px 0; font-size: 14px; color: var(--tenue); }
+
+/* Easter egg 2: sin batería */
+.pantalla-sin-bateria { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; background: color-mix(in srgb, var(--gaucho-taller) 94%, transparent); color: var(--gaucho-crema-tomy); font-size: 22px; }
+.pantalla-sin-bateria[hidden] { display: none; }
+.pantalla-sin-bateria-ayuda { font-size: 14px; color: var(--gaucho-crema-sucio); }
+.bateria { position: relative; width: 120px; height: 56px; padding: 6px; border: 4px solid var(--gaucho-crema-tomy); border-radius: 8px; animation: flotar 3s ease-in-out infinite; }
+.bateria::after { content: ""; position: absolute; top: 14px; right: -12px; width: 8px; height: 20px; border-radius: 0 3px 3px 0; background: var(--gaucho-crema-tomy); }
+.bateria span { display: block; width: 8%; height: 100%; background: var(--gaucho-rojo-ojos); animation: parpadeoDeBateria 1s steps(1) infinite; }
+
+/* Easter egg 3: la chinita Omnibot cruza al final de la página */
+/* La posición horizontal (left, en %) y la pose las pone easterEggs.js en cada cuadro; acá solo va el aspecto. */
+.paso-del-omnibot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: 200px; overflow: hidden; pointer-events: none; }
+.personaje-del-encuentro { position: absolute; left: -15%; visibility: hidden; }
+.personaje-del-encuentro[data-personaje="chinita"] { bottom: 4px; width: 128px; } /* la chinita (Omnibot 2000) es más alta que Gaucho */
+.personaje-del-encuentro[data-personaje="gaucho"] { bottom: 14px; width: 96px; } /* un escalón más arriba: cuando se cruzan al final, no se pisan */
+.paso-del-omnibot.en-escena .personaje-del-encuentro { visibility: visible; }
+.sprite-del-encuentro svg { display: block; width: 100%; height: auto; }
+.personaje-del-encuentro[data-mirando-a="izquierda"] .sprite-del-encuentro svg { transform: scaleX(-1); }
+.personaje-del-encuentro[data-pose^="camina"] .sprite-del-encuentro svg { animation: saltitoDeOmnibot 0.25s steps(2) infinite; }
+/* Globo de diálogo sobre la cabeza; centrado en el personaje y sin cortarse aunque el texto sea más ancho que el sprite */
+.globo-del-encuentro { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; margin: 0; padding: 6px 12px; border: 2px solid var(--gaucho-taller); border-radius: 12px; background: var(--gaucho-crema-tomy); color: var(--gaucho-taller); font-size: 14px; white-space: nowrap; opacity: 0; transition: opacity 0.15s; }
+.globo-del-encuentro[data-visible="true"] { opacity: 1; }
+
+/* Easter egg 4: máquina de café del pie, con explosión al tocarla */
+.cafetera { position: relative; width: 44px; height: 44px; padding: 6px; border: 0; background: transparent; }
+.cafetera svg { width: 100%; height: 100%; }
+.cafetera::after { content: ""; position: absolute; inset: -22px; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle, var(--gaucho-sol) 0 20%, var(--gaucho-naranja-sunset) 21% 45%, var(--gaucho-rojo-ojos) 46% 60%, transparent 62%); }
+.cafetera.explota::after { animation: explosion 0.6s ease-out; }
+body.sacudiendo > main, body.sacudiendo > footer { animation: sacudon 0.6s; }
+
+/* Avisos de los easter eggs (café y modo Omnibot) */
+.aviso-de-modo { position: fixed; top: 80px; right: 16px; z-index: 150; max-width: min(360px, calc(100vw - 32px)); margin: 0; padding: 12px 16px; border-left: 4px solid var(--gaucho-rojo-ojos); border-radius: var(--radio); background: var(--gaucho-taller); color: var(--gaucho-crema-tomy); font-size: 14px; opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+.aviso-de-modo.visible { opacity: 1; transform: none; }
+
+/* Easter egg 5: modo Omnibot (código secreto). Como los colores son variables, alcanza con darlas vuelta. */
+body { transition: background 0.4s, color 0.4s; }
+body.modo-omnibot { --fondo: var(--gaucho-taller); --texto: var(--gaucho-crema-tomy); --tenue: var(--gaucho-crema-sucio); --superficie: var(--gaucho-azul-omnibot); --borde: color-mix(in srgb, var(--gaucho-crema-tomy) 25%, transparent); --texto-apagado: color-mix(in srgb, var(--gaucho-crema-tomy) 18%, var(--gaucho-taller)); color-scheme: dark; }
+body.modo-omnibot .marca-gigante .letra { text-shadow: 0 0 28px var(--gaucho-rojo-glow); }
+body.modo-omnibot .nav-cta { background: var(--gaucho-rojo-ojos); color: var(--gaucho-crema-tomy); }
+
 @media (prefers-reduced-motion: no-preference) {
   .boton, .nav-cta { transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease; }
 }
@@ -307,6 +379,9 @@ ul { padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+  /* Las animaciones nuevas (latido, sacudón, Omnibot, explosión, batería) se apagan; el contenido queda visible y quieto */
+  *, *::before, *::after { animation: none !important; }
+  .expande-centro > img[data-reacciona-al-mouse] { transform: none; }
   .marca-gigante .letra { animation: none; opacity: 1; }
   .palabra { color: var(--texto); }
   .expande-escenario { position: relative; height: auto; }

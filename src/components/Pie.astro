@@ -2,6 +2,9 @@
 // Footer de 4 columnas (el FooterSection de EVASION): la marca, Explorar, Dónde encontrarme y Contacto.
 import { canalesDeContacto } from '../data/contacto.js';
 import { linksDelPie } from '../data/linksDelPie.js';
+import { dibujarPixelArt, PIXEL_ART_DE_CAFETERA } from '../scripts/logicaDeEasterEggs.js';
+
+const dibujoDeLaCafetera = dibujarPixelArt(PIXEL_ART_DE_CAFETERA.mapa, PIXEL_ART_DE_CAFETERA.paleta, 4);
 
 const enlacesDeExplorar = [
   ['#perfil', 'Quién soy'],
@@ -35,6 +38,8 @@ const enlacesDeExplorar = [
   </div>
   <div class="pie-final">
     <p>2026 Gaucho. Todos los derechos reservados (por el robot).</p>
+    <!-- Easter egg del café (src/scripts/easterEggs.js): la máquina de la oficina, mejor no tocarla -->
+    <button class="cafetera" type="button" data-cafetera aria-label="Máquina de café de la oficina" set:html={dibujoDeLaCafetera}></button>
     <nav aria-label="Redes">
       {canalesDeContacto.map(({ nombre, url }) => <a href={url} target="_blank" rel="noopener noreferrer">{nombre}</a>)}
     </nav>

@@ -226,7 +226,15 @@ Tres revisiones de solo lectura (servidor, navegador, docs) dieron la lista de a
 - El 423 solo si la otra entrevista usó voz hace poco, y nunca en modo respaldo: `servicioDeEntrevista.js:186-197,280-302`.
 - `iniciar` y `finalizar` no deben actuar sobre un turno en curso: `servicioDeEntrevista.js:195-196,372`.
 - Después de un 402, dejar el caché de créditos en 0: `servicioDeEntrevista.js:201-206`.
-- Más tarde (piden SQL, junto con la migración): contadores atómicos y "una llamada a la vez" firme (`UPDATE ... WHERE turnos_de_voz < tope`, `INSERT ... WHERE NOT EXISTS`).
+- Más tarde (piden SQL, junto con la migración): contadores atómicos y "una llamada a la vez" firme (`UPDATE ... WHERE turnos_de_voz < tope`, `INSERT ... WHERE NOT EXISTS`). **Hecho en la migración 003 (ver abajo).**
+
+### Migración 003: turnos atómicos y una llamada a la vez firme (06/12/2026)
+
+Archivo: `db/migraciones/003_turnos_atomicos.sql` (idempotente). **Escrita, testeada con dobles y ya aplicada a Neon** (con `node --env-file=.env scripts/migrar.mjs`). Tests: `tests/baseDeDatosAtomica.test.mjs` (SQL con un `sql` inyectado) y los de "003" en `tests/entrevistaApiGaucho.test.mjs`.
+
+1. **Fecha del último turno de voz.** Columna `entrevistas.ultimo_turno_de_voz_en`. El 423 de `iniciar` (C1/C6) pasa de "usó la voz alguna vez" a "usó la voz hace menos de 2 minutos" (`MILISEGUNDOS_DE_VOZ_RECIENTE` en `servicioDeEntrevista.js`). Una llamada abierta pero callada hace más de 2 minutos ya no ocupa a Gaucho. El test C1 se ajustó a esa regla (de 4 minutos a 90 segundos).
+2. **Contadores atómicos.** `sumarTurnoDeVozDeEntrevista(id, maximo, instante)` y `sumarTurnoDeGauchoDelDia(fecha, maximo)` devuelven `true`/`false`: un solo `UPDATE ... WHERE contador < tope RETURNING` (el diario es un upsert con `WHERE` en el `DO UPDATE`). Si el tope se agotó entre la lectura y la cuenta, el turno sale como `respaldo` (`tope_diario` o `tope_de_turnos`) sin llamar a la API. Se cuenta primero el diario; en una carrera muy rara se puede gastar un turno diario de más si falla el de la llamada.
+3. **Una llamada a la vez firme.** `crearEntrevista({ ..., exigirGauchoLibreDesde })` inserta contratante y entrevista en UNA sentencia con `NOT EXISTS` (ninguna llamada abierta, fuera de respaldo, con voz desde esa fecha); si Gaucho está ocupado no inserta y `iniciar` da 423. Se eligió `NOT EXISTS` y no un índice único parcial porque "ocupado" depende del reloj y un índice no puede usar `now()`. Límite conocido: en `READ COMMITTED` dos altas exactamente simultáneas todavía podrían pasar las dos; el candado del turno (90 s) sigue en memoria de cada instancia.
 
 ### Fase D. Docs y repo
 

@@ -14,7 +14,7 @@ const letrasDeLaMarca = 'Gaucho'.split('');
         {izquierda.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="eager"></figure>)}
       </div>
       <div class="expande-centro">
-        <img src={centro.src} alt={centro.alt} loading="eager">
+        <img src={centro.src} alt={centro.alt} loading="eager" data-reacciona-al-mouse>
         <div class="expande-texto">
           <h1 class="marca-gigante" aria-label="Gaucho">
             {letrasDeLaMarca.map((letra, indice) => <span class="letra" style={`--i:${indice}`} aria-hidden="true">{letra}</span>)}

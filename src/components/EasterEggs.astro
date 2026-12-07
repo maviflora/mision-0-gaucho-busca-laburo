@@ -1,0 +1,45 @@
+---
+// Contenedores de los 5 easter eggs (spec: specs/animacionesYEasterEggs.md). Arrancan ocultos; la lógica que los
+// muestra está en src/scripts/easterEggs.js. El de la máquina de café vive en Pie.astro (es un botón del footer).
+import { dibujarPixelArt, SPRITES_DEL_ENCUENTRO, TAMANO_DEL_PIXEL_DEL_SPRITE, TEXTO_DE_LOS_SALUDOS } from '../scripts/logicaDeEasterEggs.js';
+
+// Cada personaje arranca de frente; easterEggs.js le va cambiando la pose (camina, saluda) durante el encuentro.
+const dibujoDeLaChinita = dibujarPixelArt(SPRITES_DEL_ENCUENTRO.chinita.poses.frente, SPRITES_DEL_ENCUENTRO.chinita.paleta, TAMANO_DEL_PIXEL_DEL_SPRITE.chinita);
+const dibujoDeGaucho = dibujarPixelArt(SPRITES_DEL_ENCUENTRO.gaucho.poses.frente, SPRITES_DEL_ENCUENTRO.gaucho.paleta, TAMANO_DEL_PIXEL_DEL_SPRITE.gaucho);
+---
+<!-- 1. Check "no soy un robot": triple clic en el logo -->
+<dialog class="check-de-robot" id="check-de-robot" aria-labelledby="check-de-robot-titulo">
+  <h2 id="check-de-robot-titulo">Verificación de seguridad</h2>
+  <label class="check-de-robot-caja">
+    <input type="checkbox" id="check-de-robot-casilla">
+    <span>No soy un robot</span>
+  </label>
+  <p class="check-de-robot-mensaje" id="check-de-robot-mensaje" role="status">Marcá la casilla para continuar.</p>
+  <button class="boton" type="button" id="check-de-robot-cerrar">Cerrar</button>
+</dialog>
+
+<!-- 2. Sin batería: aparece tras 20 segundos sin tocar nada y se va con cualquier movimiento -->
+<div class="pantalla-sin-bateria" id="pantalla-sin-bateria" hidden>
+  <div class="bateria" aria-hidden="true"><span></span></div>
+  <p>Gaucho se quedó sin batería. Todos piensan que se puso a dormir.</p>
+  <p class="pantalla-sin-bateria-ayuda">Movete para despertarlo.</p>
+</div>
+
+<!-- 3. Encuentro: al llegar al final de la página la chinita y Gaucho se cruzan caminando, paran y se saludan (decorativo) -->
+<div class="paso-del-omnibot" id="paso-del-omnibot" aria-hidden="true">
+  <div class="personaje-del-encuentro" data-personaje="chinita" data-pose="frente">
+    <p class="globo-del-encuentro" data-globo="chinita">{TEXTO_DE_LOS_SALUDOS.chinita}</p>
+    <div class="sprite-del-encuentro" set:html={dibujoDeLaChinita}></div>
+  </div>
+  <div class="personaje-del-encuentro" data-personaje="gaucho" data-pose="frente">
+    <p class="globo-del-encuentro" data-globo="gaucho">{TEXTO_DE_LOS_SALUDOS.gaucho}</p>
+    <div class="sprite-del-encuentro" set:html={dibujoDeGaucho}></div>
+  </div>
+</div>
+
+<!-- 4 y 5. Aviso para el café (onomatopeya y gag) y para el código secreto -->
+<p class="aviso-de-modo" id="aviso-de-modo" role="status"></p>
+
+<script>
+  import '../scripts/easterEggs.js';
+</script>

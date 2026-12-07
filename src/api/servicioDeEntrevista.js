@@ -30,6 +30,8 @@ export { MENSAJE_DE_GAUCHO_OCUPADO };
 const MILISEGUNDOS_DE_CACHE_DE_CREDITOS = 60 * 1000;
 // Un turno de voz que no termina (cliente que se fue sin avisar, API colgada) suelta solo el candado a los 90 s.
 const MILISEGUNDOS_DE_VENCIMIENTO_DEL_CANDADO = 90 * 1000;
+// Gaucho cuenta como "ocupado" si otra llamada abierta usó su voz hace menos de esto (migración 003).
+const MILISEGUNDOS_DE_VOZ_RECIENTE = 2 * 60 * 1000;
 const MENSAJE_DE_ERROR_GENERICO_DE_GAUCHO = 'No pude procesar ese turno. Probá de nuevo.';
 
 /**
@@ -171,6 +173,12 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
   // Última respuesta de GET /creditos y cuándo se la pidió.
   let creditosRecordados = null;
 
+  /** True si la llamada tuvo un turno de voz hace menos de MILISEGUNDOS_DE_VOZ_RECIENTE. */
+  function usoLaVozHacePoco(entrevista) {
+    if (!entrevista.ultimoTurnoDeVozEn) return false;
+    return ahora() - new Date(entrevista.ultimoTurnoDeVozEn).getTime() < MILISEGUNDOS_DE_VOZ_RECIENTE;
+  }
+
   /** Busca la entrevista o lanza 404. */
   async function buscarEntrevistaExistente(entrevistaId) {
     const entrevista = await baseDeDatos.obtenerEntrevista(entrevistaId);
@@ -248,9 +256,9 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
         vencidas.push(entrevista);
         continue;
       }
-      // C6: solo ocupa a Gaucho una llamada que usó su voz y no está en modo respaldo. Una que va por texto
-      // (o con excusa) no toca la memoria de Sofi, así que no hace falta cerrarle la puerta a otra persona.
-      if (!entrevista.modoRespaldo && (entrevista.turnosDeVoz ?? 0) > 0) throw new ErrorDeApi(423, MENSAJE_DE_GAUCHO_OCUPADO);
+      // C6: solo ocupa a Gaucho una llamada que usó su voz hace poco y no está en modo respaldo. Una que va por texto
+      // (o con excusa, o callada hace rato) no toca la memoria de Sofi, así que no hace falta cerrarle la puerta a otra persona.
+      if (!entrevista.modoRespaldo && usoLaVozHacePoco(entrevista)) throw new ErrorDeApi(423, MENSAJE_DE_GAUCHO_OCUPADO);
     }
     if (vencidas.length === 0 && !reseteoPendiente) return;
     for (const entrevista of vencidas) await baseDeDatos.cerrarEntrevista(entrevista.id, new Date(ahora()));
@@ -306,9 +314,17 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
         return;
       }
 
-      // Turno aceptado: se cuenta ya (la API descuenta saldo aunque no entienda el audio).
-      await baseDeDatos.sumarTurnoDeVozDeEntrevista(entrevista.id);
-      await baseDeDatos.sumarTurnoDeGauchoDelDia(fecha);
+      // Turno aceptado: se cuenta ya (la API descuenta saldo aunque no entienda el audio). Los contadores son
+      // atómicos (UPDATE ... WHERE contador < tope): si dos pedidos llegaron juntos y el tope se agotó, este pierde.
+      // Primero el diario, que es el más disputado entre llamadas distintas.
+      if (!(await baseDeDatos.sumarTurnoDeGauchoDelDia(fecha, configuracion.limiteDiarioDeTurnosDeGaucho ?? Infinity))) {
+        yield* cerrarEnModoRespaldo(entrevista.id, 'tope_diario');
+        return;
+      }
+      if (!(await baseDeDatos.sumarTurnoDeVozDeEntrevista(entrevista.id, configuracion.maximoDeTurnosPorLlamada ?? Infinity, new Date(ahora())))) {
+        yield* cerrarEnModoRespaldo(entrevista.id, 'tope_de_turnos');
+        return;
+      }
 
       let terminoElTurno = false;
       let huboErrorDeLaApi = false;
@@ -363,7 +379,14 @@ export function crearServicioDeEntrevista({ baseDeDatos, gemini, prompts, config
       }
       await prepararLlamadaNueva();
       const sinSaldo = await elSaldoDeGauchoEsBajo();
-      const entrevistaId = await baseDeDatos.crearEntrevista({ contratante, inicio: new Date(ahora()) });
+      // El alta vuelve a mirar en la base si Gaucho sigue libre (una sola sentencia): cierra la carrera entre dos
+      // visitantes que inician a la vez, aunque caigan en instancias distintas de Vercel.
+      const entrevistaId = await baseDeDatos.crearEntrevista({
+        contratante,
+        inicio: new Date(ahora()),
+        exigirGauchoLibreDesde: new Date(ahora() - MILISEGUNDOS_DE_VOZ_RECIENTE),
+      });
+      if (!entrevistaId) throw new ErrorDeApi(423, MENSAJE_DE_GAUCHO_OCUPADO);
       if (sinSaldo) {
         // D3: la llamada arranca igual, pero Gaucho ya está "sin señal" (se habla por texto).
         await baseDeDatos.marcarModoRespaldo(entrevistaId);

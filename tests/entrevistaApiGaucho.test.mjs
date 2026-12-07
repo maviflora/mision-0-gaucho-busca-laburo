@@ -48,7 +48,12 @@ function crearBaseFalsa() {
   const datos = { contratantes: [], entrevistas: [], mensajes: [], ofertas: [], usoDiario: {}, turnosDeGauchoPorDia: {} };
   return {
     datos,
-    async crearEntrevista({ contratante, inicio }) {
+    async crearEntrevista({ contratante, inicio, exigirGauchoLibreDesde = null }) {
+      // Migración 003: si se pide, la entrevista solo se crea cuando ninguna otra llamada usó la voz desde ese instante.
+      const gauchoOcupado = datos.entrevistas.some(
+        (e) => !e.fin && !e.modoRespaldo && e.ultimoTurnoDeVozEn && exigirGauchoLibreDesde && e.ultimoTurnoDeVozEn >= exigirGauchoLibreDesde,
+      );
+      if (gauchoOcupado) return null;
       datos.contratantes.push({ ...contratante });
       const entrevista = {
         id: `e${datos.entrevistas.length + 1}`,
@@ -57,6 +62,7 @@ function crearBaseFalsa() {
         fin: null,
         modoRespaldo: false,
         turnosDeVoz: 0,
+        ultimoTurnoDeVozEn: null,
       };
       datos.entrevistas.push(entrevista);
       return entrevista.id;
@@ -88,16 +94,23 @@ function crearBaseFalsa() {
     },
     // --- Nuevo para la API de Gaucho ---
     async listarEntrevistasSinTerminar() {
-      return datos.entrevistas.filter((e) => !e.fin).map((e) => ({ id: e.id, inicio: e.inicio, modoRespaldo: e.modoRespaldo, turnosDeVoz: e.turnosDeVoz }));
+      return datos.entrevistas.filter((e) => !e.fin).map((e) => ({ id: e.id, inicio: e.inicio, modoRespaldo: e.modoRespaldo, turnosDeVoz: e.turnosDeVoz, ultimoTurnoDeVozEn: e.ultimoTurnoDeVozEn }));
     },
-    async sumarTurnoDeVozDeEntrevista(id) {
-      (await this.obtenerEntrevista(id)).turnosDeVoz += 1;
+    // Migración 003: cuenta el turno solo si no se llegó al tope (como el UPDATE ... WHERE turnos_de_voz < tope) y anota cuándo fue.
+    async sumarTurnoDeVozDeEntrevista(id, maximo, instante) {
+      const entrevista = datos.entrevistas.find((e) => e.id === id); // directo a los datos: así no lo afecta un doble de lectura vieja
+      if (entrevista.turnosDeVoz >= maximo) return false;
+      entrevista.turnosDeVoz += 1;
+      entrevista.ultimoTurnoDeVozEn = instante;
+      return true;
     },
     async leerTurnosDeGauchoDelDia(fecha) {
       return datos.turnosDeGauchoPorDia[fecha] ?? 0;
     },
-    async sumarTurnoDeGauchoDelDia(fecha) {
+    async sumarTurnoDeGauchoDelDia(fecha, maximo) {
+      if ((datos.turnosDeGauchoPorDia[fecha] ?? 0) >= maximo) return false;
       datos.turnosDeGauchoPorDia[fecha] = (datos.turnosDeGauchoPorDia[fecha] ?? 0) + 1;
+      return true;
     },
   };
 }
@@ -494,11 +507,11 @@ test('voz aplica el rate limit por IP (429) y responde 502 (sin filtrar nada) si
 // C1, C2, D3. Iniciar
 // ---------------------------------------------------------------------------
 
-test('iniciar responde 423 amable si hay otra entrevista sin terminar iniciada hace menos de 5 minutos (C1)', async () => {
+test('iniciar responde 423 amable si la otra entrevista sin terminar usó la voz hace menos de 2 minutos (C1)', async () => {
   const { servicio, base, reloj } = armarServicio();
   const entrevistaId = await iniciarLlamada(servicio);
   await recolectar(await servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '1.1.1.1')); // la otra llamada usó la voz de Gaucho
-  reloj.ahoraEnMs += 4 * 60 * 1000;
+  reloj.ahoraEnMs += 90 * 1000;
   await assert.rejects(servicio.iniciar(datosValidos, '5.5.5.5'), (error) => {
     assert.equal(error.estado, 423);
     assert.equal(error.message, 'Gaucho está en otra llamada, probá en unos minutos.');
@@ -699,6 +712,72 @@ test('la migración 002 es idempotente y agrega las columnas de turnos', () => {
   const sql = readFileSync(join(RAIZ_DEL_REPO, 'db/migraciones/002_api_gaucho.sql'), 'utf8');
   assert.match(sql, /ALTER TABLE entrevistas\s+ADD COLUMN IF NOT EXISTS turnos_de_voz/);
   assert.match(sql, /ALTER TABLE uso_diario\s+ADD COLUMN IF NOT EXISTS turnos_gaucho/);
+});
+
+// --- Migración 003: fecha del último turno de voz, contadores atómicos y "una llamada a la vez" firme ---
+test('migración 003: agrega ultimo_turno_de_voz_en y es idempotente', () => {
+  const sql = readFileSync(join(RAIZ_DEL_REPO, 'db/migraciones/003_turnos_atomicos.sql'), 'utf8');
+  assert.match(sql, /ALTER TABLE entrevistas\s+ADD COLUMN IF NOT EXISTS ultimo_turno_de_voz_en TIMESTAMPTZ/);
+});
+
+test('003: un turno de voz anota cuándo fue (ultimoTurnoDeVozEn)', async () => {
+  const { servicio, base, reloj } = armarServicio();
+  const entrevistaId = await iniciarLlamada(servicio);
+  await recolectar(await servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '1.1.1.1'));
+  assert.equal(base.datos.entrevistas[0].ultimoTurnoDeVozEn.getTime(), reloj.ahoraEnMs);
+});
+
+test('003: iniciar da 423 si la otra llamada usó la voz hace menos de 2 minutos', async () => {
+  const { servicio, reloj } = armarServicio();
+  const entrevistaId = await iniciarLlamada(servicio);
+  await recolectar(await servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '1.1.1.1'));
+  reloj.ahoraEnMs += 100_000;
+  await esperarError(servicio.iniciar(datosValidos, '5.5.5.5'), 423);
+});
+
+test('003: iniciar NO da 423 si la otra llamada usó la voz hace más de 2 minutos (sigue abierta pero callada)', async () => {
+  const { servicio, base, reloj } = armarServicio();
+  const entrevistaId = await iniciarLlamada(servicio);
+  await recolectar(await servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '1.1.1.1'));
+  reloj.ahoraEnMs += 130_000;
+  await iniciarLlamada(servicio, '5.5.5.5');
+  assert.equal(base.datos.entrevistas.length, 2);
+});
+
+test('003: si entre el chequeo y el alta otra llamada ocupó a Gaucho, la base lo rechaza y iniciar da 423', async () => {
+  const { servicio, base } = armarServicio();
+  const entrevistaId = await iniciarLlamada(servicio);
+  await recolectar(await servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '1.1.1.1'));
+  // Simula la carrera: el chequeo en memoria no ve nada, pero la base (que decide de verdad) sí.
+  const listarOriginal = base.listarEntrevistasSinTerminar;
+  base.listarEntrevistasSinTerminar = async () => [];
+  await esperarError(servicio.iniciar(datosValidos, '5.5.5.5'), 423);
+  base.listarEntrevistasSinTerminar = listarOriginal;
+  assert.equal(base.datos.entrevistas.length, 1, 'no quedó una entrevista a medias');
+});
+
+test('003: el turno que pasa el tope por llamada en una carrera se rechaza como "tope_de_turnos" y no llama a la API', async () => {
+  const { servicio, base } = armarServicio({ configuracion: { maximoDeTurnosPorLlamada: 1, maximoDeTurnosPorVentana: 100 } });
+  const entrevistaId = await iniciarLlamada(servicio);
+  // Dos pedidos leen "0 turnos" a la vez: el segundo ve el contador viejo, pero el UPDATE atómico no lo deja pasar.
+  base.datos.entrevistas[0].turnosDeVoz = 1;
+  const obtenerOriginal = base.obtenerEntrevista.bind(base);
+  base.obtenerEntrevista = async (id) => ({ ...(await obtenerOriginal(id)), turnosDeVoz: 0 });
+  base.marcarModoRespaldo = async (id) => { base.datos.entrevistas.find((e) => e.id === id).modoRespaldo = true; };
+  await verificarRespaldo({ servicio, base, entrevistaId, motivoEsperado: 'tope_de_turnos' });
+  assert.equal(servidorFalso.pedidos.filter((p) => p.ruta === '/audio/converse').length, 0);
+  assert.equal(base.datos.entrevistas[0].turnosDeVoz, 1, 'no se pasó del tope');
+});
+
+test('003: el turno que pasa el tope diario en una carrera se rechaza como "tope_diario" y no llama a la API', async () => {
+  const { servicio, base } = armarServicio({ configuracion: { limiteDiarioDeTurnosDeGaucho: 1, maximoDeTurnosPorVentana: 100 } });
+  const entrevistaId = await iniciarLlamada(servicio);
+  const fecha = new Date(Date.UTC(2026, 11, 1, 12, 0, 0)).toISOString().slice(0, 10);
+  base.datos.turnosDeGauchoPorDia[fecha] = 1;
+  base.leerTurnosDeGauchoDelDia = async () => 0; // la lectura quedó vieja; el contador atómico manda
+  await verificarRespaldo({ servicio, base, entrevistaId, motivoEsperado: 'tope_diario' });
+  assert.equal(servidorFalso.pedidos.filter((p) => p.ruta === '/audio/converse').length, 0);
+  assert.equal(base.datos.turnosDeGauchoPorDia[fecha], 1);
 });
 
 test('.env.example lista las variables nuevas SIN valores (G1)', () => {

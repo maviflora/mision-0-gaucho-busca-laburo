@@ -53,7 +53,7 @@ const imagenesDeLaGaleria = [
   </div>
 
   <div class="contenedor">
-    <h3 class="subtitulo">Mi historia, versión corta</h3>
+    <h3 class="subtitulo" id="mi-historia">Mi historia, versión corta</h3>
     <ul class="historia">
       {lineaDeTiempo.map((hito) => (
         <li>
@@ -77,19 +77,21 @@ const imagenesDeLaGaleria = [
     </div>
   </div>
 
-  <!-- Galería: el escenario queda fijo y la fila avanza hacia el costado mientras se baja -->
+  <!-- Galería: el escenario queda fijo; mientras se baja la fila hace zoom in a pantalla completa, avanza hacia el costado y hace zoom out (src/scripts/galeriaHorizontal.js) -->
   <section class="galeria" data-galeria-horizontal aria-label="Lo que me dibujaron, renderizaron y estamparon">
     <div class="galeria-escenario">
       <h3 class="galeria-titulo">Lo que me dibujaron, renderizaron y estamparon.</h3>
-      <div class="galeria-fila">
-        {imagenesDeLaGaleria.map((imagen) => (
-          <figure class="galeria-item">
-            <img src={imagen.src} alt={imagen.alt} loading="lazy">
-            <figcaption class="pildora-foto">
-              {imagen.url ? <a class="enlace" href={imagen.url} target="_blank" rel="noopener noreferrer">{imagen.pie} ↗</a> : imagen.pie}
-            </figcaption>
-          </figure>
-        ))}
+      <div class="galeria-zoom">
+        <div class="galeria-fila">
+          {imagenesDeLaGaleria.map((imagen) => (
+            <figure class="galeria-item">
+              <img src={imagen.src} alt={imagen.alt} loading="lazy">
+              <figcaption class="pildora-foto">
+                {imagen.url ? <a class="enlace" href={imagen.url} target="_blank" rel="noopener noreferrer">{imagen.pie} ↗</a> : imagen.pie}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </div>
   </section>

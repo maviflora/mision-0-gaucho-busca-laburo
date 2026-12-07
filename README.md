@@ -138,7 +138,7 @@ Rutas nuevas: `POST /api/entrevista/turno` (recibe el audio del turno y reenvía
 
 **Pasos manuales:**
 
-1. **Aplicar la migración 002** (agrega columnas de turnos): `node --env-file=.env scripts/migrar.mjs`. Sin ella, las rutas de la entrevista fallan en Neon porque ahora piden esas columnas.
+1. **Aplicar la migración 002** (agrega columnas de turnos): `node --env-file=.env scripts/migrar.mjs`. Sin ella, las rutas de la entrevista fallan en Neon porque ahora piden esas columnas. El mismo comando aplica también la **migración 003** (`ultimo_turno_de_voz_en`): sin ella fallan los turnos de voz y el inicio de llamada con la API de Gaucho.
 2. **Cargar las variables** en `.env` y en Vercel (Production y Preview): `GAUCHO_API_URL` y `GAUCHO_API_KEY` (la clave te la pasa Sofi; **nunca** se escribe en el repo ni en el chat). Opcionales: `GAUCHO_MAX_TURNOS_POR_LLAMADA` (por defecto 8), `GAUCHO_LIMITE_DIARIO_DE_TURNOS` (por defecto 40) y `GAUCHO_SALDO_MINIMO` (por defecto 10).
 3. Cada turno de voz descuenta un turno del saldo de la API (`GET /creditos` dice cuántos quedan). Sin saldo, o si la API se cae, Gaucho entra en modo respaldo con la excusa del personaje.
 
@@ -148,8 +148,7 @@ Rutas nuevas: `POST /api/entrevista/turno` (recibe el audio del turno y reenvía
 - Web: [`specs/webGaucho.md`](specs/webGaucho.md)
 - Despliegue: [`specs/despliegueVercel.md`](specs/despliegueVercel.md)
 - Recortes de fotos: [`specs/recortesDeAssets.md`](specs/recortesDeAssets.md)
-- Logo y favicon: [`specs/logoGaucho16bits.md`](specs/logoGaucho16bits.md)
-- Propuestas de "Mis laburos": [`specs/laburosPropuestas.md`](specs/laburosPropuestas.md) (guía: [`docs/designKits/propuestas/laburos/guiaDeLaburos.md`](docs/designKits/propuestas/laburos/guiaDeLaburos.md))
+- Logo y favicon: [`specs/logoGaucho16bits.md`](specs/logoGaucho16bits.md)- Propuestas de "Mis laburos": [`specs/laburosPropuestas.md`](specs/laburosPropuestas.md) (guía: [`docs/designKits/propuestas/laburos/guiaDeLaburos.md`](docs/designKits/propuestas/laburos/guiaDeLaburos.md))
 - Propuestas con el estilo de EVASION (3, sin figuritas; Mavi eligió la 1, "Evasión crema", y está implementada): [`specs/estiloEvasionPropuestas.md`](specs/estiloEvasionPropuestas.md) (guía: [`docs/designKits/propuestas/estiloEvasion/guiaDeEstiloEvasion.md`](docs/designKits/propuestas/estiloEvasion/guiaDeEstiloEvasion.md))
 - Figuritas de la comunidad (pausadas desde el 01/12/2026): [`specs/figuritasComunidad.md`](specs/figuritasComunidad.md)
 - Diseño 108 Supply archivado: [`docs/designKits/archivo/web108Supply/README.md`](docs/designKits/archivo/web108Supply/README.md)
@@ -158,3 +157,7 @@ Guía de la propuesta original: [`docs/designKits/propuestas/paginaGaucho/guiaDe
 - Backend de la entrevista: [`specs/entrevistaBackend.md`](specs/entrevistaBackend.md)
 - Interfaz de la videollamada con Gaucho: [`specs/videollamadaGaucho.md`](specs/videollamadaGaucho.md)
 - La entrevista con la API de Gaucho (voz real del robot): [`specs/entrevistaApiGaucho.md`](specs/entrevistaApiGaucho.md)
+
+## Animaciones y easter eggs
+
+La nav y el Hero reaccionan al scroll y al mouse, y la web esconde 5 easter eggs: triple clic en el logo (check "no soy un robot"), 20 s sin tocar nada (Gaucho sin batería), llegar a "Mi historia, versión corta" (la chinita y Gaucho se encuentran y se saludan), la cafetera del pie y el código secreto del modo Omnibot (↑↑↓↓ o escribir "gaucho"; en celular, 5 toques a la foto de Gaucho). Detalle en `specs/animacionesYEasterEggs.md`. Todo se apaga con `prefers-reduced-motion`.
