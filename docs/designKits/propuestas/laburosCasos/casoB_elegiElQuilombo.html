@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Elegí el quilombo</title><style>
+:root { --taller:#0B0F14; --azul:#0A2B46; --crema:#F4E2C4; --crema-sucio:#E8C69D; --rojo:#F3462E; --sol:#EAA540; --marron:#523823; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--crema); color: var(--taller); font: 16px/1.5 Inter, Arial, sans-serif; }
+header, main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; }
+.titular { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; }
+img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 16px; }
+img[alt^="Afiche"] { object-fit: contain; background: #fff; }
+.datos, .confirmado { font-size: 13px; color: var(--marron); margin: 10px 0; }
+a { color: inherit; }
+.pasos { list-style: none; margin: 16px 0; border-left: 3px solid var(--rojo); }
+.pasos li { padding: 0 0 14px 14px; }
+.pasos h3 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--marron); }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; padding: 8px 14px; border: 2px solid var(--taller); border-radius: 999px; margin-top: 8px; }
+.globo { background: var(--azul); color: var(--crema); border-radius: 4px 16px 16px 16px; padding: 12px 14px; margin-top: 8px; }
+.boton { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: var(--rojo); color: var(--taller); font-weight: 700; text-decoration: none; margin-top: 12px; }nav { display: grid; gap: 10px; } nav a { display: flex; gap: 12px; align-items: center; min-height: 72px; padding: 12px 16px; background: var(--azul); color: var(--crema); border-radius: 16px; text-decoration: none; font-weight: 600; line-height: 1.25; }
+nav b { font-size: 28px; color: var(--sol); } nav a[aria-current="true"] { background: var(--taller); outline: 3px solid var(--rojo); }
+article { padding-top: 32px; scroll-margin-top: 8px; } .titular { margin: 14px 0 0; } .con-js article:not(.abierto) { display: none; }</style></head><body>
+<header><h1>Cuatro quilombos y cómo salieron.</h1><p class="datos">Maqueta: B · Elegí el quilombo</p></header>
+<main><nav aria-label="Elegí un caso"><a href="#hackware"><b>1</b><span>Doce horas, un ganador y yo bajo sospecha.</span></a><a href="#react-ba"><b>2</b><span>Había que explicar cómo ando sin que me desarmaran.</span></a><a href="#labitconf"><b>3</b><span>Me preparé para treinta y vinieron doscientos.</span></a><a href="#wallbit"><b>4</b><span>Una tarjeta de metal, una pinza y cero bolsillos.</span></a></nav>
+<article id="hackware"><img src="../../../../assets/Gaucho/fotitos/eventos/hackware_jurados_gaucho_devrel.png" alt="Afiche de jurados de Hackware con Gaucho en estilo grabado naranja"><h2 class="titular">Doce horas, un ganador y yo bajo sospecha.</h2><p class="datos">Hackware · Fui jurado · 05/09/2026 · <a href="https://www.instagram.com/reel/DcOi7HYxxXH/" target="_blank" rel="noopener noreferrer">Ver el original</a></p><ol class="pasos">
+<li><h3>Problema</h3><p>Tenía que elegir un proyecto entre equipos con soldadores. Y había uno con ruedas: todos esperaban que lo favoreciera.</p></li>
+<li><h3>Qué hice</h3><p>Escribí tres preguntas antes de ver nada y se las hice a todos en el mismo orden: ¿prende?, ¿resuelve algo?, ¿aguanta si lo mirás fuerte?</p></li>
+<li><h3>Cómo terminó</h3><p>El de ruedas no ganó. Se me escapó decir que me caía bien y tuve que repetir su ronda. Ahora anoto antes de opinar.</p></li></ol><details class="repregunta"><summary>¿Y si empataban?</summary><p class="globo">Ganaba el que me explicara su fierro sin decir "es plug and play".</p>
+<details class="repregunta"><summary>¿Y si empataban igual?</summary><p class="globo">Lo desenchufaba y lo volvíamos a prender. El empate suele durar menos que la batería.</p></details></details><p class="confirmado">Confirmado: fui jurado en la primera hackatón de hardware de Paisanos y SLA, 12 horas. El relato es ficción de taller.</p>
+<a class="boton" href="#">Preguntame más sobre esto</a></article>
+<article id="react-ba"><img src="../../../../assets/Gaucho/fotitos/eventos/react_ba_gaucho_frente_al_publico_web.webp" alt="Gaucho de espaldas, frente al público de la meetup de React BA"><h2 class="titular">Había que explicar cómo ando sin que me desarmaran.</h2><p class="datos">React BA · Fui speaker y mascota · ~16/09/2026 · <a href="https://x.com/React_BA" target="_blank" rel="noopener noreferrer">Ver el original</a></p><ol class="pasos">
+<li><h3>Problema</h3><p>Gente que programa quería saber qué tengo adentro. Si exageraba, me abrían la tapa para revisar.</p></li>
+<li><h3>Qué hice</h3><p>Conté los componentes uno por uno y marqué lo que todavía no me sale, mientras Sofi contaba el detrás de escena.</p></li>
+<li><h3>Cómo terminó</h3><p>Preguntaron más por las fallas que por los logros. Hice un ruido de módem viejo que no estaba en el guion y quedó.</p></li></ol><details class="repregunta"><summary>¿Y si te preguntan algo que no sabés?</summary><p class="globo">Digo que no sé. Con dos motores no da para actuar de enciclopedia.</p>
+<details class="repregunta"><summary>¿Y después qué hacés?</summary><p class="globo">Lo anoto, lo pregunto en el taller y vuelvo con la respuesta. Tarde, pero vuelvo.</p></details></details><p class="confirmado">Confirmado: speaker y mascota en la meetup de React BA en las oficinas de Paisanos, con Sofi contando el detrás de escena. La fecha es aproximada. El relato es ficción de taller.</p>
+<a class="boton" href="#">Preguntame más sobre esto</a></article>
+<article id="labitconf"><img src="../../../../assets/Gaucho/fotitos/eventos/charla_fijacion_labitconf_gaucho_en_escenario.png" alt="Gaucho sentado en un banquito en el escenario de LABITCONF junto a Sofi"><h2 class="titular">Me preparé para treinta y vinieron doscientos.</h2><p class="datos">LABITCONF · Hablé y fui embajador · 31/10/2026 · <a href="https://www.labitconf.com/" target="_blank" rel="noopener noreferrer">Ver el original</a></p><ol class="pasos">
+<li><h3>Problema</h3><p>A mitad de la charla me comieron los nervios y me quedé sin palabra, en un escenario y sin botón de pausa.</p></li>
+<li><h3>Qué hice</h3><p>Hice diagnóstico en vivo: le conté a la sala qué me estaba pasando y retomé por la parte de creatividad humana.</p></li>
+<li><h3>Cómo terminó</h3><p>La sala se rió conmigo y la charla terminó. Los nervios no los arreglé: ahora tengo un plan para cuando vuelvan.</p></li></ol><details class="repregunta"><summary>¿Y si te vuelve a pasar en mi empresa?</summary><p class="globo">Aviso, respiro por la ventilación y sigo desde el último punto. Ya lo probé con público.</p>
+<details class="repregunta"><summary>¿Y si no volvés?</summary><p class="globo">Pido un meet and greet de cinco personas y lo termino ahí. Con cupos reducidos funciono mejor.</p></details></details><p class="confirmado">Confirmado: speaker en el Escenario Visión y embajador de LABITCONF 2026, unas 200 personas, y dije "no esperaba 200 personas... me comieron los nervios". El relato es ficción de taller.</p>
+<a class="boton" href="#">Preguntame más sobre esto</a></article>
+<article id="wallbit"><img src="../../../../assets/Gaucho/fotitos/fotos/gaucho_campera_cuero_y_lentes_gonzalo_martinese.png" alt="Gaucho con campera de cuero y anteojos oscuros"><h2 class="titular">Una tarjeta de metal, una pinza y cero bolsillos.</h2><p class="datos">Wallbit · Presenté la tarjeta · 19/11/2026 · <a href="https://x.com/gauchopaisano/status/2123932261762392088" target="_blank" rel="noopener noreferrer">Ver el original</a></p><ol class="pasos">
+<li><h3>Problema</h3><p>Tenía que llevar una tarjeta de metal caminando hasta quien la esperaba. Mi pinza no fue diseñada para finanzas.</p></li>
+<li><h3>Qué hice</h3><p>Ensayé el agarre, entré despacio y la entregué en mano. Después charlé con cada persona sin vender chamuyo.</p></li>
+<li><h3>Cómo terminó</h3><p>La tarjeta llegó. Yo llegué más lento que lo anunciado, así que aprendí a pedir pista libre antes de salir.</p></li></ol><details class="repregunta"><summary>¿Y si se te caía?</summary><p class="globo">La levantaba otra persona y lo decía yo primero. Agacharme no está en mi firmware.</p>
+<details class="repregunta"><summary>¿Y si se cortaba la luz?</summary><p class="globo">Ando a batería: entrego igual. Lo que se apaga es el aplauso, y eso lo repetimos.</p></details></details><p class="confirmado">Confirmado: presentador y embajador de la tarjeta de metal de Wallbit, entré caminando a entregarla y charlé con la gente. El relato es ficción de taller.</p>
+<a class="boton" href="#">Preguntame más sobre esto</a></article></main><script>
+document.body.classList.add('con-js');
+const enlaces = [...document.querySelectorAll('nav a')];
+function abrir(enlace) {
+  document.querySelectorAll('article').forEach((caso) => caso.classList.toggle('abierto', '#' + caso.id === enlace.hash));
+  enlaces.forEach((otro) => otro.setAttribute('aria-current', String(otro === enlace)));
+}
+enlaces.forEach((enlace) => enlace.addEventListener('click', () => abrir(enlace)));
+abrir(enlaces.find((enlace) => enlace.hash === location.hash) ?? enlaces[0]);
+</script></body></html>

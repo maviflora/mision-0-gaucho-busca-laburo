@@ -1,0 +1,18 @@
+---
+// La segunda aparición de Gaucho y la chinita: un paseo "a upa" en el pie (spec: specs/animacionesYEasterEggs.md, E6).
+// Tiene su propia franja en el footer, así nunca tapa botones ni texto. La mueve src/scripts/paseoAUpa.js.
+import { dibujarPixelArt, SPRITES_DEL_ENCUENTRO } from '../scripts/logicaDeEasterEggs.js';
+
+// Arrancan de frente; Gaucho va segundo en el HTML para dibujarse por delante cuando va sentado arriba.
+const integrantes = ['chinita', 'gaucho'].map((nombre) => ({
+  nombre,
+  dibujo: dibujarPixelArt(SPRITES_DEL_ENCUENTRO[nombre].poses.frente, SPRITES_DEL_ENCUENTRO[nombre].paleta, 1),
+}));
+---
+<div class="paseo-a-upa" id="paseo-a-upa" aria-hidden="true">
+  {integrantes.map(({ nombre, dibujo }) => <div class="integrante-del-paseo" data-integrante={nombre} set:html={dibujo}></div>)}
+</div>
+
+<script>
+  import '../scripts/paseoAUpa.js';
+</script>

@@ -2,8 +2,9 @@
 // Todo lo externo (base de datos, Gemini, prompts, reloj) entra inyectado: así se testea con dobles de prueba.
 // Las rutas de src/pages/api/entrevista/ solo traducen HTTP <-> este servicio.
 import { ErrorDeApi } from './errorDeApi.js';
-import { MENSAJE_DE_GAUCHO_OCUPADO } from '../compartido/constantesDeLlamada.js';
+import { MENSAJE_DE_GAUCHO_EN_REUNION, MENSAJE_DE_GAUCHO_OCUPADO, MILISEGUNDOS_DE_VOZ_RECIENTE } from '../compartido/constantesDeLlamada.js';
 import { crearLimitadorDeRitmo } from './limitadorDeRitmo.js';
+import { motivoParaNoLlamar, VENTANA_DE_BUSQUEDA_EN_MS } from './limiteDeLlamadasPorPersona.js';
 import { ErrorDeGauchoApi } from './clienteGauchoApi.js';
 import { construirContextoDeLlamada } from './contextoDeLlamada.js';
 import { convertirWavAMono16k } from './audioWav.js';
@@ -34,8 +35,6 @@ export { MENSAJE_DE_GAUCHO_OCUPADO };
 const MILISEGUNDOS_DE_CACHE_DE_CREDITOS = 60 * 1000;
 // Un turno de voz que no termina (cliente que se fue sin avisar, API colgada) suelta solo el candado a los 90 s.
 const MILISEGUNDOS_DE_VENCIMIENTO_DEL_CANDADO = 90 * 1000;
-// Gaucho cuenta como "ocupado" si otra llamada abierta usó su voz hace menos de esto (migración 003).
-const MILISEGUNDOS_DE_VOZ_RECIENTE = 2 * 60 * 1000;
 const MENSAJE_DE_ERROR_GENERICO_DE_GAUCHO = 'No pude procesar ese turno. Probá de nuevo.';
 
 /**
@@ -66,6 +65,9 @@ function depurarEventoDeLaApi(evento, datos) {
 // Tiempo máximo del turno de contexto invisible (tts + conversión + converse + leer el stream). Pasado esto se corta y
 // la llamada sigue sin contexto. `iniciar` espera este turno antes de responder, así que no puede ser largo.
 const MILISEGUNDOS_MAXIMOS_DEL_TURNO_DE_CONTEXTO = 15 * 1000;
+// Tiempo máximo para que Gaucho conteste un mensaje escrito (tts + conversión + converse + leer el stream). Pasado esto
+// contesta Gemini (que tiene su propio tope de 15 s): la persona está mirando "Pensando…" mientras tanto.
+const MILISEGUNDOS_MAXIMOS_DEL_TURNO_ESCRITO = 20 * 1000;
 
 // Valores por defecto de los topes de la API de Gaucho si la configuración no los trae.
 const MAXIMO_DE_TURNOS_POR_VENTANA_POR_DEFECTO = 6; // turnos de voz por IP por ventana de ritmo
@@ -149,11 +151,13 @@ function ofertaExtraida(jsonDeGemini, contratante) {
  * @param {{promptDeGaucho: string, promptDeExtraccion: string}} dependencias.prompts
  * @param {object} dependencias.configuracion límites (ver src/api/configuracion.js)
  * @param {object|null} [dependencias.clienteGaucho] cliente de la API de Sofi (src/api/clienteGauchoApi.js); null si falta su configuración
+ * @param {{obtenerReservaEnCurso: (instante: Date) => Promise<{email: string} | null>} | null} [dependencias.agenda]
+ *   la agenda (src/api/baseDeAgenda.js): durante un turno reservado solo puede llamar quien lo reservó
  * @param {() => number} [dependencias.ahora] reloj en ms (inyectable para tests)
  * @param {(mensaje: string) => void} [dependencias.registrarAviso] donde se anotan avisos sin datos personales (por defecto, console.warn)
  */
 export function crearServicioDeEntrevista({
-  baseDeDatos, gemini, prompts, configuracion, clienteGaucho = null, ahora = Date.now, registrarAviso = console.warn,
+  baseDeDatos, gemini, prompts, configuracion, clienteGaucho = null, agenda = null, ahora = Date.now, registrarAviso = console.warn,
 }) {
   const limitadorDeInicio = crearLimitadorDeRitmo({
     maximo: configuracion.maximoDeInicioPorVentana,
@@ -173,6 +177,13 @@ export function crearServicioDeEntrevista({
   });
   const limitadorDeVoz = crearLimitadorDeRitmo({
     maximo: configuracion.maximoDeVozPorVentana ?? MAXIMO_DE_VOZ_POR_VENTANA_POR_DEFECTO,
+    ventanaMs: configuracion.ventanaDeRitmoEnMs,
+    ahora,
+  });
+  // Un mensaje escrito que contesta Gaucho gasta saldo igual que un turno de voz: mismo ritmo máximo, contado aparte
+  // para que escribir no deje sin voz a la persona. Pasado el ritmo no hay error: contesta Gemini.
+  const limitadorDeTextosAGaucho = crearLimitadorDeRitmo({
+    maximo: configuracion.maximoDeTurnosPorVentana ?? MAXIMO_DE_TURNOS_POR_VENTANA_POR_DEFECTO,
     ventanaMs: configuracion.ventanaDeRitmoEnMs,
     ahora,
   });
@@ -271,6 +282,22 @@ export function crearServicioDeEntrevista({
     } catch {
       // se ignora a propósito
     }
+  }
+
+  /**
+   * Agenda (specs/agendaDeGaucho.md): si ahora hay un turno reservado por otro email, lanza 423.
+   * Si la agenda no responde (por ejemplo, falta la migración 005) la llamada sigue: no se puede saber de quién es.
+   */
+  async function exigirQueNoSeaElTurnoDeOtraPersona(email) {
+    if (!agenda) return;
+    let reserva;
+    try {
+      reserva = await agenda.obtenerReservaEnCurso(new Date(ahora()));
+    } catch {
+      registrarAviso('[entrevista] No se pudo consultar la agenda; la llamada sigue sin ese control.');
+      return;
+    }
+    if (reserva && reserva.email.toLowerCase() !== email) throw new ErrorDeApi(423, MENSAJE_DE_GAUCHO_EN_REUNION);
   }
 
   /**
@@ -393,6 +420,93 @@ export function crearServicioDeEntrevista({
     }
   }
 
+  /** C8: sin créditos, la próxima llamada no tiene que volver a probar con Sofi hasta que se renueve el caché. */
+  function recordarSiNoHayCreditos(error) {
+    if (error instanceof ErrorDeGauchoApi && error.motivo === 'sin_creditos') {
+      creditosRecordados = { instante: ahora(), datos: { activo: false, saldo: 0 } };
+    }
+  }
+
+  /**
+   * Le "habla" a Gaucho con un texto (su API solo escucha audio): /tts -> WAV mono 16 kHz -> /audio/converse.
+   * Gasta 1 turno (tope diario y de la llamada), contado recién cuando se va a mandar a /converse.
+   * Devuelve el iterable de eventos, o null si no quedaban turnos. `alCambiarDePaso` sirve para el log de fallas.
+   */
+  async function decirleAGauchoUnTexto({ texto, entrevistaId, señal, alCambiarDePaso }) {
+    alCambiarDePaso('tts');
+    const wavDeLaVoz = await esperarOAbortar(clienteGaucho.tts({ texto }), señal);
+    alCambiarDePaso('conversion');
+    const audio = convertirWavAMono16k(wavDeLaVoz);
+
+    // Se cuenta recién ahora, cuando de verdad se va a gastar el turno (si tts o la conversión fallaron, no se gastó nada).
+    alCambiarDePaso('topes');
+    const fecha = fechaDelDia(ahora());
+    const limiteDiario = configuracion.limiteDiarioDeTurnosDeGaucho ?? Infinity;
+    const limitePorLlamada = configuracion.maximoDeTurnosPorLlamada ?? Infinity;
+    if (!(await baseDeDatos.sumarTurnoDeGauchoDelDia(fecha, limiteDiario))) return null;
+    if (!(await baseDeDatos.sumarTurnoDeVozDeEntrevista(entrevistaId, limitePorLlamada, new Date(ahora())))) return null;
+
+    alCambiarDePaso('converse');
+    return esperarOAbortar(clienteGaucho.converse({ audio, señal }), señal);
+  }
+
+  /** Junta las oraciones (y la letra, si canta) en un solo texto. Devuelve null si el turno no terminó bien. */
+  async function juntarRespuestaDeGaucho(eventos) {
+    const partes = [];
+    for await (const { evento, datos } of eventos) {
+      const eventoConocido = depurarEventoDeLaApi(evento, datos);
+      if (!eventoConocido) continue;
+      if (evento === 'error') return null;
+      if (evento === 'sentence') partes.push(datos.text.trim());
+      if (evento === 'sing') partes.push(datos.lyrics.trim());
+      if (evento === 'done') return partes.filter(Boolean).join(' ') || null;
+    }
+    return null; // el stream se cortó sin "done": no se muestra una respuesta a medias
+  }
+
+  /**
+   * T1 y T3: le pide a Gaucho que conteste un mensaje escrito. Devuelve su respuesta, o null si hay que usar Gemini:
+   * sin API, ocupado, sin saldo, con un tope o el ritmo agotado, o ante cualquier falla. Nunca lanza ni pasa la llamada
+   * a modo respaldo. La transcripción que devuelve Sofi es la del audio sintetizado: se ignora.
+   *
+   * Cada mensaje que contesta Gaucho cuesta 1 turno del saldo real de Sofi (aunque después falle /converse).
+   */
+  async function pedirRespuestaEscritaAGaucho(entrevista, texto, ip) {
+    if (!clienteGaucho || hayUnTurnoEnCurso()) return null;
+    // El candado se toma sin ningún await desde el chequeo: si no, dos pedidos podrían pasar a la vez.
+    const turno = tomarElCandadoDeTurno();
+    const señal = turno.controlador.signal;
+    const temporizador = setTimeout(
+      () => turno.controlador.abort(),
+      configuracion.esperaMaximaDelTextoEnMs ?? MILISEGUNDOS_MAXIMOS_DEL_TURNO_ESCRITO,
+    );
+    let pasoEnCurso = 'topes';
+    try {
+      // Se miran los topes antes de /tts para no hacer esperar a la persona por un turno que no se va a poder mandar.
+      if ((entrevista.turnosDeVoz ?? 0) >= (configuracion.maximoDeTurnosPorLlamada ?? Infinity)) return null;
+      const turnosDeHoy = await baseDeDatos.leerTurnosDeGauchoDelDia(fechaDelDia(ahora()));
+      if (turnosDeHoy >= (configuracion.limiteDiarioDeTurnosDeGaucho ?? Infinity)) return null;
+      if (await elSaldoDeGauchoEsBajo()) return null;
+      if (!limitadorDeTextosAGaucho.intentar(ip)) return null;
+
+      const eventos = await decirleAGauchoUnTexto({
+        texto, entrevistaId: entrevista.id, señal, alCambiarDePaso: (paso) => { pasoEnCurso = paso; },
+      });
+      if (!eventos) return null;
+      return await esperarOAbortar(juntarRespuestaDeGaucho(eventos), señal);
+    } catch (error) {
+      recordarSiNoHayCreditos(error);
+      const motivo = error instanceof ErrorDeGauchoApi ? error.motivo : señal.aborted ? 'tiempo_agotado' : 'error_interno';
+      // Solo el paso y el motivo: nunca lo que escribió la persona ni el mensaje del error original.
+      registrarAviso(`[entrevista] Gaucho no pudo contestar un mensaje escrito en el paso "${pasoEnCurso}" (${motivo}); contesta Gemini.`);
+      return null;
+    } finally {
+      clearTimeout(temporizador);
+      turno.controlador.abort(); // si quedó algo colgado del pedido, se corta
+      soltarElCandadoDeTurno(turno);
+    }
+  }
+
   /**
    * C2: turno de contexto INVISIBLE. Le dice a Gaucho, en voz, con quién habla y dónde está (la API de Sofi no acepta
    * contexto de otra forma): texto de C1 -> /tts -> WAV mono 16 kHz -> /audio/converse. La respuesta se consume entera
@@ -413,21 +527,13 @@ export function crearServicioDeEntrevista({
     const señal = turno.controlador.signal;
     let pasoEnCurso = 'tts';
     try {
-      const textoDeContexto = contextoDeLaEntrevista({ contratante, fondoId });
-      const wavDeLaVoz = await esperarOAbortar(clienteGaucho.tts({ texto: textoDeContexto }), señal);
-      pasoEnCurso = 'conversion';
-      const audio = convertirWavAMono16k(wavDeLaVoz);
-
-      // Se cuenta recién ahora, cuando de verdad se va a gastar el turno (si tts o la conversión fallaron, no se gastó nada).
-      pasoEnCurso = 'topes';
-      const fecha = fechaDelDia(ahora());
-      const limiteDiario = configuracion.limiteDiarioDeTurnosDeGaucho ?? Infinity;
-      const limitePorLlamada = configuracion.maximoDeTurnosPorLlamada ?? Infinity;
-      if (!(await baseDeDatos.sumarTurnoDeGauchoDelDia(fecha, limiteDiario))) return;
-      if (!(await baseDeDatos.sumarTurnoDeVozDeEntrevista(entrevistaId, limitePorLlamada, new Date(ahora())))) return;
-
-      pasoEnCurso = 'converse';
-      const eventos = await esperarOAbortar(clienteGaucho.converse({ audio, señal }), señal);
+      const eventos = await decirleAGauchoUnTexto({
+        texto: contextoDeLaEntrevista({ contratante, fondoId }),
+        entrevistaId,
+        señal,
+        alCambiarDePaso: (paso) => { pasoEnCurso = paso; },
+      });
+      if (!eventos) return;
       // Se lee hasta el "done" y se tira todo lo que llegue.
       await esperarOAbortar((async () => {
         for await (const { evento } of eventos) {
@@ -435,10 +541,7 @@ export function crearServicioDeEntrevista({
         }
       })(), señal);
     } catch (error) {
-      // C8: sin créditos, la próxima llamada no tiene que volver a probar con Sofi hasta que se renueve el caché.
-      if (error instanceof ErrorDeGauchoApi && error.motivo === 'sin_creditos') {
-        creditosRecordados = { instante: ahora(), datos: { activo: false, saldo: 0 } };
-      }
+      recordarSiNoHayCreditos(error);
       const motivo = error instanceof ErrorDeGauchoApi ? error.motivo : señal.aborted ? 'tiempo_agotado' : 'error_interno';
       // Solo el paso y el motivo: nunca nombre, empresa, email ni el mensaje del error original (podría arrastrar datos).
       registrarAviso(`[entrevista] El turno de contexto de Gaucho falló en el paso "${pasoEnCurso}" (${motivo}); la llamada sigue sin contexto.`);
@@ -461,6 +564,12 @@ export function crearServicioDeEntrevista({
       }
       const contratante = validarDatosDeContratante(datos);
       const fondoId = validarFondoId(datos.fondoId); // F2: opcional, un id desconocido cae al fondo por defecto
+      if (configuracion.limitarLlamadasPorPersona) {
+        const anteriores = await baseDeDatos.listarLlamadasDelEmail(contratante.email, new Date(ahora() - VENTANA_DE_BUSQUEDA_EN_MS));
+        const motivo = motivoParaNoLlamar(anteriores, ahora());
+        if (motivo) throw new ErrorDeApi(429, motivo);
+      }
+      await exigirQueNoSeaElTurnoDeOtraPersona(contratante.email); // quien reservó pasa; el límite de arriba vale igual
       // Sin API de Gaucho configurada no hay memoria compartida que proteger ni saldo que mirar.
       if (!clienteGaucho) {
         const entrevistaId = await baseDeDatos.crearEntrevista({ contratante, inicio: new Date(ahora()), fondoId });
@@ -500,6 +609,13 @@ export function crearServicioDeEntrevista({
 
       // Si la entrevista ya está en modo respaldo no se vuelve a gastar cupo de Gemini.
       if (entrevista.modoRespaldo) return responderEnModoRespaldo(entrevistaId);
+
+      // T1: primero contesta Gaucho (su cerebro real); Gemini queda de respaldo.
+      const respuestaDeGaucho = await pedirRespuestaEscritaAGaucho(entrevista, texto, ip);
+      if (respuestaDeGaucho) {
+        await baseDeDatos.guardarMensaje({ entrevistaId, autor: 'gaucho', texto: respuestaDeGaucho });
+        return { respuesta: respuestaDeGaucho, modoRespaldo: false };
+      }
 
       const mensajes = await baseDeDatos.listarMensajes(entrevistaId);
       const respuestaDeGemini = await pedirAGeminiSiHayCupo({

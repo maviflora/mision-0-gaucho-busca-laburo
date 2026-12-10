@@ -211,6 +211,7 @@ function iniciarPagina() {
     alVolverALaPrevia() {
       salirDePantallaCompleta(document);
       cerrarMenus();
+      montarFondoDeLaSala(); // la próxima llamada encuentra a Gaucho en otro lugar
       abrirLaPrevia();
     },
   };

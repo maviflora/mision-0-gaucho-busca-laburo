@@ -11,6 +11,7 @@ const RAIZ_DEL_REPO = join(import.meta.dirname, '..');
 const leer = (...partes) => readFileSync(join(RAIZ_DEL_REPO, ...partes), 'utf8');
 
 const { fondosDeGaucho } = await import('../src/data/fondosDeGaucho.js');
+const { montarFondoDeLaSala } = await import('../src/scripts/fondoDeLaSala.js');
 const {
   elegirFondo, calcularPosicionEnElTile, calcularAnchoDeLaImagenEnElTile, CLAVE_DEL_FONDO_ANTERIOR,
   leerIdDelFondoAnterior, guardarIdDelFondo,
@@ -183,4 +184,48 @@ test('con prefers-reduced-motion los ojos no titilan y fuera de llamada la capa 
 test('el tile reserva el encuadre del fondo (cover + --encuadre-del-fondo)', () => {
   assert.match(css, /\.tile-gaucho img\s*\{[^}]*object-position:\s*var\(--encuadre-del-fondo/);
   assert.match(css, /\.tile-gaucho img, \.tile-cv img\s*\{[^}]*object-fit:\s*cover/);
+});
+
+// --- Volver a llamar cambia de lugar ---
+
+/** DOM mínimo de la sala: el tile con su imagen y las dos luces, localStorage y un ResizeObserver que se puede disparar. */
+function crearSalaFalsa() {
+  const crearLuz = () => ({ style: {} });
+  const luces = { izquierdo: crearLuz(), derecho: crearLuz() };
+  const capaDeOjos = { querySelector: (selector) => luces[selector.includes('izquierdo') ? 'izquierdo' : 'derecho'] };
+  const imagen = {};
+  const tile = {
+    clientWidth: 800, clientHeight: 600, dataset: {}, style: { setProperty() {} },
+    querySelector: (selector) => (selector === 'img' ? imagen : capaDeOjos),
+  };
+  const observadoresActivos = new Set();
+  class ResizeObserver {
+    constructor(alCambiar) { this.alCambiar = alCambiar; }
+    observe() { observadoresActivos.add(this); }
+    disconnect() { observadoresActivos.delete(this); }
+  }
+  const guardado = new Map();
+  const localStorage = { getItem: (clave) => guardado.get(clave) ?? null, setItem: (clave, valor) => guardado.set(clave, valor) };
+  const documento = { querySelector: () => tile, defaultView: { localStorage, ResizeObserver } };
+  return { documento, tile, observadoresActivos };
+}
+
+test('montar de nuevo el fondo (volver a llamar) cambia de lugar', () => {
+  const { documento, tile } = crearSalaFalsa();
+  const primero = montarFondoDeLaSala({ documento, azar: () => 0 });
+  const segundo = montarFondoDeLaSala({ documento, azar: () => 0 });
+  assert.notEqual(segundo.id, primero.id);
+  assert.equal(tile.dataset.fondo, segundo.id);
+});
+
+test('montar de nuevo no deja observadores del fondo anterior moviendo los ojos', () => {
+  const { documento, observadoresActivos } = crearSalaFalsa();
+  montarFondoDeLaSala({ documento });
+  montarFondoDeLaSala({ documento });
+  assert.equal(observadoresActivos.size, 1);
+});
+
+test('la página elige otro fondo al volver a la previa', () => {
+  const codigo = readFileSync(new URL('../src/scripts/videollamadaPagina.js', import.meta.url), 'utf8');
+  assert.match(codigo, /alVolverALaPrevia\(\) \{[^}]*montarFondoDeLaSala\(\)/);
 });

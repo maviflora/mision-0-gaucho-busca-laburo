@@ -2,6 +2,7 @@
 // Cada función devuelve el dato limpio o lanza un ErrorDeApi 400 (definido en errorDeApi.js).
 import { ErrorDeApi } from './errorDeApi.js';
 import { ID_DEL_FONDO_POR_DEFECTO, TEXTOS_DE_LOS_FONDOS } from '../compartido/textosDeLosFondos.js';
+import { TIPOS_DE_RESERVA } from '../compartido/calendarioDeGaucho.js';
 
 export const LARGO_MAXIMO = {
   nombre: 80,
@@ -9,6 +10,7 @@ export const LARGO_MAXIMO = {
   empresa: 120,
   puesto: 120,
   mensaje: 1000,
+  rol: 120,
 };
 
 const FORMATO_DE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,6 +45,37 @@ export function validarDatosDeContratante(datos) {
     empresa: leerTextoObligatorio(datos.empresa, 'empresa', LARGO_MAXIMO.empresa),
     puesto: leerTextoObligatorio(datos.puesto, 'puesto', LARGO_MAXIMO.puesto),
     consentimiento: true,
+  };
+}
+
+/** Valida el tipo de reserva de la agenda ('reunion' o 'contratacion'). */
+export function validarTipoDeReserva(tipo) {
+  if (!TIPOS_DE_RESERVA.includes(tipo)) throw new ErrorDeApi(400, 'El tipo de reserva no es válido.');
+  return tipo;
+}
+
+/** Valida un pedido de reserva (specs/agendaDeGaucho.md). El rol solo existe en las contrataciones. */
+export function validarDatosDeReserva(datos) {
+  if (datos === null || typeof datos !== 'object') {
+    throw new ErrorDeApi(400, 'El cuerpo del pedido no es válido.');
+  }
+  const tipo = validarTipoDeReserva(datos.tipo);
+  if (datos.consentimiento !== true) {
+    throw new ErrorDeApi(400, 'Hace falta tu consentimiento para guardar la reserva.');
+  }
+  const inicioEnMs = Date.parse(leerTextoObligatorio(datos.inicio, 'inicio', 40));
+  if (Number.isNaN(inicioEnMs)) throw new ErrorDeApi(400, 'El horario no es válido.');
+  const email = leerTextoObligatorio(datos.email, 'email', LARGO_MAXIMO.email).toLowerCase();
+  if (!FORMATO_DE_EMAIL.test(email)) {
+    throw new ErrorDeApi(400, 'El email no parece válido.');
+  }
+  return {
+    tipo,
+    inicioEnMs,
+    nombre: leerTextoObligatorio(datos.nombre, 'nombre', LARGO_MAXIMO.nombre),
+    email,
+    empresa: leerTextoObligatorio(datos.empresa, 'empresa', LARGO_MAXIMO.empresa),
+    rol: tipo === 'contratacion' ? leerTextoObligatorio(datos.rol, 'rol', LARGO_MAXIMO.rol) : null,
   };
 }
 

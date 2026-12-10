@@ -45,7 +45,27 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Fondo texturado de la home: tostado con una grilla de puntitos cada 24 px, sin imágenes (specs/webGaucho.md).
+   Las secciones claras no pintan fondo propio para dejarlo ver. En modo Omnibot (oscuro) no se aplica. */
+body.fondo-texturado:not(.modo-omnibot) {
+  --fondo-pagina: var(--gaucho-crema-sucio);
+  --punto-del-fondo: color-mix(in srgb, var(--gaucho-marron-sombrero) 14%, var(--fondo-pagina));
+  --texto-apagado: color-mix(in srgb, var(--texto) 14%, var(--fondo-pagina)); /* el texto sin prender, sobre este fondo */
+  background-color: var(--fondo-pagina);
+  background-image: radial-gradient(circle, var(--punto-del-fondo) 1.2px, transparent 1.8px);
+  background-size: 24px 24px;
+}
+/* Guarda pampa: separador tenue entre algunas secciones claras de la home (specs/webGaucho.md). Va con el fondo
+   texturado: sin él (o en modo Omnibot) no se dibuja. Es decorativa (aria-hidden en el HTML). */
+.guarda-pampa { display: none; }
+body.fondo-texturado:not(.modo-omnibot) .guarda-pampa { display: block; position: relative; height: 39px; border-block: 1px solid var(--borde); }
+/* Rombos escalonados (módulo de 3 px, se repiten cada 51x27). El SVG es solo la forma: el color lo pone la variable. */
+.guarda-pampa::before { content: ""; position: absolute; inset: 5px 0; background-color: color-mix(in srgb, var(--gaucho-marron-sombrero) 34%, transparent); mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2251%22%20height%3D%2227%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%2218%22%20y%3D%220%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%223%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%223%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%223%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%226%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%226%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%226%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%226%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2242%22%20y%3D%226%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%229%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%229%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%229%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%229%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2239%22%20y%3D%229%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2242%22%20y%3D%229%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%229%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2239%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2248%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2239%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2242%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2245%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2242%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2221%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2221%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2221%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%223%22%2F%3E%3C%2Fsvg%3E") repeat-x center / 51px 27px; }
+/* El video del CV no deja aire debajo: se lo da la guarda */
+.video-del-cv + .guarda-pampa { margin-top: 80px; }
+/* La línea de abajo de la guarda reemplaza a la de arriba de los datos, así no quedan dos */
+body.fondo-texturado:not(.modo-omnibot) .guarda-pampa + section .datos { border-top: 0; }
+img, video[data-portada-en-video] { display: block; width: 100%; height: 100%; object-fit: cover; }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -53,6 +73,14 @@ button { cursor: pointer; }
 h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
 
+/* Barras de scroll de toda la web: finas, redondeadas y sin las flechas grises del sistema */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--gaucho-crema-sucio); }
+::-webkit-scrollbar-thumb { border: 2px solid var(--gaucho-crema-sucio); border-radius: 999px; background: var(--gaucho-marron-sombrero); }
+/* Firefox no entiende lo de arriba (y si Chrome ve scrollbar-color, lo ignora): va aparte */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--gaucho-marron-sombrero) var(--gaucho-crema-sucio); }
+}
 .etiqueta { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
 .enlace { text-decoration: underline; text-decoration-color: var(--gaucho-rojo-ojos); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .enlace:hover { text-decoration-color: var(--gaucho-azul-omnibot); }
@@ -63,6 +91,46 @@ ul { padding: 0; list-style: none; }
 .boton-lleno { background: var(--texto); color: var(--fondo); }
 .boton:disabled { opacity: 0.45; cursor: not-allowed; }
 .boton:not(:disabled):hover { background: var(--gaucho-sol); color: var(--gaucho-taller); border-color: var(--gaucho-sol); }
+/* "Llamar ahora" cuando Gaucho está ocupado: es un link sin href, así que no tiene :disabled (specs/agendaDeGaucho.md) */
+a.boton[aria-disabled="true"], a.boton[aria-disabled="true"]:hover { opacity: 0.45; cursor: not-allowed; background: var(--texto); color: var(--fondo); border-color: var(--texto); }
+
+/* ---------- Agenda: diálogos para programar y contratar ---------- */
+.con-turno a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; }
+.dialogo-de-agenda { width: min(100% - 32px, 440px); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 24px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); color: var(--texto); text-align: left; }
+.dialogo-de-agenda::backdrop { background: color-mix(in srgb, var(--gaucho-taller) 70%, transparent); }
+.formulario-de-agenda { display: grid; gap: 12px; }
+.formulario-de-agenda h3 { font-size: 20px; font-weight: 600; }
+.formulario-de-agenda label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
+.formulario-de-agenda input:not([type="checkbox"]), .formulario-de-agenda select { width: 100%; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); font-size: 16px; }
+.formulario-de-agenda .consentimiento { grid-template-columns: 24px 1fr; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; line-height: 1.4; }
+.formulario-de-agenda .consentimiento input { width: 24px; height: 24px; margin: 0; }
+.formulario-de-agenda [hidden] { display: none; }
+
+/* Selector de turnos (diálogos y fin de la llamada): fila de días con scroll y grilla de horarios.
+   Los radios quedan invisibles encima de su cartel: se tocan, se recorren con el teclado y se leen igual. */
+.selector-de-turno { min-width: 0; margin: 0; padding: 0; border: 0; }
+.selector-de-turno[hidden] { display: none; }
+.selector-de-turno legend { margin-bottom: 4px; padding: 0; font-size: 13px; font-weight: 500; }
+.dias { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 10px; scroll-snap-type: x proximity; }
+/* La barra de los días: una línea fina y redondeada en vez de la gris del sistema con flechas */
+.dias::-webkit-scrollbar { height: 4px; }
+.dias::-webkit-scrollbar-track { margin-inline: 4px; border-radius: 999px; background: color-mix(in srgb, var(--borde) 45%, transparent); }
+.dias::-webkit-scrollbar-thumb { border: 0; border-radius: 999px; background: var(--gaucho-marron-sombrero); }
+/* Firefox no entiende lo de arriba (y si Chrome ve scrollbar-width, lo ignora): va aparte */
+@supports not selector(::-webkit-scrollbar) {
+  .dias { scrollbar-width: thin; scrollbar-color: var(--gaucho-marron-sombrero) transparent; }
+}
+.horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; max-height: 208px; overflow-y: auto; padding: 4px; }
+.selector-de-turno .opcion-de-turno { position: relative; display: block; flex: 0 0 auto; scroll-snap-align: start; cursor: pointer; }
+.selector-de-turno .opcion-de-turno input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+/* Cada día ocupa algo más de un cuarto: así asoma el cuarto y se nota que la fila se desliza */
+.dias .opcion-de-turno { flex-basis: 28%; }
+.dias .opcion-de-turno span { padding: 0 8px; }
+.opcion-de-turno span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--borde); border-radius: 12px; font-size: 14px; white-space: nowrap; }
+.opcion-de-turno input:checked + span { border-color: var(--texto); background: var(--texto); color: var(--fondo); font-weight: 600; }
+.opcion-de-turno input:focus-visible + span { outline: 2px solid var(--gaucho-celeste); outline-offset: 2px; }
+.turno-elegido { font-size: 14px; font-weight: 600; }
+.campo-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* ---------- Nav: píldora flotante (transparente sobre la foto, sólida después de 50 px) ---------- */
 .nav-pildora {
@@ -95,7 +163,7 @@ ul { padding: 0; list-style: none; }
 
 /* ---------- Escenario que se expande (el hero y la sección oscura de la comunidad) ----------
    Estructura de EVASION: un escenario sticky de 100 % de alto y 200 % de recorrido. La lógica está en src/scripts/escenarios.js. */
-.expande { position: relative; background: var(--fondo); }
+.expande { position: relative; }
 .expande--oscuro { background: var(--oscuro); color: var(--texto-oscuro); }
 .expande-escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .expande-fila { position: relative; display: flex; align-items: stretch; justify-content: center; width: 100%; height: 100%; }
@@ -105,6 +173,13 @@ ul { padding: 0; list-style: none; }
 .expande-centro { position: relative; flex: 0 0 auto; width: 100%; height: 100%; overflow: hidden; will-change: transform; background: var(--superficie); }
 .expande-centro > img, .expande-lado img { position: absolute; inset: 0; }
 .expande-centro > img { object-position: 40% 50%; }
+/* Encuadre del retrato de la portada: 54% centra la cabeza en pantallas angostas (celu) y 35% la baja por debajo de la nav */
+[data-escenario="hero"] .expande-centro > img { object-position: 54% 35%; }
+/* Portada sin foto (cargando o fallada): fondo oscuro para que se lean la nav y GAUCHO, que son crema.
+   El texto alternativo no se dibuja (se encimaba con la nav), pero el alt sigue para los lectores de pantalla.
+   Con la foto cargada no se ve nada de esto. */
+[data-escenario="hero"] .expande-centro { background: var(--gaucho-taller); }
+[data-escenario="hero"] .expande-centro > img { color: transparent; }
 .expande-velo { position: absolute; inset: 0; background: color-mix(in srgb, var(--gaucho-taller) 40%, transparent); }
 .expande-texto { position: absolute; inset: 0; display: flex; align-items: flex-end; overflow: hidden; }
 .expande-espacio { height: 200svh; }
@@ -119,7 +194,7 @@ ul { padding: 0; list-style: none; }
 .tagline { padding: 128px 24px 112px; }
 .tagline p { max-width: 672px; margin-inline: auto; text-align: center; font-size: 24px; line-height: 1.625; color: var(--tenue); }
 
-/* ---------- Dos tarjetas que entran desde los costados sobre una palabra gigante (los dos primeros laburos) ---------- */
+/* ---------- Dos tarjetas que entran desde los costados sobre una palabra gigante (Hackware y LABITCONF) ---------- */
 .cartas-pista { position: relative; height: 200svh; }
 .cartas-escenario { position: sticky; top: 0; display: flex; align-items: center; justify-content: center; height: 100svh; overflow: hidden; }
 .cartas-caja { position: relative; width: 100%; }
@@ -131,14 +206,30 @@ ul { padding: 0; list-style: none; }
 .descripcion .etiqueta { display: block; }
 .descripcion p:not(.etiqueta) { margin-top: 32px; font-size: 30px; line-height: 1.625; color: var(--tenue); }
 
+/* Video del CV (specs/videoDelCv.md): zoom in leve atado al scroll mientras entra en pantalla.
+   Un navegador sin animation-timeline muestra el último cuadro: el video quieto a tamaño completo. */
+.video-del-cv { max-width: 768px; margin: 0 auto; padding: 0 24px; text-align: center; }
+.video-del-cv p { margin-bottom: 32px; font-size: 24px; font-weight: 500; line-height: 1.3; letter-spacing: -0.025em; }
+/* En pantallas bajas (celu apaisado) manda el alto: se achica también el ancho con la proporción del video
+   (1148×874), así no se deforma ni le quedan bandas a los costados. El width: 100% es para navegadores sin svh. */
+.video-del-cv video { display: block; width: 100%; width: min(100%, calc(80svh * 1148 / 874)); height: auto; max-height: 80svh; margin: 0 auto; border-radius: var(--radio); background: var(--superficie); }
+@keyframes zoom-del-video { from { transform: scale(0.9); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .video-del-cv video { animation: zoom-del-video linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+}
+
+/* Botón de parlante de las portadas con sonido (specs/portadaEnVideoHackware.md): tachado mientras está mudo. */
+.boton-de-sonido { position: absolute; z-index: 2; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--gaucho-taller) 70%, transparent); color: var(--gaucho-crema-tomy); cursor: pointer; }
+.boton-de-sonido[aria-pressed="false"] .ondas, .boton-de-sonido[aria-pressed="true"] .tachado { display: none; }
+
 /* ---------- Features: título centrado y grilla de tarjetas (los 4 laburos) ---------- */
 .titulo-centrado { padding: 80px 24px; text-align: center; }
 .titulo-centrado h2 { font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
 .titulo-centrado p { max-width: 448px; margin: 24px auto 0; font-size: 14px; color: var(--tenue); }
 .features { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 0 24px 80px; }
 .feature-foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radio); background: var(--superficie); }
-.feature-foto img { transition: transform 0.7s ease-out; }
-.feature:hover .feature-foto img { transform: scale(1.05); }
+.feature-foto img, .feature-foto video { transition: transform 0.7s ease-out; }
+.feature:hover .feature-foto img, .feature:hover .feature-foto video { transform: scale(1.05); }
 .feature-texto { padding: 24px 0; }
 .feature-texto .etiqueta { margin-bottom: 8px; }
 .feature-texto h3 { font-size: 20px; font-weight: 600; }
@@ -151,8 +242,30 @@ ul { padding: 0; list-style: none; }
 .relato dd { font-size: 14px; }
 .confirmado { margin-top: 12px; font-size: 12px; color: var(--tenue); }
 
+/* Zoom a cada laburo (specs/zoomDeLaburos.md). zoomDeLaburos.js agrega .con-zoom, ubica las tarjetas y les pasa
+   --zoom (0 = en la cuadrícula, 1 = a pantalla completa): foto y texto se acomodan solos con esa variable. */
+.con-zoom { height: 600svh; }
+.con-zoom .laburos-escenario { position: sticky; top: 0; display: flex; height: 100svh; padding: 96px 16px 16px; }
+.con-zoom .features { position: relative; flex: 1; display: block; padding: 0; }
+.con-zoom .feature { --zoom: 0; --alto-del-titulo: 64px; position: absolute; overflow: hidden; border-radius: var(--radio); }
+.con-zoom .feature.en-foco { background: var(--superficie); }
+/* Celular: la foto arriba y el texto abajo; al acercarse la foto cede lugar al relato */
+.con-zoom .feature-foto { position: absolute; top: 0; left: 0; width: 100%; height: calc((100% - var(--alto-del-titulo)) * (1 - 0.6 * var(--zoom))); aspect-ratio: auto; }
+.con-zoom .feature-foto img, .con-zoom .feature-foto video { width: 100%; height: 100%; object-fit: cover; }
+/* El título se desvanece al empezar el zoom y reaparece ya acomodado: así nunca queda encima de la foto */
+.con-zoom .feature-texto { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--alto-del-titulo); overflow: hidden; padding: 8px 4px; opacity: calc(1 - 4 * var(--zoom)); }
+.con-zoom .feature-texto .etiqueta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.con-zoom .feature-texto h3 { font-size: calc(15px + 13px * var(--zoom)); }
+/* Invisibles pero alcanzables con el teclado (zoomDeLaburos.js scrollea hasta la tarjeta que recibe el foco) */
+.con-zoom .feature-texto .meta a, .con-zoom .relato { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.con-zoom .en-foco .feature-texto { height: calc(60% + 0.4 * var(--alto-del-titulo)); overflow-y: auto; padding: 16px; opacity: calc((var(--zoom) - 0.85) * 7); }
+.con-zoom .en-foco .feature-texto .etiqueta { white-space: normal; }
+.con-zoom .en-foco .feature-texto .meta a, .con-zoom .en-foco .relato { opacity: 1; pointer-events: auto; }
+.con-zoom .relato summary { display: none; }
+.con-zoom .relato dl { padding-top: 12px; }
+
 /* ---------- Comunidad: texto que se prende palabra por palabra, historia, pelis y juegos ---------- */
-.texto-prende { padding: 96px 24px; background: var(--fondo); }
+.texto-prende { padding: 96px 24px; }
 .texto-prende-caja { max-width: 896px; margin-inline: auto; }
 .frase-prende { font-size: 30px; font-weight: 600; line-height: 1.375; }
 .palabra { color: var(--texto-apagado); transition: color 0.15s; }
@@ -170,27 +283,39 @@ ul { padding: 0; list-style: none; }
 .peli .palabra-grande { margin-top: auto; font-size: 56px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
 
 /* ---------- Galería: la fila avanza hacia el costado 1 a 1 con el scroll (arte de fans) ---------- */
-.galeria { position: relative; background: var(--fondo); }
+.galeria { position: relative; }
 .galeria-escenario { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; height: 100svh; overflow: hidden; }
 .galeria-titulo { padding-inline: 24px; font-size: 24px; font-weight: 500; letter-spacing: -0.025em; }
 .galeria-zoom { will-change: transform; } /* la agranda galeriaHorizontal.js; se agranda desde su centro, que es el centro de la ventana */
 .galeria-fila { position: relative; display: flex; gap: 24px; padding-inline: 24px; will-change: transform; touch-action: pan-y; }
 .galeria-item { position: relative; flex: none; width: 85vw; height: 70svh; overflow: hidden; border-radius: var(--radio); background: var(--superficie); }
+/* Foto apaisada que se ve entera (sin recorte), con bandas oscuras para que el pie se siga leyendo */
+.galeria-item--entera { background: var(--gaucho-taller); }
+.galeria-item--entera img { object-fit: contain; }
+/* "Chusmeate quién soy" suma videos: se recortan (o se ven enteros) igual que las fotos */
+.galeria-item video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.galeria-item--entera video { object-fit: contain; }
+.boton-de-reproducir { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 64px; height: 64px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--gaucho-taller) 70%, transparent); color: var(--gaucho-crema-tomy); cursor: pointer; }
+.boton-de-reproducir[hidden] { display: none; }
+/* Pies más largos (frase y fecha) sobre fotos de todo tipo: fondo oscuro y que corten sin salirse */
+.galeria-item--historia .pildora-foto { max-width: calc(100% - 48px); border-radius: var(--radio); background: color-mix(in srgb, var(--gaucho-taller) 65%, transparent); }
+/* En los videos el pie va arriba, así no tapa los controles del navegador */
+.galeria-item--video .pildora-foto { top: 24px; bottom: auto; }
+/* Las fotos nuevas con encuadre propio son claras abajo: el pie va con fondo oscuro para que se lea */
+.galeria-item img[style] + .pildora-foto { background: color-mix(in srgb, var(--gaucho-taller) 65%, transparent); }
 
-/* ---------- Accesorios (el taller): carrusel con snap en celu, grilla de 3 columnas en pantalla ancha ---------- */
-.accesorios { padding-bottom: 96px; }
-.accesorios h2 { padding: 80px 24px; font-size: 30px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; }
-.accesorios-lista { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 24px 16px; scrollbar-width: none; }
-.accesorios-lista::-webkit-scrollbar { display: none; }
-.accesorio { flex: 0 0 75vw; scroll-snap-align: center; }
-.accesorio-caja { display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radio); background: var(--superficie); }
-.accesorio-caja .numero { font-size: 40vw; font-weight: 500; letter-spacing: -0.06em; line-height: 1; color: color-mix(in srgb, var(--texto) 14%, transparent); }
-.accesorio-texto { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 0; }
-.accesorio h3 { font-size: 18px; font-weight: 500; line-height: 1.375; }
-.accesorio-texto p { margin-top: 8px; font-size: 14px; color: var(--tenue); }
-.accesorio-texto .etiqueta { margin-top: 0; }
-.accesorio .precio { font-size: 18px; font-weight: 500; }
-.nota { padding: 0 24px; font-size: 13px; color: var(--tenue); }
+/* ---------- El taller: el tweet de Gaucho en una tarjeta centrada ---------- */
+.taller { padding: 0 24px 96px; }
+.taller h2 { padding-block: 80px 40px; text-align: center; font-size: 30px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; }
+.tuit { max-width: 640px; margin: 0 auto; padding: 24px; border-radius: var(--radio); background: var(--superficie); }
+.tuit blockquote { margin: 0; }
+.tuit-autor span { color: var(--tenue); }
+/* La pregunta va chica y con una línea al costado, para que mande la respuesta. */
+.tuit-pregunta { padding-left: 16px; border-left: 2px solid var(--borde); font-size: 14px; color: var(--tenue); }
+.tuit-encabezado { display: flex; align-items: center; gap: 12px; margin-top: 24px; }
+.tuit-avatar { flex: none; width: 48px; height: 48px; border-radius: 999px; }
+.tuit-respuesta { padding-top: 16px; font-size: 20px; line-height: 1.5; }
+.tuit-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--borde); font-size: 14px; color: var(--tenue); }
 
 /* ---------- Datos en fila y entrevista (en EVASION: las specs y el video ancho) ---------- */
 .datos { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--borde); }
@@ -198,22 +323,46 @@ ul { padding: 0; list-style: none; }
 .dato:nth-child(2n) { border-right: 0; }
 .dato .etiqueta { display: block; margin-bottom: 8px; }
 .dato strong { font-size: 36px; font-weight: 500; line-height: 1.1; }
-.entrevista-encabezado { padding: 80px 24px 32px; text-align: center; }
+.entrevista-encabezado { padding: 48px 16px 64px; text-align: center; }
 .entrevista-encabezado h2 { font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
 .entrevista-encabezado h2 span { display: block; color: var(--tenue); }
 .entrevista-encabezado p:not(.etiqueta) { max-width: 448px; margin: 24px auto 0; }
-.acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
+.acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
 .estado { min-height: 1.4em; margin-top: 12px; font-size: 13px; color: var(--tenue); }
+
+/* Tarjeta de "videollamada entrante". Es oscura en los dos modos: da vuelta las variables de color acá adentro y
+   así los botones y textos que ya existen se leen solos (specs/agendaDeGaucho.md). */
+.llamada-entrante { --fondo: var(--gaucho-taller); --texto: var(--gaucho-crema-tomy); --tenue: var(--gaucho-crema-sucio); max-width: 440px; margin: 28px auto 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--gaucho-crema-tomy) 25%, transparent); border-radius: 24px; background: var(--fondo); color: var(--texto); box-shadow: 0 20px 48px color-mix(in srgb, var(--gaucho-taller) 35%, transparent); }
+.llamada-pantalla { position: relative; aspect-ratio: 4 / 5; max-height: 52svh; width: 100%; }
+.llamada-pantalla-atajo { display: block; width: 100%; height: 100%; }
+/* Degradé arriba y abajo para que las etiquetas se lean sobre la foto; no tapa el toque */
+.llamada-pantalla::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--gaucho-taller) 55%, transparent), transparent 28% 62%, var(--gaucho-taller)); }
+.entrevista-encabezado .llamada-pantalla p { position: absolute; z-index: 1; margin: 0; pointer-events: none; }
+.llamada-tipo, .llamada-indicador { top: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: color-mix(in srgb, var(--gaucho-taller) 80%, transparent); font-size: 12px; font-weight: 500; }
+.llamada-tipo { left: 12px; }
+.llamada-indicador { right: 12px; }
+.llamada-indicador[hidden] { display: none; }
+.llamada-indicador::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gaucho-celeste); }
+.llamada-indicador[data-estado="en-reunion"]::before { background: var(--gaucho-sol); }
+.llamada-nombre { right: 16px; bottom: 8px; left: 16px; font-size: 32px; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
+.llamada-controles { padding: 12px 16px 20px; }
+.llamada-entrante .boton-llamar-grande { width: 100%; min-height: 56px; gap: 10px; border-color: var(--gaucho-rojo-ojos); background: var(--gaucho-rojo-ojos); color: var(--gaucho-taller); font-size: 18px; font-weight: 600; }
+/* Icono de cámara (SVG usado como máscara: toma el color del texto y no ensucia el nombre del botón) */
+.boton-llamar-grande::before { content: ""; width: 24px; height: 24px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%2213%22%20height%3D%2212%22%20rx%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M16%2010.5%2022%207v10l-6-3.5z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
+.llamada-controles .acciones .boton { flex: 1 1 140px; padding-inline: 8px; }
+.llamada-controles p.con-turno { margin-top: 4px; }
+.llamada-controles .con-turno a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .llamada-indicador::before { animation: latido-de-llamada 1.6s ease-out infinite; }
+}
+@keyframes latido-de-llamada {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gaucho-crema-tomy) 70%, transparent); }
+  100% { box-shadow: 0 0 0 8px transparent; }
+}
 .pantalla { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; background: var(--superficie); }
 .pantalla.compartida { aspect-ratio: 16 / 9; }
 .pantalla.compartida img { object-fit: contain; background: var(--gaucho-crema-tomy); }
 .pantalla[hidden] { display: none; }
-.contratar { display: grid; gap: 12px; max-width: 576px; margin: 48px auto 0; padding: 24px; border-radius: var(--radio); background: var(--superficie); }
-.contratar h3 { font-size: 20px; font-weight: 600; }
-.contratar label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
-.contratar input, .contratar select { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); }
-.contratar .estado { margin-top: 0; }
-.entrevista-cierre { padding-bottom: 96px; }
 
 /* ---------- Contactame: frase grande y foto que se desvanece contra el fondo (en EVASION: el "About") ---------- */
 .contacto-frase { padding: 96px 24px; }
@@ -222,7 +371,8 @@ ul { padding: 0; list-style: none; }
 .contacto-links { display: flex; flex-wrap: wrap; gap: 10px; max-width: 1024px; margin: 32px auto 0; }
 .contacto-links .boton { min-height: 52px; padding: 0 26px; font-size: 16px; }
 .contacto-foto { position: relative; aspect-ratio: 16 / 9; width: 100%; }
-.contacto-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--fondo), color-mix(in srgb, var(--fondo) 60%, transparent), transparent); }
+/* Se desvanece con una máscara (solo importa la transparencia del color), así por debajo se ve la textura del fondo. */
+.contacto-foto img { mask-image: linear-gradient(to top, transparent, color-mix(in srgb, var(--gaucho-taller) 40%, transparent) 45%, var(--gaucho-taller) 70%, transparent); }
 
 /* ---------- Footer de 4 columnas ---------- */
 .pie-contenido { padding: 64px 24px; border-top: 1px solid var(--borde); }
@@ -258,12 +408,9 @@ ul { padding: 0; list-style: none; }
   .pelis { grid-template-columns: repeat(3, 1fr); }
   .galeria-titulo { padding-inline: 48px; }
   .galeria-item { width: 60vw; }
-  .accesorios h2 { padding: 40px 48px; font-size: 36px; }
-  .accesorios-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; overflow-x: visible; padding-inline: 48px; }
-  .accesorio { flex: initial; }
-  .accesorio-caja .numero { font-size: 16vw; }
-  .accesorio .precio { font-size: 24px; }
-  .nota { padding-inline: 48px; }
+  .taller h2 { font-size: 36px; }
+  .tuit { padding: 32px; }
+  .tuit-respuesta { font-size: 24px; }
   .datos { grid-template-columns: repeat(4, 1fr); }
   .dato { border-bottom: 0; }
   .dato:nth-child(2n) { border-right: 1px solid var(--borde); }
@@ -288,13 +435,16 @@ ul { padding: 0; list-style: none; }
   .titulo-centrado { padding: 128px 80px 80px; }
   .titulo-centrado h2 { font-size: 48px; }
   .features { padding-inline: 80px; }
+  /* Pantalla ancha: al acercarse, el relato aparece al costado de la foto */
+  .con-zoom .laburos-escenario { padding: 112px 80px 32px; }
+  .con-zoom .features { padding: 0; }
+  .con-zoom .feature-foto { width: calc(100% - 40% * var(--zoom)); height: calc(100% - var(--alto-del-titulo) * (1 - var(--zoom))); }
+  .con-zoom .en-foco .feature-texto { left: 60%; width: 40%; height: 100%; padding: 32px; }
+  .con-zoom .relato dd { font-size: 16px; }
   .expande-titulo h2 { font-size: 72px; }
   .texto-prende { padding: 160px 80px; }
   .frase-prende { font-size: 48px; }
   .galeria-item { width: 45vw; }
-  .accesorios h2 { padding-inline: 80px; }
-  .accesorios-lista { padding-inline: 80px; }
-  .nota { padding-inline: 80px; }
   .contacto-frase p { font-size: 40px; line-height: 1.375; }
   .pie-contenido { padding-inline: 80px; }
   .pie-grilla { grid-template-columns: repeat(5, 1fr); }
@@ -356,6 +506,19 @@ ul { padding: 0; list-style: none; }
 .globo-del-encuentro { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; margin: 0; padding: 6px 12px; border: 2px solid var(--gaucho-taller); border-radius: 12px; background: var(--gaucho-crema-tomy); color: var(--gaucho-taller); font-size: 14px; white-space: nowrap; opacity: 0; transition: opacity 0.15s; }
 .globo-del-encuentro[data-visible="true"] { opacity: 1; }
 
+/* Segunda aparición de Gaucho y la chinita: paseo "a upa" en una franja propia del pie (paseoAUpa.js pone las variables).
+   Sin animaciones permitidas la franja no existe, así no queda un hueco vacío. */
+.paseo-a-upa { display: none; position: relative; height: 176px; margin-top: -48px; overflow-x: clip; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .paseo-a-upa { display: block; }
+}
+.integrante-del-paseo { position: absolute; left: 118%; bottom: var(--altura, 0px); visibility: hidden; translate: calc(-50% + var(--desplazamiento, 0px)) 0; rotate: var(--inclinacion, 0deg); }
+.integrante-del-paseo[data-integrante="chinita"] { width: 96px; height: 96px; transform-origin: bottom center; }
+.integrante-del-paseo[data-integrante="gaucho"] { width: 64px; height: 64px; }
+.integrante-del-paseo svg { display: block; width: 100%; height: 100%; }
+.integrante-del-paseo[data-mirando-a="izquierda"] svg { transform: scaleX(-1); }
+.paseo-a-upa.en-escena .integrante-del-paseo { visibility: visible; }
+
 /* Easter egg 4: máquina de café del pie, con explosión al tocarla */
 .cafetera { position: relative; width: 44px; height: 44px; padding: 6px; border: 0; background: transparent; }
 .cafetera svg { width: 100%; height: 100%; }
@@ -396,6 +559,6 @@ body.modo-omnibot .nav-cta { background: var(--gaucho-rojo-ojos); color: var(--g
   .cartas-escenario { position: relative; height: auto; padding-block: 64px; }
   .palabra-detras-caja { position: static; margin-bottom: 24px; }
   .galeria-escenario { position: relative; height: auto; padding-block: 64px; }
-  .galeria-fila { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .galeria-fila { overflow-x: auto; scroll-snap-type: x mandatory; touch-action: auto; }
   .galeria-item { scroll-snap-align: center; }
 }

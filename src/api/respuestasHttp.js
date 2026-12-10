@@ -77,8 +77,9 @@ export function crearRespuestaBinaria(bytes, tipoDeContenido) {
  * @param {Request} request
  * @param {(servicio: object, cuerpo: any, ip: string) => Promise<object>} accion
  * @param {() => object | Promise<object>} [obtenerServicio] inyectable para tests
+ * @param {number} [estadoDeExito] código si sale bien (201 al crear una reserva)
  */
-export async function responderConServicio(request, accion, obtenerServicio = obtenerServicioReal) {
+export async function responderConServicio(request, accion, obtenerServicio = obtenerServicioReal, estadoDeExito = 200) {
   let cuerpo;
   try {
     cuerpo = await request.json();
@@ -87,7 +88,17 @@ export async function responderConServicio(request, accion, obtenerServicio = ob
   }
   try {
     const servicio = await obtenerServicio();
-    return respuestaJson(await accion(servicio, cuerpo, leerIpDelPedido(request)));
+    return respuestaJson(await accion(servicio, cuerpo, leerIpDelPedido(request)), estadoDeExito);
+  } catch (error) {
+    return respuestaDeError(error);
+  }
+}
+
+/** Pedido GET (sin cuerpo) -> Response JSON. Lo usan las consultas de la agenda. */
+export async function responderConsulta(request, accion, obtenerServicio) {
+  try {
+    const servicio = await obtenerServicio();
+    return respuestaJson(await accion(servicio, leerIpDelPedido(request)));
   } catch (error) {
     return respuestaDeError(error);
   }

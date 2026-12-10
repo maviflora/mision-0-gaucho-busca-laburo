@@ -11,6 +11,7 @@ const RAIZ_DEL_REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS_QUE_USA_LA_WEB = [
   'Gaucho/fotitos',
   'Gaucho/fondosVideollamada',
+  'Gaucho/videosDeLaWeb', // copias livianas de los videos que sí se ven en la web (specs/videoDelCv.md)
   'Gaucho/cvFalso/gaucho_bikini_cv_falso.png',
 ];
 

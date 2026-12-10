@@ -19,19 +19,21 @@ CALIDAD_JPEG = 85
 # (original, copia liviana), rutas desde la raíz del repo.
 COPIAS_A_GENERAR = [
     (
-        "assets/Gaucho/fotitos/fotos/gaucho_robot_cartel_neon_paisanos_bandera.png",
+        # Desde 07/12/2026 sale de la ORIGINAL (1856x1638), no del master mejorado con IA (7424x6552, queda intacto).
+        "assets/Gaucho/fotitos/fotos/_upscale/gaucho_robot_cartel_neon_paisanos_bandera_original_respaldo.png",
         "assets/Gaucho/fondosVideollamada/gaucho_fondo_oficina_web.jpg",
     ),
 ]
 
 
 def generar_copia_liviana(ruta_del_original: Path, ruta_de_la_copia: Path) -> tuple[int, int]:
-    """Achica el original a ANCHO_DE_LA_COPIA px de ancho (manteniendo la proporción) y lo guarda como JPEG."""
+    """Achica el original a ANCHO_DE_LA_COPIA px de ancho (manteniendo la proporción, sin agrandarlo) y lo guarda como JPEG."""
     Image.MAX_IMAGE_PIXELS = None  # el original tiene ~48 megapíxeles: es legítimo, no es una bomba de descompresión
     with Image.open(ruta_del_original) as original:
         ancho_original, alto_original = original.size
-        alto_de_la_copia = round(alto_original * ANCHO_DE_LA_COPIA / ancho_original)
-        copia = original.convert("RGB").resize((ANCHO_DE_LA_COPIA, alto_de_la_copia), Image.LANCZOS)
+        ancho_final = min(ANCHO_DE_LA_COPIA, ancho_original)
+        alto_de_la_copia = round(alto_original * ancho_final / ancho_original)
+        copia = original.convert("RGB").resize((ancho_final, alto_de_la_copia), Image.LANCZOS)
     ruta_de_la_copia.parent.mkdir(parents=True, exist_ok=True)
     copia.save(ruta_de_la_copia, "JPEG", quality=CALIDAD_JPEG, optimize=True, progressive=True)
     return copia.size

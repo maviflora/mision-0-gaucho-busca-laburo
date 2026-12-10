@@ -5,7 +5,7 @@ Fecha: 06/12/2026. Reemplaza la decisión "dentro de la sección, no ruta aparte
 ## Objetivo
 
 1. Gaucho **nunca** se queda sin batería (easter egg de los 20 s sin actividad) mientras la persona está en la pantalla previa, conectando o en la llamada.
-2. La sala **no aparece** en la página principal hasta que la persona entra de verdad: `#entrevista` en `/` queda como invitación (título, texto, botón "Llamame" que es un link a `/videollamada/`) más el formulario "Contratame para esto".
+2. La sala **no aparece** en la página principal hasta que la persona entra de verdad: `#entrevista` en `/` queda como invitación (título, texto, botón "Llamar ahora" que es un link a `/videollamada/`; desde el 10/12/2026 además "Programar reunión" y "Contratar", ver [`agendaDeGaucho.md`](agendaDeGaucho.md)). El formulario "Contratame para esto" no está en `/`: aparece en la sala al terminar la llamada (ver punto de abajo, 10/12/2026).
 3. Ruta nueva `src/pages/videollamada/index.astro`: pantalla completa (100svh / 100dvw), fondo `--gaucho-taller`, sin barra de navegación, con el estilo de una sala de videollamada genérica (reloj arriba a la izquierda, tile grande con bordes redondeados, barra inferior redondeada y centrada). Sin logos, nombres ni íconos de terceros; íconos SVG propios; colores solo de los tokens de `global.css`.
 
 ## Flujo
@@ -25,7 +25,7 @@ Fecha: 06/12/2026. Reemplaza la decisión "dentro de la sección, no ruta aparte
 - **Sin permisos o sin dispositivos** no bloquea: mensaje amable y se puede unir igual sin cámara (avatar con inicial) y/o sin micrófono (modo texto).
 - **Fullscreen**: `requestFullscreen` sobre `#pagina-videollamada`, dentro del gesto del submit. Si no existe o falla, la sala igual ocupa toda la ventana por CSS (la sala es siempre `position: fixed; inset: 0`).
 - **Sin batería**: la ruta `/videollamada/` no carga `easterEggs.js` ni el contenedor `#pantalla-sin-bateria`. Además `logicaDeEasterEggs.js` exporta `gauchoPuedeDormirse(fase)`: con cualquier fase de sala (`lobby`, `conectando`, `enLlamada`, `modoRespaldo`) devuelve `false`; así, aunque algún día se cargue el easter egg junto a una sala, no se duerme. `terminada` y "sin sala" (la página principal) sí pueden dormirlo.
-- **Reparto de código**: `Entrevista.astro` queda con la invitación y la contratación; la sala vive en `SalaDeVideollamada.astro`; `entrevista.js` sigue orquestando la llamada pero ya no se monta solo: lo monta `videollamadaPagina.js`, que también maneja cámara, selectores y pantalla completa y se engancha con el contrato de abajo.
+- **Reparto de código**: `Entrevista.astro` queda con la invitación; la contratación está en `FormularioDeContratacion.astro`, que la sala muestra en la fase `terminada` (segunda tarjeta debajo de la despedida; la capa scrollea) (10/12/2026); la sala vive en `SalaDeVideollamada.astro`; `entrevista.js` sigue orquestando la llamada pero ya no se monta solo: lo monta `videollamadaPagina.js`, que también maneja cámara, selectores y pantalla completa y se engancha con el contrato de abajo.
 
 ## Contrato
 
@@ -69,7 +69,7 @@ Cada fondo tiene además su saludo propio: `entrevista.js` lo arma con `src/scri
 
 - `tests/entrevistaVideollamada.test.mjs` y `tests/videollamadaPantallaCompleta.test.mjs`: el assert de `fotoDeLaVideollamada` pasó a `fondosDeGaucho` (la foto fija se reemplazó por el catálogo; lo prueba `tests/fondosDeGaucho.test.mjs`).
 
-- `tests/webGaucho.test.mjs`: el test de la entrevista ahora pide que "Llamame" sea un `<a href="/videollamada/">` y que la página principal NO traiga "Ver mi CV", "Cortar" ni la sala (mantiene el `<form>` de contratación y el guardado en `localStorage`). El `cvFalso` salió del test "incluye el contenido real de Gaucho" y pasó a un test propio que lo busca en `dist/videollamada/index.html` (el CV falso ahora vive en la sala).
+- `tests/webGaucho.test.mjs`: el test de la entrevista ahora pide que "Llamame" sea un `<a href="/videollamada/">` y que la página principal NO traiga "Ver mi CV", "Cortar" ni la sala (desde el 10/12/2026 el `<form>` de contratación se busca en `dist/videollamada/index.html`; el guardado en `localStorage` no cambió). El `cvFalso` salió del test "incluye el contenido real de Gaucho" y pasó a un test propio que lo busca en `dist/videollamada/index.html` (el CV falso ahora vive en la sala).
 - `tests/entrevistaVideollamada.test.mjs`: los tests de markup leen `SalaDeVideollamada.astro` en vez de `Entrevista.astro` (la sala se mudó); "Llamame" se verifica en `Entrevista.astro`; el test de accesibilidad revisa todos los botones de la sala y no solo la franja entre "Llamame" y el cierre. Misma intención: sala completa, controles, formulario con consentimiento, chat, sin marcas, `aria-label` en todo botón, mobile first, paleta.
 - `tests/entrevistaCableadoApiGaucho.test.mjs`: los tests del aviso del consentimiento y del indicador "buscando" leen `SalaDeVideollamada.astro`.
 - `tests/animacionesYEasterEggs.test.mjs`, `entrevistaTurnosDeVoz.test.mjs` y `migracionAstro.test.mjs` no se tocaron y siguen pasando.

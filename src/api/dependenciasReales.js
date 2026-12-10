@@ -1,5 +1,6 @@
 // Arma el servicio de la entrevista con las piezas REALES (Neon + Gemini + prompts del personaje).
 // Es lo único que lee variables de entorno; las rutas lo usan y los tests no lo necesitan.
+import { crearBaseDeAgendaNeon } from './baseDeAgenda.js';
 import { crearBaseDeDatosNeon } from './baseDeDatos.js';
 import { crearClienteGauchoApi } from './clienteGauchoApi.js';
 import { crearClienteGemini } from './clienteGemini.js';
@@ -32,6 +33,7 @@ export function obtenerServicioDeEntrevista() {
         ? crearClienteGauchoApi({ urlBase: configuracion.urlDeGauchoApi, clave: configuracion.claveDeGauchoApi })
         : null,
     configuracion,
+    agenda: crearBaseDeAgendaNeon(configuracion.urlDeBaseDeDatos),
   });
   return servicioCompartido;
 }

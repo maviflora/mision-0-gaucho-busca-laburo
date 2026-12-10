@@ -69,8 +69,11 @@ export function calcularPosicionEnElTile({ imagen, tile, encuadre, punto }) {
   };
 }
 
+/** Observador de tamaño activo de cada tile: al cambiar de fondo hay que apagar el anterior. */
+const observadorDelTile = new WeakMap();
+
 /**
- * Elige el fondo de esta visita, lo pone en el tile de Gaucho (imagen, texto alternativo y --encuadre-del-fondo)
+ * Elige el fondo de la próxima llamada (se puede llamar varias veces), lo pone en el tile de Gaucho (imagen, texto alternativo y --encuadre-del-fondo)
  * y mantiene las luces de los ojos sobre los ojos de la foto aunque cambie el tamaño del tile.
  * Devuelve el fondo elegido.
  */
@@ -107,7 +110,12 @@ export function montarFondoDeLaSala({ documento = document, almacenamiento, azar
   }
 
   const ventana = documento.defaultView;
-  if (ventana?.ResizeObserver) new ventana.ResizeObserver(ubicarLasLuces).observe(tile);
+  observadorDelTile.get(tile)?.disconnect(); // si no, el del fondo anterior seguiría moviendo los ojos
+  if (ventana?.ResizeObserver) {
+    const observador = new ventana.ResizeObserver(ubicarLasLuces);
+    observador.observe(tile);
+    observadorDelTile.set(tile, observador);
+  }
   ubicarLasLuces();
   return fondo;
 }

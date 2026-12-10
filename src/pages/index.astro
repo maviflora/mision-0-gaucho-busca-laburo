@@ -4,6 +4,7 @@
 import Layout from '../layouts/Layout.astro';
 import BarraDeNavegacion from '../components/BarraDeNavegacion.astro';
 import Hero from '../components/Hero.astro';
+import ChusmeaQuienSoy from '../components/ChusmeaQuienSoy.astro';
 import Perfil from '../components/Perfil.astro';
 import MisLaburos from '../components/MisLaburos.astro';
 import Comunidad from '../components/Comunidad.astro';
@@ -16,16 +17,20 @@ import EasterEggs from '../components/EasterEggs.astro';
 <Layout
   titulo="Gaucho busca laburo"
   descripcion="Gaucho, el Omnibot 5402 de 1984 que hoy hace DevRel en Paisanos, busca laburo con fierros de verdad."
+  fondoTexturado
 >
   <BarraDeNavegacion />
 
   <main>
     <Hero />
+    <ChusmeaQuienSoy />
     <Perfil />
+    <div class="guarda-pampa" aria-hidden="true"></div>
     <MisLaburos />
     <Comunidad />
     <Taller />
     <Entrevista />
+    <div class="guarda-pampa" aria-hidden="true"></div>
     <Contacto />
   </main>
 

@@ -92,9 +92,9 @@ for (const tipoDeEvento of ['pointermove', 'pointerdown', 'keydown', 'scroll', '
 }
 detectorDeInactividad.huboActividad();
 
-// --- 3. La chinita y Gaucho se cruzan al llegar a "Mi historia, versión corta": caminan, paran, se saludan y siguen ---
+// --- 3. La chinita y Gaucho se cruzan en la sección de comunidad: caminan, paran, se saludan y siguen ---
 const pasoDelOmnibot = document.getElementById('paso-del-omnibot');
-const tituloDeLaHistoria = document.getElementById('mi-historia'); // "Mi historia, versión corta": acá se encuentran
+const puntoDeEncuentro = document.getElementById('punto-de-encuentro'); // marca en Comunidad.astro
 
 /** Los elementos de un personaje del encuentro y la última pose que se dibujó (para no redibujar el SVG en cada cuadro). */
 function buscarPersonajeDelEncuentro(nombre) {
@@ -141,13 +141,13 @@ function correrElEncuentro() {
   requestAnimationFrame(dibujarCuadro);
 }
 
-if (tituloDeLaHistoria && 'IntersectionObserver' in window && !pidioMovimientoReducido()) {
+if (puntoDeEncuentro && 'IntersectionObserver' in window && !pidioMovimientoReducido()) {
   const observador = new IntersectionObserver((entradas) => {
     if (!entradas.some((entrada) => entrada.isIntersecting)) return;
     observador.disconnect(); // una sola vez por visita
     correrElEncuentro();
   }, { threshold: 1 });
-  observador.observe(tituloDeLaHistoria);
+  observador.observe(puntoDeEncuentro);
 }
 
 // --- 4. Máquina de café: cada clic, un gag distinto ---

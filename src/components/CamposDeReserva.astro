@@ -1,0 +1,25 @@
+---
+// Campos comunes de toda reserva: quién sos, cuándo y consentimiento. La lógica: src/scripts/formularioDeAgenda.js
+const { tipo } = Astro.props;
+const esReunion = tipo === 'reunion';
+---
+<label>Tu nombre<input name="nombre" required autocomplete="name"></label>
+<label>Tu email<input name="email" type="email" required autocomplete="email"></label>
+<!-- Turno: días libres y, en una reunión, horarios del día elegido. Los radios los pone selectorDeTurnos.js -->
+<fieldset class="selector-de-turno">
+  <legend>{esReunion ? 'Día' : 'Día que arranco'}</legend>
+  <div class="dias" data-dias></div>
+</fieldset>
+{esReunion && (
+  <fieldset class="selector-de-turno" data-campo-horarios hidden>
+    <legend>Horario (Argentina)</legend>
+    <div class="horarios" data-horarios></div>
+  </fieldset>
+)}
+<p class="turno-elegido" data-elegido aria-live="polite">Cargando mi agenda…</p>
+<label class="consentimiento">
+  <input type="checkbox" name="consentimiento" required>
+  <span>Acepto que se guarden estos datos para anotar la fecha en mi agenda.</span>
+</label>
+<!-- Campo trampa anti-spam: una persona no lo ve ni lo completa -->
+<input class="campo-trampa" name="sitioWeb" tabindex="-1" autocomplete="off" aria-hidden="true">

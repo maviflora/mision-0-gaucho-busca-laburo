@@ -323,13 +323,13 @@ test('la ruta /videollamada/ no carga los easter eggs ni tiene la pantalla de si
 // ---------------------------------------------------------------------------
 const invitacion = leer('src', 'components', 'Entrevista.astro');
 
-test('la invitación de #entrevista conserva id, textos y tiene Llamame como link a /videollamada/', () => {
+test('la invitación de #entrevista conserva id, textos y tiene "Llamar ahora" como link a /videollamada/', () => {
   assert.match(invitacion, /id="entrevista"/);
-  assert.match(invitacion, /Te entrevisto yo\./);
-  assert.match(invitacion, /Vos traé el proyecto\./);
-  assert.match(invitacion, /Yo me encargo de las preguntas\. Prometo no entrar en protección térmica\./);
-  const boton = invitacion.match(/<a\b[^>]*>\s*Llamame\s*<\/a>/)?.[0] ?? '';
-  assert.ok(boton, 'Llamame tiene que ser un <a>');
+  assert.match(invitacion, /Entrevistame, nomás\./);
+  assert.match(invitacion, /Preguntá sin vueltas\./);
+  assert.match(invitacion, /Arrimá una silla y largá las preguntas, paisano\./);
+  const boton = invitacion.match(/<a\b[^>]*>\s*Llamar ahora\s*<\/a>/)?.[0] ?? '';
+  assert.ok(boton, '"Llamar ahora" tiene que ser un <a>');
   assert.match(boton, /href="\/videollamada\/"/);
   assert.match(boton, /aria-label=/);
 });
@@ -339,7 +339,8 @@ test('la página principal ya no trae la sala: ni el formulario de datos, ni la 
     assert.ok(!invitacion.includes(`id="${id}"`), `${id} no debería estar en la página principal`);
   }
   assert.doesNotMatch(invitacion, /scripts\/entrevista\.js|videollamada\.css/);
-  assert.match(invitacion, /id="formulario-contratacion"/, 'el formulario Contratame sigue');
+  // El formulario "Contratame para esto" se mudó a la pantalla de fin de llamada (10/12/2026): acá no va más.
+  assert.doesNotMatch(invitacion, /formulario-contratacion|contratacion\.js|<form/);
 });
 
 // ---------------------------------------------------------------------------
@@ -504,4 +505,11 @@ test('el ícono de personas y el reloj respetan el margen y las zonas seguras (n
   assert.match(css, /\.boton-personas \{[^}]*right:\s*max\([^}]*safe-area-inset-right/);
   assert.match(css, /\.boton-personas \{[^}]*top:\s*max\([^}]*safe-area-inset-top/);
   assert.match(css, /\.encabezado-de-sala \{[^}]*left:\s*max\([^}]*safe-area-inset-left/);
+});
+
+test('.boton-icono no le pisa al botón de personas el ocultarse en la previa ni su posición', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../src/styles/videollamada.css', import.meta.url), 'utf8');
+  // Con un selector de dos clases le gana a `.boton-icono`, que se declara más abajo.
+  assert.match(css, /\.boton-icono\.boton-personas \{ display: none; position: absolute;/);
 });

@@ -1,0 +1,37 @@
+---
+// "Chusmeate quién soy": mi historia en fotos y videitos, justo después del hero (specs/chusmeaQuienSoy.md).
+// Es otra galería horizontal, con las mismas clases y la misma animación que la de fans (Comunidad.astro).
+// Los videos no cargan ni arrancan solos: se tocan para verlos (src/scripts/videosDeLaHistoria.js).
+import { historiaDeGaucho } from '../data/historiaDeGaucho.js';
+---
+<section class="galeria" id="chusmeate" data-galeria-horizontal aria-labelledby="chusmeate-titulo">
+  <div class="galeria-escenario">
+    <h2 class="galeria-titulo" id="chusmeate-titulo">Chusmeate quién soy.</h2>
+    <div class="galeria-zoom">
+      <div class="galeria-fila">
+        {historiaDeGaucho.map((momento) => (
+          <figure class:list={['galeria-item', 'galeria-item--historia', momento.tipo === 'video' && 'galeria-item--video', momento.entera && 'galeria-item--entera']}>
+            {momento.tipo === 'video' ? (
+              <Fragment>
+                <video data-video-de-historia src={momento.src} poster={momento.poster} preload="none" playsinline aria-label={momento.textoAlternativo} style={momento.encuadre && `object-position: ${momento.encuadre}`}></video>
+                <button class="boton-de-reproducir" type="button" data-reproducir aria-label={`Reproducir video: ${momento.textoAlternativo}`}>
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                </button>
+              </Fragment>
+            ) : (
+              <img src={momento.src} alt={momento.textoAlternativo} loading="lazy" style={momento.encuadre && `object-position: ${momento.encuadre}`}>
+            )}
+            <figcaption class="pildora-foto">
+              {momento.url ? <a class="enlace" href={momento.url} target="_blank" rel="noopener noreferrer">{momento.pie} ↗</a> : momento.pie} · {momento.fecha}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/galeriaHorizontal.js';
+  import '../scripts/videosDeLaHistoria.js';
+</script>

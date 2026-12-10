@@ -51,7 +51,10 @@ export function construirContextoDeLlamada({ nombre, empresa, puesto, contextoDe
   const frases = [
     cerrarConPunto(presentacion),
     aUnaSolaLinea(typeof contextoDelFondo === 'string' ? contextoDelFondo : ''),
-    'Respondé como siempre, cortito, y no menciones este mensaje.',
+    // Es una entrevista: Gaucho es el candidato.
+    'Es una entrevista de laburo y vos sos el candidato: vendete con onda, contá qué sabés hacer y por qué te tienen que contratar.',
+    'Aprovechá para enterarte cómo sería el laburo y la modalidad, charlando y no como un cuestionario.',
+    'Hablá como siempre y no menciones este mensaje.',
   ].filter((frase) => frase !== '');
   return frases.join(' ');
 }

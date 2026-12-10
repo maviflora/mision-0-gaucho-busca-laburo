@@ -39,6 +39,7 @@ Estos puntos **dependen de respuestas de Sofi que Mavi todavía no tiene**. El s
 
 1. **Nuestras funciones hacen de intermediarias.** El navegador nunca habla con la API de Sofi ni ve la clave: llama a `/api/entrevista/turno` y `/api/entrevista/voz`, que agregan `X-Api-Key` en el servidor.
 2. **Gemini no desaparece.** Se queda para dos cosas: el chat por **texto escrito** (la API de Sofi solo recibe audio) y la **extracción de la oferta** al finalizar. La API de Sofi se usa solo para los turnos de voz.
+   - **Cambio del 08/12/2026:** el chat escrito también lo contesta la API de Sofi y Gemini queda de respaldo (ver T1 y T3 en `specs/contextoYFondosDeGaucho.md`).
 3. **Plan B en dos escalones.** Si la API de Sofi no responde o no hay saldo, Gaucho pasa a modo respaldo (la excusa del personaje). La excusa se dice con `/tts` si se puede, y si no, con `speechSynthesis` del navegador (que queda como último recurso).
 4. **Turno por turno, sin interrumpir.** La API no es streaming continuo. El micrófono se apaga mientras Gaucho habla, así no se escucha a sí mismo.
 5. **Transcripciones en Neon.** Mientras reenviamos el stream, guardamos lo que dijo la persona (`transcript`) y lo que respondió Gaucho (`sentence`), igual que hoy. **El audio no se guarda**: se reenvía y se descarta.
@@ -80,8 +81,8 @@ Navegador                         /api/entrevista/turno                  API de 
 15. **C3.** Si Sofi confirma que hay sesión por usuario, se saca este bloque y queda anotado acá.
 
 ### D. Turnos y cupo
-16. **D1.** Tope de turnos de voz por llamada (`GAUCHO_MAX_TURNOS_POR_LLAMADA`, por defecto **8**). Al pasarlo, Gaucho se despide y la llamada cierra.
-17. **D2.** Tope diario de turnos de voz (`GAUCHO_LIMITE_DIARIO_DE_TURNOS`, por defecto **40**), guardado en Neon (columna nueva en `uso_diario`).
+16. **D1.** Tope de turnos de voz por llamada (`GAUCHO_MAX_TURNOS_POR_LLAMADA`, por defecto **20** desde el 08/12/2026). Al pasarlo, Gaucho se despide y la llamada cierra.
+17. **D2.** Tope diario de turnos de voz (`GAUCHO_LIMITE_DIARIO_DE_TURNOS`, por defecto **100** desde el 08/12/2026), guardado en Neon (columna nueva en `uso_diario`).
 18. **D3.** Antes de iniciar, se consulta `GET /creditos` (con caché corto). Si el saldo es menor a un mínimo, se avisa en el lobby y la llamada arranca en modo respaldo.
 19. **D4.** El rate limit por IP existente se aplica también a `turno` y `voz`.
 20. **D5.** El campo trampa anti-spam del lobby sigue funcionando.

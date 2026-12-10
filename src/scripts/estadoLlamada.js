@@ -26,6 +26,7 @@ export function crearEstadoInicial() {
     subtitulosActivos: false,
     mensajes: [],
     motivoDeCierre: null,
+    huboRespaldo: false, // true si Gaucho entró en modo excusa en algún momento de la llamada
     error: null,
     ocupado: false, // true si el lobby volvió porque Gaucho está en otra llamada (423)
     buscando: false, // true mientras Gaucho busca algo (evento tool_start)
@@ -84,11 +85,13 @@ export function reducir(estado, evento) {
     case 'dejoDeBuscar':
       return { ...estado, buscando: false };
     case 'modoRespaldo':
-      return estado.fase === 'enLlamada' ? { ...estado, fase: 'modoRespaldo' } : estado;
+      return estado.fase === 'enLlamada' ? { ...estado, fase: 'modoRespaldo', huboRespaldo: true } : estado;
     case 'tick':
       return pasarUnSegundo(estado);
     case 'colgar':
       return hayLlamadaActiva(estado) ? { ...estado, fase: 'terminada', subestado: null, motivoDeCierre: 'colgo' } : estado;
+    case 'gauchoCorta': // se lo pidieron o ya dio su excusa
+      return hayLlamadaActiva(estado) ? { ...estado, fase: 'terminada', subestado: null, motivoDeCierre: 'gauchoCorto' } : estado;
     case 'volverAlLobby':
       return estado.fase === 'terminada' ? crearEstadoInicial() : estado;
     case 'alternarMicrofono':

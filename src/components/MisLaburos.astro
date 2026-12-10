@@ -4,12 +4,14 @@
 //  2. una grilla con los 4 laburos y su relato: problema, qué hice y cómo terminó (ficción de taller sobre lo confirmado).
 // La lógica del scroll está en src/scripts/tarjetasLaterales.js.
 import EnlaceExterno from './EnlaceExterno.astro';
+import PortadaDeLaburo from './PortadaDeLaburo.astro';
 import { laburos } from '../data/laburos.js';
 
-const [primerLaburo, segundoLaburo] = laburos;
+// Las dos tarjetas laterales se eligen por nombre: son las que tienen foto propia del evento.
+const buscarLaburo = (nombre) => laburos.find((laburo) => laburo.nombre === nombre);
 const tarjetasLaterales = [
-  { laburo: primerLaburo, lado: 'izq' },
-  { laburo: segundoLaburo, lado: 'der' },
+  { laburo: buscarLaburo('Hackware'), lado: 'izq' },
+  { laburo: buscarLaburo('LABITCONF'), lado: 'der' },
 ];
 ---
 <!-- MIS LABUROS -->
@@ -24,7 +26,7 @@ const tarjetasLaterales = [
         <div class="cartas-grilla">
           {tarjetasLaterales.map(({ laburo, lado }) => (
             <figure class="carta" data-lado={lado}>
-              <img src={laburo.foto} alt={laburo.textoAlternativo} loading="lazy">
+              <PortadaDeLaburo laburo={laburo} />
               <figcaption class="pildora-foto">{laburo.nombre} · {laburo.queHice}</figcaption>
             </figure>
           ))}
@@ -35,23 +37,38 @@ const tarjetasLaterales = [
 
   <div class="descripcion">
     <p class="etiqueta">Al día, con soldadura fresca</p>
-    <p>Jurado, speaker, presentador y anfitrión. Con menos dramatismo y más soldadura.</p>
+    <p>Mis proyectos: comunidad, DevRel y ser un tipazo. Con menos dramatismo y más soldadura.</p>
   </div>
+
+  <!-- Video del CV, justo arriba de los laburos (specs/videoDelCv.md) -->
+  <div class="video-del-cv">
+    <p>Antes de que me preguntes por mi CV mira este video: </p>
+    <video
+      src="/assets/Gaucho/videosDeLaWeb/gaucho_cv_web.mp4"
+      poster="/assets/Gaucho/videosDeLaWeb/gaucho_cv_portada.jpg"
+      width="1148" height="874" controls playsinline preload="metadata"
+      aria-label="Video de Gaucho sobre su CV"></video>
+  </div>
+
+  <div class="guarda-pampa" aria-hidden="true"></div>
 
   <div class="titulo-centrado">
     <h2>Cuatro laburos,<br>cuatro historias.</h2>
-    <p>Tocá "Cómo fue" y te cuento el problema, qué hice y cómo terminó.</p>
+    <p>Scrolleá y te cuento el problema, qué hice y cómo terminó.</p>
   </div>
 
+  <!-- Primero los 4 juntos; al scrollear, zoom a cada uno (src/scripts/zoomDeLaburos.js, specs/zoomDeLaburos.md) -->
+  <div class="laburos-pista" data-zoom-de-laburos>
+  <div class="laburos-escenario">
   <div class="features">
     {laburos.map((laburo) => (
       <article class="feature">
         <div class="feature-foto">
-          <img src={laburo.foto} alt={laburo.textoAlternativo} loading="lazy">
+          <PortadaDeLaburo laburo={laburo} />
           <span class="pildora-foto">{laburo.fecha}</span>
         </div>
         <div class="feature-texto">
-          <p class="etiqueta">{laburo.queHice}</p>
+          <p class="etiqueta">Proyecto: {laburo.proyecto} · {laburo.queHice}</p>
           <div class="meta">
             <h3>{laburo.nombre}</h3>
             <EnlaceExterno href={laburo.url}>Ver el laburo</EnlaceExterno>
@@ -69,8 +86,12 @@ const tarjetasLaterales = [
       </article>
     ))}
   </div>
+  </div>
+  </div>
 </section>
 
 <script>
   import '../scripts/tarjetasLaterales.js';
+  import '../scripts/portadasEnVideo.js';
+  import '../scripts/zoomDeLaburos.js';
 </script>

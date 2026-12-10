@@ -34,3 +34,11 @@ test('el prompt de extracción existe, no está vacío y pide JSON con los campo
   assert.ok(PROMPT_DE_EXTRACCION_DE_OFERTA.trim().length > 200);
   mencionaTodo(PROMPT_DE_EXTRACCION_DE_OFERTA, ['JSON', 'puesto', 'empresa', 'sueldo', 'modalidad', 'resumen', 'transcripción']);
 });
+
+// Spec: specs/cuatroLaburosDeGaucho.md
+test('el prompt presenta como laburo solo Hackware, React BA, LABITCONF y Wallbit; La Ofi queda como cultura', () => {
+  const [, bloqueDeLaburos = ''] = PROMPT_DE_GAUCHO.match(/TUS LABUROS[^\n]*\n([\s\S]*?)\n\n/) ?? [];
+  const nombresDeLosLaburos = [...bloqueDeLaburos.matchAll(/^- ([^(:]+)/gm)].map((coincidencia) => coincidencia[1].trim());
+  assert.deepEqual(nombresDeLosLaburos, ['Hackware', 'React BA', 'LABITCONF', 'Wallbit']);
+  assert.match(PROMPT_DE_GAUCHO, /no son laburos[^\n]*\n- La Ofi/i);
+});

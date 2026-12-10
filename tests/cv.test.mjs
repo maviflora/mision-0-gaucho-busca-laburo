@@ -23,7 +23,7 @@ const textoPlano = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').
 const titulosDeSeccion = (html) =>
   [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((coincidencia) => textoPlano(coincidencia[1]));
 
-const SECCIONES_DEL_CV = ['Perfil', 'Experiencia', 'Formación', 'Habilidades', 'Idiomas', 'Contacto'];
+const SECCIONES_DEL_CV = ['Perfil', 'Experiencia', 'Cultura', 'Formación', 'Habilidades', 'Idiomas', 'Contacto'];
 
 // ---------- R1 ----------
 test('R1: existen el CV real y sus estilos', () => {
@@ -69,6 +69,34 @@ test('R4: el CV real incluye las 14 experiencias del inventario (sección 15.3)'
   const textoDelCv = textoPlano(cvReal);
   for (const experiencia of experienciasEsperadas) {
     assert.ok(textoDelCv.includes(experiencia), `falta la experiencia "${experiencia}" en el CV real`);
+  }
+});
+
+// ---------- R13 (specs/cuatroLaburosDeGaucho.md) ----------
+/** Devuelve el HTML de una sección del CV, identificada por el id de su título. */
+const seccionDelCv = (id) =>
+  cvReal.match(new RegExp(`<section[^>]*aria-labelledby="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
+
+const EVENTOS_DE_CULTURA = [
+  'La Ofi', 'El Origen', 'Gauchomentary', 'opencode', 'SLA Live', 'Gaucho Adventures', 'Misión Despertar', 'Ato', 'San Gaucho',
+];
+
+test('R13: "Experiencia" tiene solo el cargo DevRel en Paisanos y los 4 laburos', () => {
+  const experiencia = seccionDelCv('experiencia');
+  const lugares = [...experiencia.matchAll(/<p class="lugar">([\s\S]*?)<\/p>/g)].map((coincidencia) => textoPlano(coincidencia[1]));
+  assert.equal((experiencia.match(/<article/g) ?? []).length, 5);
+  for (const [indice, nombre] of ['Paisanos.io', 'Wallbit', 'LABITCONF', 'Hackware', 'React BA'].entries()) {
+    assert.ok(lugares[indice]?.startsWith(nombre), `la entrada ${indice + 1} de Experiencia debería ser ${nombre}`);
+  }
+  for (const evento of EVENTOS_DE_CULTURA) {
+    assert.doesNotMatch(textoPlano(experiencia), new RegExp(`\\b${evento}\\b`), `${evento} es cultura, no experiencia`);
+  }
+});
+
+test('R13: "Cultura" conserva los eventos que no son laburo, con sus datos', () => {
+  const cultura = textoPlano(seccionDelCv('cultura'));
+  for (const dato of [...EVENTOS_DE_CULTURA, '40 mil visualizaciones', '27/09', '12/08', '26/08', '12/11', 'olor a café']) {
+    assert.ok(cultura.includes(dato), `falta en Cultura: ${dato}`);
   }
 });
 

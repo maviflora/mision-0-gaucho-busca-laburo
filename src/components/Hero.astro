@@ -11,10 +11,11 @@ const letrasDeLaMarca = 'Gaucho'.split('');
   <div class="expande-escenario">
     <div class="expande-fila">
       <div class="expande-lado izq">
-        {izquierda.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="eager"></figure>)}
+        {izquierda.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="eager" style={foto.encuadre && `object-position: ${foto.encuadre}`}></figure>)}
       </div>
       <div class="expande-centro">
-        <img src={centro.src} alt={centro.alt} loading="eager" data-reacciona-al-mouse>
+        <!-- Es la imagen principal de la portada: se pide antes que las del collage -->
+        <img src={centro.src} alt={centro.alt} loading="eager" fetchpriority="high" data-reacciona-al-mouse>
         <div class="expande-texto">
           <h1 class="marca-gigante" aria-label="Gaucho">
             {letrasDeLaMarca.map((letra, indice) => <span class="letra" style={`--i:${indice}`} aria-hidden="true">{letra}</span>)}
@@ -22,7 +23,7 @@ const letrasDeLaMarca = 'Gaucho'.split('');
         </div>
       </div>
       <div class="expande-lado der">
-        {derecha.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="eager"></figure>)}
+        {derecha.map((foto) => <figure><img src={foto.src} alt={foto.alt} loading="eager" style={foto.encuadre && `object-position: ${foto.encuadre}`}></figure>)}
       </div>
     </div>
   </div>

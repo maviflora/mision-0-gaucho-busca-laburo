@@ -145,7 +145,9 @@
   display: grid; gap: 12px; width: min(100%, 420px); margin-inline: auto; padding: 24px; border-radius: var(--radio);
   background: var(--gaucho-crema-tomy); color: var(--gaucho-taller);
 }
-.previa .tarjeta-sala { align-self: start; }
+.tarjeta-sala { align-self: start; }
+/* Fin de la llamada: la despedida y, debajo, "Contratame para esto". Se apilan desde arriba y la capa scrollea. */
+.capa-terminada { align-content: start; gap: 12px; }
 .tarjeta-sala h1, .tarjeta-sala h2 { font-size: 20px; font-weight: 600; }
 .tarjeta-sala label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
 .tarjeta-sala input:not([type="checkbox"]) {
@@ -153,6 +155,14 @@
   border: 1px solid var(--borde); background: var(--fondo);
 }
 .tarjeta-sala .boton-lleno { background: var(--gaucho-taller); color: var(--gaucho-crema-tomy); border-color: var(--gaucho-taller); }
+/* "Contratame para esto": usa la tarjeta de la sala y sus propios campos (el selector de rol incluido) */
+.contratar h3 { font-size: 20px; font-weight: 600; }
+.contratar label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
+.contratar input, .contratar select { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); }
+.contratar .estado { margin-top: 0; }
+.contratar select { width: 100%; min-width: 0; }
+.contratar .consentimiento { grid-template-columns: 24px 1fr; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
+.contratar .consentimiento input { min-height: 0; padding: 0; }
 .consentimiento { grid-template-columns: 24px 1fr; align-items: start; gap: 10px; font-weight: 400; line-height: 1.4; }
 .consentimiento input { width: 24px; height: 24px; margin: 0; }
 .error-campo, .error-general { min-height: 0; font-size: 13px; font-weight: 500; color: var(--gaucho-taller); }
@@ -166,7 +176,8 @@
 }
 
 /* ---------- Arriba: reloj y nombre de la sala a la izquierda, personas a la derecha ---------- */
-.encabezado-de-sala, .boton-personas { display: none; position: absolute; z-index: 5; top: 8px; }
+/* Dos clases en el botón de personas: si no, `.boton-icono` (más abajo) le pisa el display y la posición. */
+.encabezado-de-sala, .boton-icono.boton-personas { display: none; position: absolute; z-index: 5; top: 8px; }
 .sala:not([data-fase="lobby"]) .encabezado-de-sala { display: flex; }
 .sala:not([data-fase="lobby"]) .boton-personas { display: inline-flex; }
 /* Margen respecto de los bordes y de las zonas seguras (notch, barras del sistema) */

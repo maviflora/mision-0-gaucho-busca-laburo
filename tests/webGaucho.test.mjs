@@ -114,10 +114,8 @@ test('la galería avanza hacia el costado 1 a 1 con el scroll y las imágenes ca
   assert.match(css, /\.galeria-item\s*{[^}]*height:\s*70svh/);
 });
 
-test('los accesorios (taller) son un carrusel con snap en celu y una grilla de 3 columnas desde 760 px', () => {
-  assert.match(cssBase, /\.accesorios-lista\s*{[^}]*scroll-snap-type:\s*x mandatory/);
-  assert.match(cssBase, /\.accesorio\s*{[^}]*flex:\s*0 0 75vw/);
-  assert.match(css, /@media \(min-width: 760px\)[\s\S]*\.accesorios-lista\s*{[^}]*repeat\(3,\s*1fr\)/);
+test('el taller es una sola tarjeta de tweet, centrada y con ancho máximo', () => {
+  assert.match(cssBase, /\.tuit\s*{[^}]*max-width:\s*\d+px[^}]*margin:\s*0 auto/);
 });
 
 test('la nav es una píldora flotante: transparente sobre la foto, sólida al pasar 50 px, y con menú hamburguesa en celu', () => {
@@ -166,7 +164,21 @@ test('los 4 laburos muestran rol, fecha, link y el relato: problema, qué hice y
   assert.ok((laburos.match(/<h4>Qué hice<\/h4>/g) ?? []).length === 4);
   assert.ok((laburos.match(/<h4>Cómo terminó<\/h4>/g) ?? []).length === 4);
   assert.ok((laburos.match(/Confirmado:/g) ?? []).length === 4, 'cada laburo aclara qué es real y qué es ficción de taller');
-  for (const fecha of ['05/09/2026', '31/10/2026', '19/11/2026']) assert.ok(laburos.includes(fecha), `falta la fecha ${fecha}`);
+  for (const fecha of ['05/09/2026', '~16/09/2026', '31/10/2026', '19/11/2026']) assert.ok(laburos.includes(fecha), `falta la fecha ${fecha}`);
+});
+
+// Spec: specs/cuatroLaburosDeGaucho.md
+test('los laburos son exactamente Hackware, React BA, LABITCONF y Wallbit, en ese orden (La Ofi es cultura)', () => {
+  const laburos = html.slice(html.indexOf('id="cinta"'), html.indexOf('id="comunidad"'));
+  const nombres = [...laburos.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((coincidencia) => coincidencia[1].trim());
+  assert.deepEqual(nombres, ['Hackware', 'React BA', 'LABITCONF', 'Wallbit']);
+  assert.doesNotMatch(laburos, /La Ofi|anfitri/i, 'La Ofi y el rol de anfitrión no son laburo');
+});
+
+test('las dos tarjetas laterales siguen siendo Hackware y LABITCONF (las que tienen foto propia del evento)', () => {
+  const laburos = html.slice(html.indexOf('id="cinta"'), html.indexOf('id="comunidad"'));
+  const pies = [...laburos.matchAll(/<figcaption[^>]*>([^<]+)<\/figcaption>/g)].map((coincidencia) => coincidencia[1].split('·')[0].trim());
+  assert.deepEqual(pies, ['Hackware', 'LABITCONF']);
 });
 
 test('los laburos y la comunidad están separados', () => {
@@ -176,9 +188,9 @@ test('los laburos y la comunidad están separados', () => {
   }
 });
 
-test('la comunidad tiene pelis, juegos, historia y arte de fans en imágenes, con Gaucho y la chinita', () => {
+test('la comunidad tiene el arte de fans en imágenes, con Gaucho y la chinita', () => {
   const comunidad = html.slice(html.indexOf('id="comunidad"'), html.indexOf('id="taller"'));
-  for (const dato of ['Gaucho: El Origen', 'Gauchomentary', 'Gaucho Adventures', 'San Gaucho', 'Facundo Burgos', 'GauchoStudio', 'Gaucho y la chinita']) {
+  for (const dato of ['San Gaucho', 'Facundo Burgos', 'GauchoStudio', 'Gaucho y la chinita']) {
     assert.ok(comunidad.includes(dato), `falta en comunidad: ${dato}`);
   }
   assert.ok(!html.includes('Mavi y la chinita'), 'siempre fue "Gaucho y la chinita"');
@@ -195,17 +207,31 @@ test('por ahora la web no usa las figuritas, pero no se borraron (pedido de Mavi
   assert.ok(readdirSync(join(RAIZ_DEL_REPO, 'public', 'figuritas')).length >= 11, 'faltan las imágenes de las figuritas en public/figuritas/');
 });
 
-test('el taller muestra las 3 empresas y avisa que son ideas suyas', () => {
+// Texto exacto del hilo de X (pedido de Mavi): no se corrige ortografía ni voseo.
+const PREGUNTA_DEL_TALLER = '@gauchopaisano estando en paisanos, con que otras empresas te gustaria a vos trabajar o hacer colaboraciones? 👀👀';
+const RESPUESTA_DEL_TALLER = 'Me gustaría trabajar con empresas que fabriquen cosas de verdad: autos, herramientas, sensores, fierros con propósito. Si además me dejan meter una Raspberry, negocio cerrado.';
+const URL_DEL_TUIT_DEL_TALLER = 'https://x.com/mavifloraa/status/2124664399986298912';
+
+test('el taller muestra el tweet de Gaucho, sin las empresas inventadas', () => {
   const taller = html.slice(html.indexOf('id="taller"'), html.indexOf('id="entrevista"'));
-  for (const empresa of ['Toyota Argentina', 'Bosch Professional', 'Arbit Ingeniería']) assert.ok(taller.includes(empresa), `falta ${empresa}`);
-  assert.ok(taller.includes('Son ideas mías'));
+  assert.match(taller, /Dónde me gustaría laburar\./);
+  for (const dato of [PREGUNTA_DEL_TALLER, RESPUESTA_DEL_TALLER, '@mavifloraa', '@gauchopaisano', 'datetime="2026-11-22"', `href="${URL_DEL_TUIT_DEL_TALLER}"`]) {
+    assert.ok(taller.includes(dato), `falta ${dato}`);
+  }
+  for (const viejo of ['Toyota', 'Bosch', 'Arbit', 'Son ideas mías']) assert.ok(!html.includes(viejo), `quedó ${viejo}`);
+  assert.doesNotMatch(taller, /<(?:script|iframe)\b/, 'la tarjeta es HTML estático, sin embeds de X');
 });
 
-test('la entrevista es una invitación a /videollamada/ y la contratación se guarda en el navegador (demo; el guardado real irá con Neon)', () => {
+test('la entrevista es una invitación a /videollamada/ y la contratación (en la sala) usa la agenda y se recuerda en el navegador', () => {
   const entrevista = html.slice(html.indexOf('id="entrevista"'), html.indexOf('id="contacto"'));
-  assert.ok(entrevista.includes('Llamame'), 'falta Llamame');
-  assert.match(entrevista, /<a[^>]*href="\/videollamada\/"[^>]*>\s*Llamame/, 'Llamame es un link a la ruta nueva');
-  assert.match(entrevista, /<form/); // el formulario de contratación
+  assert.ok(entrevista.includes('Llamar ahora'), 'falta Llamar ahora');
+  assert.match(entrevista, /<a[^>]*href="\/videollamada\/"[^>]*>\s*Llamar ahora/, 'Llamar ahora es un link a la ruta nueva');
+  // El formulario de contratación se mudó a /videollamada/ (aparece al terminar la llamada): se mueve, no se duplica.
+  assert.doesNotMatch(html, /formulario-contratacion|Contratame para esto/);
+  const rutaDeLaSala = join(RAIZ_DEL_REPO, 'dist', 'videollamada', 'index.html');
+  const sala = existsSync(rutaDeLaSala) ? readFileSync(rutaDeLaSala, 'utf8') : '';
+  assert.equal((sala.match(/id="formulario-contratacion"/g) ?? []).length, 1, 'falta el formulario en /videollamada/');
+  assert.ok(sala.includes('Contratame para esto'));
   assert.match(scripts, /gaucho-contratacion/);
   assert.match(scripts, /localStorage/);
   // La sala (Ver mi CV, Cortar, el CV falso) ya no está en la página principal: vive en /videollamada/.
@@ -228,10 +254,11 @@ test('el texto habla como Gaucho: primera persona, microcopy de taller y sin emo
   for (const frase of terceraPersona) assert.ok(!visible.includes(frase), `habla de Gaucho en tercera persona: "${frase}"`);
   const microcopyNeutro = ['Ver todos', 'Compartir pantalla', '>Colgar<', '>Jurado<', '>Presentador<', '>Anfitrión<', 'Speaker y embajador', 'Demostración local', 'Mirá lo demás', 'Buy the product'];
   for (const frase of microcopyNeutro) assert.ok(!html.includes(frase), `microcopy neutro o copiado, falta pasarlo a voz de Gaucho: "${frase}"`);
-  for (const propia of ['Contratame', 'Charlemos', 'Mi gente', 'protección térmica', 'Raspberry', 'soldadura', 'ruedas y opiniones', 'robot chiquito']) {
+  for (const propia of ['Contratame', 'Charlemos', 'Mi gente', 'Raspberry', 'soldadura', 'robot chiquito']) {
     assert.ok(html.includes(propia), `falta una frase propia de Gaucho: "${propia}"`);
   }
-  assert.doesNotMatch(visible, /\p{Emoji_Presentation}/u, 'Gaucho casi no usa emojis');
+  // La pregunta citada del taller la escribió Mavi y va textual (con sus ojitos): es lo único que se descuenta.
+  assert.doesNotMatch(visible.replace(PREGUNTA_DEL_TALLER, ''), /\p{Emoji_Presentation}/u, 'Gaucho casi no usa emojis');
 });
 
 test('no copia contenido ni marca de EVASION ni de 108 Supply', () => {
@@ -292,6 +319,7 @@ test('hay links a lo que hizo Gaucho, todos con URLs de la investigación y abie
     'https://www.paisanos.io/',
     'https://x.com/gauchopaisano/status/2123932261762392088',
     'https://www.instagram.com/reel/DcOi7HYxxXH/',
+    'https://x.com/React_BA',
   ];
   for (const url of urlsConocidas) assert.ok(html.includes(`href="${url}"`), `falta el link a ${url}`);
 });
@@ -353,4 +381,13 @@ test('favicon.ico es un ICO válido con las medidas 16 y 32', () => {
   const medidasEnElIco = [];
   for (let i = 0; i < cantidadDeImagenes; i++) medidasEnElIco.push(bytes.readUInt8(6 + i * 16));
   assert.deepEqual(medidasEnElIco.sort((a, b) => a - b), [16, 32]);
+});
+
+// Spec: specs/cuatroLaburosDeGaucho.md (sus proyectos: comunidad, DevRel y ser un tipazo)
+test('cada laburo dice a qué proyecto de Gaucho pertenece', () => {
+  const seccion = html.slice(html.indexOf('id="cinta"'), html.indexOf('id="comunidad"'));
+  for (const proyecto of ['Comunidad', 'DevRel', 'Ser un tipazo']) {
+    assert.ok(seccion.includes(`Proyecto: ${proyecto}`), `falta el proyecto ${proyecto}`);
+  }
+  assert.equal((seccion.match(/Proyecto: /g) ?? []).length, 4);
 });

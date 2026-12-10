@@ -1,0 +1,17 @@
+---
+// "Mis pelis y mis juegos": GUARDADA, hoy no se muestra (pedido de Mavi, 10/12/2026). Antes iba en Comunidad.astro,
+// debajo de "Mi historia, versión corta". Para volver a ponerla: importarla ahí y usar <PelisYJuegos />.
+import EnlaceExterno from './EnlaceExterno.astro';
+import { pelisYJuegos } from '../data/pelisYJuegos.js';
+---
+    <h3 class="subtitulo">Mis pelis y mis juegos</h3>
+    <div class="pelis">
+      {pelisYJuegos.map((peli) => (
+        <article class="peli">
+          <p class="etiqueta">{peli.etiqueta}</p>
+          <EnlaceExterno href={peli.url}>{peli.titulo}</EnlaceExterno>
+          <p>{peli.texto}</p>
+          <span class="palabra-grande" aria-hidden="true">{peli.palabraGrande}</span>
+        </article>
+      ))}
+    </div>

@@ -1,0 +1,27 @@
+---
+// Diálogo de #entrevista para programar una videollamada (tipo "reunion") o contratar a Gaucho ("contratacion").
+// Spec: specs/agendaDeGaucho.md. Lo abre y lo conecta src/scripts/agendaEnLaPortada.js
+import CamposDeReserva from './CamposDeReserva.astro';
+import { ROLES_DE_CONTRATACION } from '../data/rolesDeContratacion.js';
+
+const { tipo } = Astro.props;
+const esReunion = tipo === 'reunion';
+const id = `dialogo-agenda-${tipo}`;
+---
+<dialog class="dialogo-de-agenda" id={id} data-tipo={tipo} aria-labelledby={`${id}-titulo`}>
+  <form class="formulario-de-agenda" id={`formulario-agenda-${tipo}`} data-agenda>
+    <h3 id={`${id}-titulo`}>{esReunion ? 'Programar reunión' : 'Contratarme'}</h3>
+    <p>
+      {esReunion
+        ? 'Es una videollamada conmigo. Te reservo 15 minutos y cada llamada dura hasta 5.'
+        : 'Me llevo la jornada entera, de 10 a 18 (hora de Argentina).'}
+    </p>
+    <label>Empresa<input name="empresa" required autocomplete="organization"></label>
+    {!esReunion && <label>Rol<select name="rol">{ROLES_DE_CONTRATACION.map((rol) => <option>{rol}</option>)}</select></label>}
+    <CamposDeReserva tipo={tipo} />
+    <button class="boton boton-lleno" type="submit" disabled>{esReunion ? 'Reservar turno' : 'Reservar el día'}</button>
+    <p class="estado" data-estado role="status"></p>
+    {esReunion && <a class="boton" href="/videollamada/" data-entrar hidden>Entrá a la sala</a>}
+    <button class="boton" type="button" data-cierra>Cerrar</button>
+  </form>
+</dialog>

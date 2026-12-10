@@ -4,7 +4,7 @@ Spec: `specs/cvGaucho.md`. Tests: `tests/cv.test.mjs`.
 
 | Archivo | Qué es |
 |---|---|
-| `cvReal.html` | El CV de verdad: perfil DevRel como titular y proyectos técnicos, solo con hechos confirmados. |
+| `cvReal.html` | El CV de verdad: perfil DevRel como titular, solo con hechos confirmados. "Experiencia" lleva el cargo en Paisanos y los 4 laburos; el resto va en "Cultura" (`specs/cuatroLaburosDeGaucho.md`). |
 | `cv.css` | Estilos del CV. Desde el 26/11/2026 siguen el lenguaje de la web (`webGaucho/index.html`): fondo crema con puntitos, panel redondeado, Geist / Geist Mono / Anton, chips y botón en píldora. |
 
 ## Qué pasó con el CV falso

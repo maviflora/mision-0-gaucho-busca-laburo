@@ -104,3 +104,34 @@ const PROGRESO_DEL_ZOOM_EN_PANTALLA_COMPLETA = 0.6;
 export function galeriaEstaEnPantallaCompleta(progresoDelZoom) {
   return progresoDelZoom >= PROGRESO_DEL_ZOOM_EN_PANTALLA_COMPLETA;
 }
+
+// ---------------------------------------------------------------------------
+// "Mis laburos": los 4 a la vista y después zoom a cada uno (specs/zoomDeLaburos.md)
+// ---------------------------------------------------------------------------
+// Largo de cada tramo, en unidades relativas de scroll.
+const TRAMO_DE_VISTA_GENERAL = 0.6;   // al principio: los cuatro quietos
+const TRAMO_DE_ACERCARSE = 0.5;
+const TRAMO_DE_LECTURA = 0.9;         // a pantalla completa, con el relato
+const TRAMO_DE_ALEJARSE = 0.4;
+
+/** En qué punto de la pista (0 a 1) se está leyendo el laburo `indice`: la mitad de su tramo a pantalla completa. */
+export function calcularProgresoDeLectura(indice, cantidad) {
+  const porLaburo = TRAMO_DE_ACERCARSE + TRAMO_DE_LECTURA + TRAMO_DE_ALEJARSE;
+  const hastaLaLectura = TRAMO_DE_VISTA_GENERAL + porLaburo * indice + TRAMO_DE_ACERCARSE + TRAMO_DE_LECTURA / 2;
+  return hastaLaLectura / (TRAMO_DE_VISTA_GENERAL + porLaburo * cantidad);
+}
+
+/**
+ * Qué laburo está enfocado y cuánto zoom tiene (0 = en la cuadrícula, 1 = a pantalla completa)
+ * según el avance del scroll (0 a 1) por la pista.
+ */
+export function calcularZoomDeLaburos(progreso, cantidad) {
+  const porLaburo = TRAMO_DE_ACERCARSE + TRAMO_DE_LECTURA + TRAMO_DE_ALEJARSE;
+  const recorrido = limitar(progreso) * (TRAMO_DE_VISTA_GENERAL + porLaburo * cantidad) - TRAMO_DE_VISTA_GENERAL;
+  if (recorrido <= 0) return { indice: 0, zoom: 0 };
+  const indice = Math.min(cantidad - 1, Math.floor(recorrido / porLaburo));
+  const dentro = recorrido - indice * porLaburo;
+  const acercandose = dentro / TRAMO_DE_ACERCARSE;
+  const alejandose = (porLaburo - dentro) / TRAMO_DE_ALEJARSE;
+  return { indice, zoom: suavizar(limitar(Math.min(acercandose, alejandose))) };
+}

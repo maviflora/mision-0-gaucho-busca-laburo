@@ -58,6 +58,16 @@ export function crearBaseDeDatosNeon(urlDeBaseDeDatos, sql = neon(urlDeBaseDeDat
       return entrevista.id;
     },
 
+    /** Llamadas de una persona (por email) desde una fecha: [{inicio, fin}]. Para el límite por persona. */
+    async listarLlamadasDelEmail(email, desde) {
+      const filas = await sql.query(
+        `SELECT e.inicio, e.fin FROM entrevistas e JOIN contratantes c ON c.id = e.contratante_id
+          WHERE lower(c.email) = lower($1) AND e.inicio >= $2`,
+        [email, desde.toISOString()],
+      );
+      return filas.map((fila) => ({ inicio: fila.inicio, fin: fila.fin }));
+    },
+
     /** Devuelve la entrevista con los datos de su contratante, o null si no existe. */
     async obtenerEntrevista(entrevistaId) {
       // Un id con formato inválido haría fallar a Postgres: se trata como "no existe".

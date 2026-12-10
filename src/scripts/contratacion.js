@@ -1,29 +1,31 @@
-// "Contratame para esto": guarda empresa y rol en este navegador (localStorage) y, al volver, los recuerda.
-// Es una demo: el guardado real va con PostgreSQL en Neon (todavía no se implementa, ver docs/notasDeMavi.md).
-const CLAVE_DE_LA_CONTRATACION = 'gaucho-contratacion';
+// "Contratame para esto" (fin de la llamada): reserva el día en la agenda de Gaucho (specs/agendaDeGaucho.md).
+import { crearClienteDeAgenda, textoDeContratacionGuardada } from './clienteDeAgenda.js';
+import { leerContratacion, recordarContratacion } from './contratacionGuardada.js';
+import { conectarFormularioDeAgenda } from './formularioDeAgenda.js';
 
 const formulario = document.querySelector('#formulario-contratacion');
-const textoDeEstado = document.querySelector('#estado-contratacion');
 
-/** Dice en pantalla para qué empresa y en qué rol arranca Gaucho. */
-function mostrarContratacion({ empresa, rol }) {
-  textoDeEstado.textContent = `Arranco en ${empresa} como ${rol}. Ya me estoy engrasando.`;
-}
-
-try {
-  const guardada = JSON.parse(localStorage.getItem(CLAVE_DE_LA_CONTRATACION) ?? 'null');
-  if (guardada) mostrarContratacion(guardada);
-} catch {
-  // Sin almacenamiento (ventana privada o bloqueado): la demo funciona igual, solo que no se acuerda.
-}
-
-formulario.addEventListener('submit', (evento) => {
-  evento.preventDefault();
-  const contratacion = { empresa: formulario.empresa.value.trim(), rol: formulario.rol.value };
-  try {
-    localStorage.setItem(CLAVE_DE_LA_CONTRATACION, JSON.stringify(contratacion));
-  } catch {
-    // Idem: si no se puede guardar, igual se muestra.
-  }
-  mostrarContratacion(contratacion);
+const { cargarTurnos } = conectarFormularioDeAgenda(formulario, {
+  tipo: 'contratacion',
+  cliente: crearClienteDeAgenda(),
+  alReservar: recordarContratacion,
 });
+
+const recordatorio = textoDeContratacionGuardada(leerContratacion(), Date.now());
+if (recordatorio) formulario.querySelector('[data-estado]').textContent = recordatorio;
+
+/** Copia lo que la persona ya escribió antes de entrar a la llamada, para no pedírselo dos veces. */
+function completarConLosDatosDeLaLlamada() {
+  for (const nombre of ['nombre', 'email', 'empresa']) {
+    const campo = formulario.querySelector(`[name="${nombre}"]`);
+    const campoDeLaPrevia = document.querySelector(`#formulario-lobby [name="${nombre}"]`);
+    if (!campo.value && campoDeLaPrevia) campo.value = campoDeLaPrevia.value;
+  }
+}
+
+// El formulario está oculto hasta que termina la llamada: recién ahí se piden los días libres.
+new IntersectionObserver((entradas) => {
+  if (!entradas.some((entrada) => entrada.isIntersecting)) return;
+  completarConLosDatosDeLaLlamada();
+  cargarTurnos();
+}).observe(formulario);

@@ -286,8 +286,8 @@ test('leerConfiguracion lee las variables de Gaucho con sus valores por defecto 
   const porDefecto = leerConfiguracion(base);
   assert.equal(porDefecto.urlDeGauchoApi, undefined);
   assert.equal(porDefecto.claveDeGauchoApi, undefined);
-  assert.equal(porDefecto.maximoDeTurnosPorLlamada, 8);
-  assert.equal(porDefecto.limiteDiarioDeTurnosDeGaucho, 40);
+  assert.equal(porDefecto.maximoDeTurnosPorLlamada, 20);
+  assert.equal(porDefecto.limiteDiarioDeTurnosDeGaucho, 100);
   assert.equal(porDefecto.saldoMinimoDeGaucho, 10);
 
   const personalizada = leerConfiguracion({
@@ -1244,7 +1244,8 @@ test('C2: la variable GAUCHO_ENVIAR_CONTEXTO: encendido por defecto; "false", "0
 test('C3: Gemini recibe el prompt de Gaucho y, al final, el contexto de la llamada con el fondo guardado', async () => {
   const pedidos = [];
   const gemini = { async generar(pedido) { pedidos.push(pedido); return 'dale, contame'; } };
-  const { servicio } = armarServicio({ gemini, clienteGaucho: armarClienteDeContexto() });
+  // Con tope de 1 turno (lo gasta el contexto) el chat escrito cae a Gemini.
+  const { servicio } = armarServicio({ gemini, clienteGaucho: armarClienteDeContexto(), configuracion: { maximoDeTurnosPorLlamada: 1 } });
   const { entrevistaId } = await servicio.iniciar({ ...datosValidos, fondoId: 'sierras' }, '1.1.1.1');
   await servicio.enviarMensaje({ entrevistaId, texto: 'hola' }, '1.1.1.1');
   const instruccion = pedidos[0].instruccionDeSistema;
@@ -1260,8 +1261,151 @@ test('C3: el texto de contexto de Gemini es el mismo que se manda a /tts (una so
   const pedidos = [];
   const cliente = armarClienteDeContexto();
   const gemini = { async generar(pedido) { pedidos.push(pedido); return 'dale'; } };
-  const { servicio } = armarServicio({ gemini, clienteGaucho: cliente });
+  const { servicio } = armarServicio({ gemini, clienteGaucho: cliente, configuracion: { maximoDeTurnosPorLlamada: 1 } });
   const { entrevistaId } = await servicio.iniciar({ ...datosValidos, fondoId: 'campera' }, '1.1.1.1');
   await servicio.enviarMensaje({ entrevistaId, texto: 'hola' }, '1.1.1.1');
   assert.ok(pedidos[0].instruccionDeSistema.includes(cliente.registro.textosDeTts[0]));
+});
+
+// ---------------------------------------------------------------------------
+// T1 y T3 de specs/contextoYFondosDeGaucho.md: el chat escrito lo contesta Gaucho; Gemini es el respaldo
+// ---------------------------------------------------------------------------
+
+const EVENTOS_DE_UNA_RESPUESTA_ESCRITA = [
+  { evento: 'transcript', datos: { text: 'lo que entendió del audio sintetizado' } },
+  { evento: 'tool_start', datos: {} },
+  { evento: 'sentence', datos: { text: 'Buenas, mi estimado.', index: 0 } },
+  { evento: 'sing', datos: { lyrics: 'La la la.' } },
+  { evento: 'sentence', datos: { text: 'Contame más.', index: 1 } },
+  { evento: 'done', datos: { full: 'Buenas, mi estimado. Contame más.' } },
+];
+
+/** Gemini de mentira que anota cuántas veces lo llamaron. */
+function armarGeminiContador(respuesta = 'respuesta de gemini') {
+  const pedidos = [];
+  return { pedidos, async generar(pedido) { pedidos.push(pedido); return respuesta; } };
+}
+
+/** Llamada ya iniciada, sin turno de contexto, con un cliente de Gaucho de mentira para el chat escrito. */
+async function armarChatEscrito({ eventos = EVENTOS_DE_UNA_RESPUESTA_ESCRITA, configuracion = {}, gemini = armarGeminiContador() } = {}) {
+  const cliente = armarClienteDeContexto();
+  const converseOriginal = async (pedido) => {
+    cliente.registro.audiosDeConverse.push(pedido.audio);
+    cliente.registro.señales.push(pedido.señal);
+    return (async function* () { yield* eventos; })();
+  };
+  cliente.converse = converseOriginal;
+  const armado = armarServicio({ clienteGaucho: cliente, gemini, configuracion: { enviarContextoAGaucho: false, ...configuracion } });
+  const entrevistaId = await iniciarLlamada(armado.servicio);
+  const escribir = (texto = 'hola gaucho', ip = '1.1.1.1') => armado.servicio.enviarMensaje({ entrevistaId, texto }, ip);
+  return { ...armado, cliente, gemini, entrevistaId, escribir };
+}
+
+test('T1: el texto escrito va a /tts, se convierte a mono 16 kHz y lo contesta Gaucho juntando sentence y sing', async () => {
+  const { escribir, cliente, gemini } = await armarChatEscrito();
+  const respuesta = await escribir('¿Sabés soldar?');
+  assert.deepEqual(respuesta, { respuesta: 'Buenas, mi estimado. La la la. Contame más.', modoRespaldo: false });
+  assert.deepEqual(cliente.registro.textosDeTts, ['¿Sabés soldar?']);
+  assert.ok(esWavMono16k(cliente.registro.audiosDeConverse[0]));
+  assert.equal(gemini.pedidos.length, 0);
+});
+
+test('T1: se guarda lo que escribió la persona (no la transcripción) y una sola respuesta, sin duplicados', async () => {
+  const { escribir, base } = await armarChatEscrito();
+  await escribir('¿Sabés soldar?');
+  assert.deepEqual(base.datos.mensajes.map(({ autor, texto }) => [autor, texto]), [
+    ['contratante', '¿Sabés soldar?'],
+    ['gaucho', 'Buenas, mi estimado. La la la. Contame más.'],
+  ]);
+});
+
+test('T3: un turno escrito descuenta UN turno del tope diario y del de la llamada, y suelta el candado', async () => {
+  const { escribir, base, reloj, servicio, entrevistaId } = await armarChatEscrito();
+  await escribir();
+  assert.equal(base.datos.entrevistas[0].turnosDeVoz, 1);
+  assert.equal(base.datos.turnosDeGauchoPorDia[new Date(reloj.ahoraEnMs).toISOString().slice(0, 10)], 1);
+  assert.ok(await servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '1.1.1.1'));
+});
+
+for (const [caso, preparar] of [
+  ['falla /tts', (cliente) => { cliente.tts = async () => { throw new ErrorDeGauchoApi('api_caida'); }; }],
+  ['/tts no devuelve un WAV', (cliente) => { cliente.tts = async () => new Uint8Array(4); }],
+  ['falla /converse', (cliente) => { cliente.converse = async () => { throw new ErrorDeGauchoApi('api_caida'); }; }],
+  ['402 sin créditos', (cliente) => { cliente.converse = async () => { throw new ErrorDeGauchoApi('sin_creditos'); }; }],
+  ['evento error', (cliente) => { cliente.converse = async () => (async function* () { yield { evento: 'sentence', datos: { text: 'A medias.' } }; yield { evento: 'error', datos: {} }; yield { evento: 'done', datos: {} }; })(); }],
+  ['stream cortado sin done', (cliente) => { cliente.converse = async () => (async function* () { yield { evento: 'sentence', datos: { text: 'A medias.' } }; })(); }],
+  ['respuesta vacía', (cliente) => { cliente.converse = async () => (async function* () { yield { evento: 'done', datos: { full: '' } }; })(); }],
+]) {
+  test(`T1: si ${caso}, contesta Gemini sin modo respaldo (la llamada no se corta)`, async () => {
+    const { escribir, cliente, base } = await armarChatEscrito();
+    preparar(cliente);
+    assert.deepEqual(await escribir(), { respuesta: 'respuesta de gemini', modoRespaldo: false });
+    assert.equal(base.datos.entrevistas[0].modoRespaldo, false);
+    assert.deepEqual(base.datos.mensajes.map((m) => m.autor), ['contratante', 'gaucho']);
+  });
+}
+
+test('T1: si Gaucho no responde a tiempo se corta el pedido y contesta Gemini', async () => {
+  const { escribir, cliente } = await armarChatEscrito({ configuracion: { esperaMaximaDelTextoEnMs: 40 } });
+  cliente.converse = async ({ señal }) => { cliente.registro.señales.push(señal); return (async function* () { await new Promise(() => {}); })(); };
+  assert.equal((await escribir()).respuesta, 'respuesta de gemini');
+  assert.equal(cliente.registro.señales[0].aborted, true);
+});
+
+test('T1: si fallan Gaucho y Gemini, sale la excusa en modo respaldo', async () => {
+  const gemini = { async generar() { throw new Error('sin cupo'); } };
+  const { escribir, cliente } = await armarChatEscrito({ gemini });
+  cliente.tts = async () => { throw new ErrorDeGauchoApi('api_caida'); };
+  assert.deepEqual(await escribir(), { respuesta: EXCUSA_DE_GAUCHO_EN_MODO_RESPALDO, modoRespaldo: true });
+});
+
+test('T1: una llamada ya en modo respaldo no vuelve a probar con Gaucho ni con Gemini', async () => {
+  const { escribir, cliente, gemini, base, entrevistaId } = await armarChatEscrito();
+  await base.marcarModoRespaldo(entrevistaId);
+  assert.equal((await escribir()).modoRespaldo, true);
+  assert.equal(cliente.registro.textosDeTts.length, 0);
+  assert.equal(gemini.pedidos.length, 0);
+});
+
+test('T1: sin saldo suficiente no se prueba con Gaucho: contesta Gemini', async () => {
+  const { escribir, cliente, reloj } = await armarChatEscrito();
+  cliente.creditos = async () => ({ activo: true, saldo: 1, usados: 99 });
+  reloj.ahoraEnMs += 61_000; // vence el caché de créditos
+  assert.equal((await escribir()).respuesta, 'respuesta de gemini');
+  assert.equal(cliente.registro.textosDeTts.length, 0);
+});
+
+test('T3: con el tope diario o el de la llamada agotado contesta Gemini, sin llamar a Gaucho', async () => {
+  for (const configuracion of [{ limiteDiarioDeTurnosDeGaucho: 0 }, { maximoDeTurnosPorLlamada: 0 }]) {
+    const { escribir, cliente } = await armarChatEscrito({ configuracion });
+    assert.deepEqual(await escribir(), { respuesta: 'respuesta de gemini', modoRespaldo: false }, JSON.stringify(configuracion));
+    assert.equal(cliente.registro.textosDeTts.length, 0);
+    assert.equal(cliente.registro.audiosDeConverse.length, 0);
+  }
+});
+
+test('T3: si Gaucho está con otro turno, el texto lo contesta Gemini (sin 423) y no le suelta el candado al otro', async () => {
+  const { escribir, cliente, servicio, entrevistaId } = await armarChatEscrito();
+  await servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '1.1.1.1'); // toma el candado
+  assert.equal((await escribir()).respuesta, 'respuesta de gemini');
+  assert.equal(cliente.registro.textosDeTts.length, 0);
+  await esperarError(servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '2.2.2.2'), 423);
+});
+
+test('T3: mientras Gaucho contesta un texto, un turno de voz recibe 423', async () => {
+  const { escribir, cliente, servicio, entrevistaId } = await armarChatEscrito();
+  let liberarElTts;
+  cliente.tts = () => new Promise((resolver) => { liberarElTts = () => resolver(wavDeTtsEstereo24k()); });
+  const respuesta = escribir();
+  await esperarUnPoco();
+  await esperarError(servicio.turnoDeVoz({ entrevistaId, audio: armarWav() }, '2.2.2.2'), 423);
+  liberarElTts();
+  await respuesta;
+});
+
+test('T3: pasado el ritmo de turnos por IP, el texto lo contesta Gemini y no gasta saldo', async () => {
+  const { escribir, cliente } = await armarChatEscrito({ configuracion: { maximoDeTurnosPorVentana: 1 } });
+  await escribir('uno');
+  assert.equal((await escribir('dos')).respuesta, 'respuesta de gemini');
+  assert.equal(cliente.registro.audiosDeConverse.length, 1);
 });

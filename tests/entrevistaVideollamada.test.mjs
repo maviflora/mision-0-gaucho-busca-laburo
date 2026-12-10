@@ -261,7 +261,7 @@ test('tiene los controles: mic, cámara, subtítulos, ver mi CV, cortar, info, p
     assert.ok(componente.includes(`id="${id}"`), `falta el botón ${id}`);
   }
   assert.ok(componente.includes('Ver mi CV') && componente.includes('Cortar'));
-  assert.ok(invitacion.includes('Llamame'), 'Llamame sigue en la invitación de la página principal');
+  assert.ok(invitacion.includes('Llamar ahora'), '"Llamar ahora" sigue en la invitación de la página principal');
 });
 
 test('la pantalla previa tiene el formulario completo y el aviso de que se guarda la transcripción', () => {
@@ -286,7 +286,7 @@ test('no usa marcas ni logos de terceros', () => {
 });
 
 test('accesibilidad: todo botón tiene aria-label y los estados se anuncian', () => {
-  // Toda la sala (el formulario "Contratame" quedó en la página principal y tiene texto visible).
+  // Toda la sala (el formulario "Contratame" vive en FormularioDeContratacion.astro y su botón tiene texto visible).
   const botones = componente.match(/<button\b[^>]*>/g) ?? [];
   assert.ok(botones.length >= 10);
   const sinNombre = botones.filter((boton) => !/aria-label=/.test(boton));

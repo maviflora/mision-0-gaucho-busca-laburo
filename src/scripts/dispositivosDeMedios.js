@@ -11,13 +11,16 @@ const TEXTOS_POR_DISPOSITIVO = {
   microfono: { nombre: 'el micrófono', sinPermiso: 'No tengo permiso para usar tu micrófono. Podés unirte igual y charlamos por texto.', noEncontrado: 'No encontré ningún micrófono. Podés unirte igual y charlamos por texto.', noSePudoAbrir: 'No pude abrir el micrófono (¿lo está usando otra app?). Podés unirte igual y charlamos por texto.' },
 };
 
+/** Chrome agrega al nombre el id USB del fabricante y del modelo, por ejemplo " (046d:08e5)". */
+const ID_DE_HARDWARE_AL_FINAL = /\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i;
+
 /**
  * Separa la lista de enumerateDevices en cámaras y micrófonos con { id, nombre }.
  * Ignora parlantes y entradas sin id (el navegador no las identifica hasta que se da el permiso).
  * Si un dispositivo no trae etiqueta, se llama "Cámara 2" / "Micrófono 1" según su lugar en la lista.
  */
 export function agruparDispositivos(listaDeDispositivos = []) {
-  const aOpcion = (nombreGenerico) => (dispositivo, indice) => ({ id: dispositivo.deviceId, nombre: dispositivo.label || `${nombreGenerico} ${indice + 1}` });
+  const aOpcion = (nombreGenerico) => (dispositivo, indice) => ({ id: dispositivo.deviceId, nombre: (dispositivo.label ?? '').replace(ID_DE_HARDWARE_AL_FINAL, '') || `${nombreGenerico} ${indice + 1}` });
   const conId = (tipo) => listaDeDispositivos.filter((dispositivo) => dispositivo.kind === tipo && dispositivo.deviceId);
   return {
     camaras: conId('videoinput').map(aOpcion('Cámara')),

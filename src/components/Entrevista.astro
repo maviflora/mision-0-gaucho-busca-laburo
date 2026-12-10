@@ -1,10 +1,12 @@
 ---
-// Datos en fila y entrevista (en EVASION: las specs y el video ancho). Acá la entrevista es solo la INVITACIÓN: el botón
-// "Llamame" lleva a la sala de videollamada a pantalla completa en /videollamada/ (src/pages/videollamada/index.astro).
-// La sala no aparece en la página principal hasta que la persona entra de verdad.
-// "Contratame para esto" guarda empresa y rol en el navegador (demo; el guardado real irá con PostgreSQL en Neon).
-// Spec: specs/videollamadaPantallaCompleta.md (la lógica de la llamada: specs/videollamadaGaucho.md)
+// Datos en fila y entrevista (en EVASION: las specs y el video ancho). Acá la entrevista es solo la INVITACIÓN: a Gaucho
+// lo entrevistan. "Llamar ahora" lleva a /videollamada/ (src/pages/videollamada/index.astro); "Programar reunión" y
+// "Contratar" abren un diálogo con su agenda. La sala no aparece en la página principal hasta que la persona entra.
+// Al terminar la llamada aparece además "Contratame para esto" (FormularioDeContratacion.astro).
+// Specs: specs/agendaDeGaucho.md y specs/videollamadaPantallaCompleta.md (la llamada: specs/videollamadaGaucho.md)
+import DialogoDeAgenda from './DialogoDeAgenda.astro';
 import { laburos } from '../data/laburos.js';
+import { fotoDeLaLlamada } from '../data/fotosDelEscenario.js';
 
 // Datos reales de Gaucho (docs/investigacionGaucho.md)
 const datos = [
@@ -13,10 +15,9 @@ const datos = [
   { etiqueta: 'Laburos', valor: String(laburos.length) },
   { etiqueta: 'Despierto desde', valor: 'Ago 2026' },
 ];
-// Roles que se pueden elegir al contratarlo
-const roles = ['DevRel', 'Presentador de eventos', 'Anfitrión de comunidad', 'Maker de hardware'];
 ---
 <!-- DATOS -->
+<div class="guarda-pampa" aria-hidden="true"></div>
 <section aria-label="Gaucho en datos">
   <div class="datos">
     {datos.map((dato) => (
@@ -29,25 +30,36 @@ const roles = ['DevRel', 'Presentador de eventos', 'Anfitrión de comunidad', 'M
 <section id="entrevista" aria-labelledby="entrevista-titulo">
   <div class="entrevista-encabezado">
     <p class="etiqueta">Charlemos · Videollamada de 5 minutos</p>
-    <h2 id="entrevista-titulo" style="margin-top:16px">Te entrevisto yo.<span>Vos traé el proyecto.</span></h2>
-    <p>Yo me encargo de las preguntas. Prometo no entrar en protección térmica.</p>
-    <div class="acciones">
-      <a class="boton boton-lleno" href="/videollamada/" id="boton-llamar" aria-label="Llamame: ir a la sala de la videollamada">Llamame</a>
-    </div>
-    <p class="estado" id="estado-llamada" role="status">Antes de entrar te pido unos datos.</p>
-  </div>
+    <h2 id="entrevista-titulo" style="margin-top:16px">Entrevistame, nomás.<span>Preguntá sin vueltas.</span></h2>
+    <p>Arrimá una silla y largá las preguntas, paisano. Yo contesto la posta, aunque se me caliente la Raspberry.</p>
 
-  <div class="entrevista-cierre" style="padding-inline:24px">
-    <form class="contratar" id="formulario-contratacion">
-      <h3>Contratame para esto</h3>
-      <label>Empresa<input name="empresa" required autocomplete="organization"></label>
-      <label>Rol<select name="rol">{roles.map((rol) => <option>{rol}</option>)}</select></label>
-      <button class="boton boton-lleno" type="submit">Contratame</button>
-      <p class="estado" id="estado-contratacion" role="status">Demo: se guarda solo en este navegador. El guardado real va con PostgreSQL en Neon (todavía no).</p>
-    </form>
+    <!-- Tarjeta con pinta de videollamada entrante: que se vea de un vistazo que acá se llama a Gaucho -->
+    <div class="llamada-entrante">
+      <div class="llamada-pantalla">
+        <!-- Atajo para el dedo: repite "Llamar ahora", por eso no entra en el teclado ni en el lector de pantalla -->
+        <a class="llamada-pantalla-atajo" id="pantalla-llamar" href="/videollamada/" tabindex="-1" aria-hidden="true">
+          <img src={fotoDeLaLlamada.src} alt={fotoDeLaLlamada.alt} loading="lazy" decoding="async">
+        </a>
+        <p class="llamada-tipo">Videollamada · 5 min</p>
+        <p class="llamada-indicador" id="indicador-de-gaucho" hidden></p>
+        <p class="llamada-nombre">Gaucho</p>
+      </div>
+      <div class="llamada-controles">
+        <a class="boton boton-lleno boton-llamar-grande" href="/videollamada/" id="boton-llamar" aria-label="Llamar ahora: ir a la sala de la videollamada">Llamar ahora</a>
+        <div class="acciones">
+          <button class="boton" type="button" data-abre="dialogo-agenda-reunion" aria-haspopup="dialog">Programar reunión</button>
+          <button class="boton" type="button" data-abre="dialogo-agenda-contratacion" aria-haspopup="dialog">Contratar</button>
+        </div>
+        <p class="estado" id="estado-llamada" role="status">Antes de entrar te pido unos datos.</p>
+        <p class="con-turno" id="enlace-con-turno" hidden><a class="enlace" href="/videollamada/">¿Tenés turno ahora? Entrá a la sala</a></p>
+        <p class="estado" id="contratacion-guardada" role="status" hidden></p>
+      </div>
+    </div>
   </div>
+  <DialogoDeAgenda tipo="reunion" />
+  <DialogoDeAgenda tipo="contratacion" />
 </section>
 
 <script>
-  import '../scripts/contratacion.js';
+  import '../scripts/agendaEnLaPortada.js';
 </script>

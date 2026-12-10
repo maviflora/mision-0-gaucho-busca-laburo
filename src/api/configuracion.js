@@ -18,8 +18,8 @@ export const MODELO_DE_GEMINI_POR_DEFECTO = 'gemini-3.1-flash-lite';
 export const LIMITE_DIARIO_DE_GEMINI_POR_DEFECTO = 150;
 
 // API de Gaucho (backend de Sofi): topes por defecto. Ver specs/entrevistaApiGaucho.md (D1, D2, D3).
-export const MAXIMO_DE_TURNOS_POR_LLAMADA_POR_DEFECTO = 8;
-export const LIMITE_DIARIO_DE_TURNOS_DE_GAUCHO_POR_DEFECTO = 40;
+export const MAXIMO_DE_TURNOS_POR_LLAMADA_POR_DEFECTO = 20;
+export const LIMITE_DIARIO_DE_TURNOS_DE_GAUCHO_POR_DEFECTO = 100;
 export const SALDO_MINIMO_DE_GAUCHO_POR_DEFECTO = 10;
 
 // Valores de GAUCHO_ENVIAR_CONTEXTO que APAGAN el turno de contexto (cualquier otro valor, o la variable ausente, lo deja encendido).
@@ -63,9 +63,12 @@ export function leerConfiguracion(entorno) {
     // Turno de contexto invisible (C2 de specs/contextoYFondosDeGaucho.md): gasta 1 turno de saldo de Sofi por llamada.
     // GAUCHO_ENVIAR_CONTEXTO=false lo apaga para ahorrar saldo (la llamada sigue, solo que sin contexto en la voz).
     enviarContextoAGaucho: leerOpcionEncendidaPorDefecto(entorno.GAUCHO_ENVIAR_CONTEXTO),
+    // Límite por persona (specs/cierreYLimitesDeLlamada.md): GAUCHO_LIMITAR_LLAMADAS_POR_PERSONA=false lo apaga.
+    limitarLlamadasPorPersona: leerOpcionEncendidaPorDefecto(entorno.GAUCHO_LIMITAR_LLAMADAS_POR_PERSONA),
     duracionMaximaDeLlamadaEnMs: CINCO_MINUTOS_EN_MS,
     // Rate limit por IP: pocas llamadas nuevas por hora, mensajes más holgados por minuto.
-    maximoDeInicioPorVentana: 5,
+    // El mismo interruptor del límite por persona apaga este freno (para probar en local).
+    maximoDeInicioPorVentana: leerOpcionEncendidaPorDefecto(entorno.GAUCHO_LIMITAR_LLAMADAS_POR_PERSONA) ? 5 : Infinity,
     ventanaDeInicioEnMs: 60 * 60 * 1000,
     maximoDeMensajesPorVentana: 20,
     ventanaDeRitmoEnMs: 60 * 1000,

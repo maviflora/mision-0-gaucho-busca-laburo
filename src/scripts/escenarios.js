@@ -5,7 +5,11 @@
 //  - foto central: de 100 a 42 % de ancho; en el hero también de 100 a 70 % de alto
 //  - columnas de 2 fotos: de 0 a 22 % de ancho, entran desde los costados y (en el hero) suben 15 %
 //  - esquinas de 0 a 24 px, separación y relleno de 0 a 16 px (en el hero, 60 a 100 px abajo)
+//  - margen superior del hero (propio, no es de EVASION): de 0 a 96 px, para que el collage no quede cortado ni bajo la nav
 import { limitar, alScrollear, pidioMovimientoReducido } from './utilidades.js';
+
+// Nav flotante (16 px de separación + 60 px de alto) más 20 px de aire.
+const MARGEN_SUPERIOR_DEL_HERO = 96;
 
 if (!pidioMovimientoReducido()) {
   const escenarios = [...document.querySelectorAll('.expande')];
@@ -28,7 +32,10 @@ if (!pidioMovimientoReducido()) {
     const fila = escenario.querySelector('.expande-fila');
     fila.style.gap = `${separacion}px`;
     fila.style.padding = `${progresoDeLaImagen * 16}px`;
-    if (esElHero) fila.style.paddingBottom = `${60 + progresoDeLaImagen * 40}px`;
+    if (esElHero) {
+      fila.style.paddingTop = `${progresoDeLaImagen * MARGEN_SUPERIOR_DEL_HERO}px`;
+      fila.style.paddingBottom = `${60 + progresoDeLaImagen * 40}px`;
+    }
 
     const centro = escenario.querySelector('.expande-centro');
     centro.style.width = `${anchoDelCentro}%`;
@@ -41,6 +48,12 @@ if (!pidioMovimientoReducido()) {
       lado.style.gap = `${separacion}px`;
       lado.style.opacity = progresoDeLaImagen;
       lado.style.transform = `translateX(${traslacion}%) translateY(${subidaDeLosLados}%)`;
+      if (esElHero) {
+        // La subida se mide sobre el alto de la propia columna y la sacaría por arriba: la columna se apoya abajo
+        // y se acorta justo lo que sube, así su borde superior queda alineado con el de la foto central.
+        lado.style.alignSelf = 'flex-end';
+        lado.style.height = `${100 / (1 - subidaDeLosLados / 100)}%`;
+      }
       lado.querySelectorAll('figure').forEach((foto) => { foto.style.borderRadius = `${radio}px`; });
     });
 

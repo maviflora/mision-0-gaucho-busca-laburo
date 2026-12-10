@@ -102,6 +102,7 @@ Notas sacadas de los subtítulos automáticos de YouTube (pueden tener algún er
 20. [Dudas técnicas: API, personalidad y réplica del sistema](#20-dudas-técnicas-api-personalidad-y-réplica-del-sistema)
 21. [A dónde llegan las contrataciones](#21-a-dónde-llegan-las-contrataciones)
 22. [Dudas abiertas de Mavi sobre Gaucho](#22-dudas-abiertas-de-mavi-sobre-gaucho)
+23. [Laburos vs. eventos de cultura (actualizado 08/12/2026)](#23-laburos-vs-eventos-de-cultura-decisión-de-mavi)
 
 ---
 
@@ -1002,3 +1003,35 @@ Mavi eligió la idea A de `docs/experienciasCreativasGaucho.md` ("La entrevista 
 | 10 | ¿Es sponsor en eventos? Aparece en las notas pero no está documentado | Paisanos | 17 |
 | 11 | Instagram real de Gaucho, qué es "Ato", Notion "Misión Despertar", opciones de GauchoStudio | Mavi / Sofi / Gonza | 12 |
 | 12 | Falta el link de X de la experiencia como jurado de la Hackware (las notas no lo incluyen) | Mavi | 7.1 |
+
+---
+
+## 23. Laburos vs. eventos de cultura (decisión de Mavi)
+
+(actualizado 08/12/2026) **[DECISIÓN DE MAVI]** De todo el inventario de la sección 7.1, son **laburos** solo estos cuatro. Todo el resto son **eventos de cultura**. Esta clasificación vale por sobre el listado de 15.3 y los perfiles de 7.2.
+
+### 23.1 Laburos de Gaucho
+
+| Cuándo (2026) | Laburo | Qué hizo |
+|---|---|---|
+| 05/09 | **Hackware** (Paisanos x SLA) | Jurado y cara de la hackatón |
+| ~16/09 | **React BA** | Speaker y mascota |
+| 21/10 al 01/11 | **LABITCONF** | Embajador (código GAUCHO, 75% OFF), speaker ante unas 200 personas y "Consultale al Gaucho" |
+| 19/11 | **Wallbit** | Presentador y embajador de la tarjeta de metal |
+
+### 23.2 Eventos de cultura
+
+| Cuándo (2026) | Evento | Qué hizo |
+|---|---|---|
+| antes de agosto | Misión Despertar | Lo restauraron de Omnibot a Gaucho |
+| 12/08 | SLA Live Ep.10 | Invitado en vivo, contando chistes |
+| 18/08 | "Gaucho: El Origen" | Protagonista |
+| 26/08 | Gaucho Adventures | Protagonista del juego |
+| 27/09 | Meetup @opencode | Invitado al asado |
+| 08/10 | Entrenamiento de voz con Loly | Alumno |
+| 30/10 | Gauchomentary Ep.1 | Protagonista del documental |
+| oct y nov | La Ofi | Anfitrión del coworking |
+| 12/11 | Ato | Compañero de otro robot |
+| sep y oct | Cultura de fans | San Gaucho, merch, dibujos, pixel art, gaucho-studio |
+
+**Aparte:** el puesto de **DevRel & Content Creator en Paisanos** (sección 1.1) es su cargo fijo, no un evento, así que no figura en ninguna de las dos tablas.

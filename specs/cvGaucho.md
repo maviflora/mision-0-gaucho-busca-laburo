@@ -32,8 +32,8 @@ La secuencia del "error" (cuándo y cómo se manda cada uno) queda **fuera de al
 |---|---|
 | R1 | Existen `cvReal.html`, `cvFalso.html` y la hoja de estilos compartida `cv.css`. |
 | R2 | Ambas páginas tienen `lang="es-AR"`, viewport, el **mismo `<title>`** (para que la vista previa de un link sea idéntica) y un único `<h1>` con "Gaucho". |
-| R3 | Ambas tienen los mismos títulos de sección `h2`, en el mismo orden: Perfil, Experiencia, Formación, Habilidades, Idiomas, Contacto. Es lo que hace creíble el disfraz. |
-| R4 | El CV real incluye las 14 experiencias de la sección 15.3 (por nombre clave). |
+| R3 | Ambas tienen los mismos títulos de sección `h2`, en el mismo orden: Perfil, Experiencia, Cultura, Formación, Habilidades, Idiomas, Contacto. Es lo que hace creíble el disfraz. |
+| R4 | El CV real incluye las 14 experiencias de la sección 15.3 (por nombre clave), repartidas entre "Experiencia" y "Cultura" (R13). |
 | R5 | El CV real incluye los links reales de X y LinkedIn, y no contiene marcas de datos inventados. |
 | R6 | El CV real no contiene el corte del robot (nada de `data-pieza`). |
 | R7 | El CV falso incluye las piezas: ojos, cámara, ESP32, driver de motores, motores, Raspberry Pi, ReSpeaker, parlante. Cada pieza tiene nombre, spec y número. |
@@ -42,6 +42,7 @@ La secuencia del "error" (cuándo y cómo se manda cada uno) queda **fuera de al
 | R10 | Accesibilidad: toda `img` tiene `alt`, el SVG tiene `role="img"` y `<title>`, las imágenes locales existen. |
 | R11 | `cv.css` tiene reglas `@media print` (el CV es una hoja imprimible) y respeta `prefers-reduced-motion` si hay animaciones. |
 | R12 | Sin JavaScript ni dependencias externas salvo las fuentes de Google ya usadas por el kit. |
+| R13 | "Experiencia" tiene solo el cargo DevRel en Paisanos y los 4 laburos (Wallbit, LABITCONF, Hackware, React BA); el resto va en "Cultura", sin perder datos (`specs/cuatroLaburosDeGaucho.md`). |
 
 ## Fuera de alcance
 

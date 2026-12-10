@@ -2,7 +2,7 @@
 //   POST /api/entrevista/iniciar   { nombre, email, empresa, puesto, consentimiento, fondoId } -> { entrevistaId, modoRespaldo? }
 //        fondoId: id del fondo de la sala (uruguay, oficina, sierras, campera). Solo el id: el texto del contexto lo arma el
 //        servidor desde src/compartido/textosDeLosFondos.js (así no se puede inyectar texto desde el navegador).
-//   POST /api/entrevista/mensaje   { entrevistaId, texto }                            -> { respuesta, modoRespaldo }   (chat por texto, Gemini)
+//   POST /api/entrevista/mensaje   { entrevistaId, texto }                            -> { respuesta, modoRespaldo }   (chat por texto: contesta Gaucho; Gemini de respaldo)
 //   POST /api/entrevista/turno     multipart { entrevistaId, file: WAV mono 16 kHz }  -> stream SSE de eventos          (voz, API de Gaucho)
 //        eventos: transcript, sentence, sing, tool_start, error, done y respaldo { motivo, excusa }
 //        errores previos (JSON { error }): 400, 404, 409, 410, 423 (Gaucho ocupado), 429, 503
@@ -13,7 +13,7 @@
 // Specs: specs/videollamadaGaucho.md y specs/entrevistaApiGaucho.md
 
 import { leerEventosSse } from '../compartido/eventosSse.js';
-import { MENSAJE_DE_GAUCHO_OCUPADO } from '../compartido/constantesDeLlamada.js';
+import { MENSAJE_DE_GAUCHO_EN_REUNION, MENSAJE_DE_GAUCHO_OCUPADO, MENSAJE_DE_LLAMADA_RECIENTE, MENSAJE_DE_DEMASIADAS_LLAMADAS_HOY } from '../compartido/constantesDeLlamada.js';
 
 export const MENSAJE_DE_ERROR_AMABLE = 'Se me cortó el cable: todavía no tengo la línea lista. Probá de nuevo en un rato.';
 
@@ -58,7 +58,14 @@ export function crearGauchoBrain({ fetchImpl = (...argumentos) => globalThis.fet
     } catch {
       throw new ErrorDelBrain(MENSAJE_DE_ERROR_AMABLE);
     }
-    if (!respuestaHttp.ok) throw traducirErrorHttp(respuestaHttp.status);
+    if (!respuestaHttp.ok) {
+      // Los carteles del límite por persona y el de "en una reunión" se muestran tal cual; cualquier otro texto del servidor se traduce.
+      const textoDelServidor = (await respuestaHttp.json?.().catch(() => null))?.error;
+      if ([MENSAJE_DE_LLAMADA_RECIENTE, MENSAJE_DE_DEMASIADAS_LLAMADAS_HOY, MENSAJE_DE_GAUCHO_EN_REUNION].includes(textoDelServidor)) {
+        throw new ErrorDelBrain(textoDelServidor, { status: respuestaHttp.status });
+      }
+      throw traducirErrorHttp(respuestaHttp.status);
+    }
     try {
       return await respuestaHttp.json();
     } catch {

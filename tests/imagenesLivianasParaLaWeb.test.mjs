@@ -57,11 +57,13 @@ test('ningún fondo ni el hero ni la llamada sirven el original de 62 MB', () =>
   assert.notEqual(fotoDeLaLlamada.src, RUTA_DEL_ORIGINAL);
 });
 
-test('la tarjeta "La Ofi" usa la copia WebP liviana y conserva su texto alternativo', () => {
-  const laOfi = laburos.find((laburo) => laburo.nombre === 'La Ofi');
-  assert.equal(laOfi.foto, RUTA_DE_LA_COPIA_WEBP);
-  assert.ok(laOfi.textoAlternativo.length > 0);
-  assert.ok(existsSync(join(RAIZ_DEL_REPO, RUTA_DE_LA_COPIA_WEBP.slice(1))), 'falta la copia WebP');
+test('la tarjeta "React BA" usa la foto liviana de la meetup', () => {
+  const reactBa = laburos.find((laburo) => laburo.nombre === 'React BA');
+  assert.equal(reactBa.foto, '/assets/Gaucho/fotitos/eventos/react_ba_gaucho_frente_al_publico_web.webp');
+  assert.doesNotMatch(reactBa.textoAlternativo, /no es de la meetup/);
+  const rutaEnDisco = join(RAIZ_DEL_REPO, reactBa.foto.slice(1));
+  assert.ok(existsSync(rutaEnDisco), 'falta la foto de la meetup');
+  assert.ok(statSync(rutaEnDisco).size < TOPE_DE_PESO_EN_BYTES);
 });
 
 test('ningún laburo sirve el original de 62 MB', () => {

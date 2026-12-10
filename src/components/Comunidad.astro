@@ -2,24 +2,24 @@
 // "Mi gente" (Comunidad e historia). Sigue la sección "Technology" de EVASION y su galería:
 //  1. escenario oscuro que se expande (con el título que se desvanece palabra por palabra)
 //  2. párrafo que se prende palabra por palabra
-//  3. mi historia (línea de tiempo) y mis pelis y juegos
+//  3. (la línea de tiempo se sacó el 10/12/2026, pedido de Mavi; los datos siguen en src/data/lineaDeTiempo.js). "Mis pelis y mis juegos" está guardada en PelisYJuegos.astro
 //  4. galería horizontal con el arte de fans, en imágenes
 // Por ahora NO se usan las figuritas (pedido de Mavi, 01/12/2026): siguen en src/data/figuritas.js y public/figuritas/.
 // Los laburos y la comunidad van separados (specs/webGaucho.md).
-import EnlaceExterno from './EnlaceExterno.astro';
 import { escenarioDeLaComunidad, fotoDeLaChinita } from '../data/fotosDelEscenario.js';
-import { lineaDeTiempo } from '../data/lineaDeTiempo.js';
-import { pelisYJuegos } from '../data/pelisYJuegos.js';
 import { piezasDeArte } from '../data/piezasDeArte.js';
+import { fotosDeComunidad } from '../data/fotosDeComunidad.js';
 
 const { centro, izquierda, derecha } = escenarioDeLaComunidad;
 const palabrasDelTitulo = ['Comunidad', 'e', 'historia.'];
-const CANTIDAD_DE_IMAGENES_EN_LA_GALERIA = 8;
-// La galería: Gaucho y la chinita primero y después el arte que me hicieron los fans.
+// La galería: Gaucho y la chinita primero, después el arte que me hicieron los fans y al final las fotos de la comunidad.
+const armarPie = (pieza) => `${pieza.nombre} · ${pieza.pieTercero}`;
 const imagenesDeLaGaleria = [
   { src: fotoDeLaChinita.src, alt: fotoDeLaChinita.alt, pie: 'Gaucho y la chinita' },
-  ...piezasDeArte.map((pieza) => ({ src: pieza.foto, alt: pieza.textoAlternativo, pie: `${pieza.nombre} · ${pieza.pieTercero}`, url: pieza.url })),
-].slice(0, CANTIDAD_DE_IMAGENES_EN_LA_GALERIA);
+  ...[...piezasDeArte, ...fotosDeComunidad].map((pieza) => ({
+    src: pieza.foto, alt: pieza.textoAlternativo, pie: armarPie(pieza), url: pieza.url, encuadre: pieza.encuadre, entera: pieza.entera,
+  })),
+];
 ---
 <!-- COMUNIDAD E HISTORIA: lo que se armó alrededor de Gaucho (separado de los laburos) -->
 <div id="comunidad">
@@ -52,30 +52,8 @@ const imagenesDeLaGaleria = [
     </div>
   </div>
 
-  <div class="contenedor">
-    <h3 class="subtitulo" id="mi-historia">Mi historia, versión corta</h3>
-    <ul class="historia">
-      {lineaDeTiempo.map((hito) => (
-        <li>
-          <time class="etiqueta" datetime={hito.fechaIso}>{hito.fechaVisible}</time>
-          <EnlaceExterno href={hito.url}>{hito.titulo}</EnlaceExterno>
-          <p>{hito.texto}</p>
-        </li>
-      ))}
-    </ul>
-
-    <h3 class="subtitulo">Mis pelis y mis juegos</h3>
-    <div class="pelis">
-      {pelisYJuegos.map((peli) => (
-        <article class="peli">
-          <p class="etiqueta">{peli.etiqueta}</p>
-          <EnlaceExterno href={peli.url}>{peli.titulo}</EnlaceExterno>
-          <p>{peli.texto}</p>
-          <span class="palabra-grande" aria-hidden="true">{peli.palabraGrande}</span>
-        </article>
-      ))}
-    </div>
-  </div>
+  <!-- Marca invisible: al verla, la chinita y Gaucho se cruzan (src/scripts/easterEggs.js) -->
+  <div id="punto-de-encuentro" style="height:1px" aria-hidden="true"></div>
 
   <!-- Galería: el escenario queda fijo; mientras se baja la fila hace zoom in a pantalla completa, avanza hacia el costado y hace zoom out (src/scripts/galeriaHorizontal.js) -->
   <section class="galeria" data-galeria-horizontal aria-label="Lo que me dibujaron, renderizaron y estamparon">
@@ -84,8 +62,8 @@ const imagenesDeLaGaleria = [
       <div class="galeria-zoom">
         <div class="galeria-fila">
           {imagenesDeLaGaleria.map((imagen) => (
-            <figure class="galeria-item">
-              <img src={imagen.src} alt={imagen.alt} loading="lazy">
+            <figure class:list={['galeria-item', imagen.entera && 'galeria-item--entera']}>
+              <img src={imagen.src} alt={imagen.alt} loading="lazy" style={imagen.encuadre && `object-position: ${imagen.encuadre}`}>
               <figcaption class="pildora-foto">
                 {imagen.url ? <a class="enlace" href={imagen.url} target="_blank" rel="noopener noreferrer">{imagen.pie} ↗</a> : imagen.pie}
               </figcaption>

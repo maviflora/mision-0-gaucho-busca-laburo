@@ -1,24 +1,29 @@
 ---
-// "Mi taller": dónde le gustaría laburar a Gaucho (ideas suyas, sin contrato). Es la sección "Essential Accessories" de EVASION:
-// carrusel con snap en celu y grilla de 3 tarjetas desde 760 px; en lugar de la foto del producto va el número grande.
-import { empresasDelTaller } from '../data/taller.js';
+// "Mi taller": dónde le gustaría laburar a Gaucho, contado por él mismo en un tweet.
+// La tarjeta es HTML propio y estático (sin scripts, iframes ni recursos de X).
+import { tuitDelTaller } from '../data/taller.js';
+import EnlaceExterno from './EnlaceExterno.astro';
+
+const { pregunta, respuesta, fechaIso, fechaVisible, url } = tuitDelTaller;
 ---
 <!-- TALLER: dónde le gustaría laburar -->
-<section class="accesorios" id="taller" aria-labelledby="taller-titulo">
+<section class="taller" id="taller" aria-labelledby="taller-titulo">
   <h2 id="taller-titulo">Dónde me gustaría laburar.</h2>
-  <div class="accesorios-lista">
-    {empresasDelTaller.map((empresa) => (
-      <article class="accesorio">
-        <div class="accesorio-caja" aria-hidden="true"><span class="numero">{empresa.numero}</span></div>
-        <div class="accesorio-texto">
-          <div>
-            <p class="etiqueta">{empresa.etiqueta}</p>
-            <h3>{empresa.nombre}</h3>
-            <p>{empresa.texto}</p>
-          </div>
-        </div>
-      </article>
-    ))}
-  </div>
-  <p class="nota">Son ideas mías, ojo: contactos y logos los tengo que confirmar todavía.</p>
+  <article class="tuit">
+    <blockquote class="tuit-pregunta" cite={url}>
+      <p class="tuit-autor"><strong>{pregunta.nombre}</strong> <span>{pregunta.usuario}</span></p>
+      <p>{pregunta.texto}</p>
+    </blockquote>
+    <div class="tuit-encabezado">
+      <img class="tuit-avatar" src={respuesta.avatar} alt="Gaucho con campera de cuero y anteojos oscuros" width="48" height="48" loading="lazy" />
+      <p class="tuit-autor"><strong>{respuesta.nombre}</strong> <span>{respuesta.usuario}</span></p>
+    </div>
+    <blockquote class="tuit-respuesta" cite={url}>
+      <p>{respuesta.texto}</p>
+    </blockquote>
+    <div class="tuit-pie">
+      <time datetime={fechaIso}>{fechaVisible}</time>
+      <EnlaceExterno href={url}>Ver el tweet en X</EnlaceExterno>
+    </div>
+  </article>
 </section>

@@ -5,6 +5,7 @@
 // La cámara se ve solo acá, en la página: no se envía a ningún servidor.
 // Specs: specs/contextoYFondosDeGaucho.md (fondos y ojos), specs/videollamadaPantallaCompleta.md (estilo y estados: specs/videollamadaGaucho.md)
 import { fondosDeGaucho } from '../data/fondosDeGaucho.js';
+import FormularioDeContratacion from './FormularioDeContratacion.astro';
 import '../styles/videollamada.css';
 
 // Fondo de partida del tile de Gaucho (si el script no corre). Al montar la sala, fondoDeLaSala.js elige uno al azar.
@@ -113,6 +114,8 @@ const iconos = {
           <button class="boton boton-lleno" type="button" id="boton-volver" aria-label="Volver a llamar a Gaucho">Volver a llamar</button>
           <a class="enlace-volver" href="/" aria-label="Volver a la página principal">Volver a la página principal</a>
         </div>
+        <!-- "Contratame para esto": segunda tarjeta, debajo de la despedida (la capa scrollea si no entra) -->
+        <FormularioDeContratacion />
       </div>
     </div>
 

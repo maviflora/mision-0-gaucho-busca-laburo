@@ -488,10 +488,11 @@ test('HTML: el hero tiene la capa que reacciona al mouse', () => {
   assert.match(html, /data-reacciona-al-mouse/);
 });
 
-test('encuentro de la chinita y Gaucho: arranca al llegar a "Mi historia, versión corta" (no a Contacto)', () => {
-  assert.match(html, /<h3[^>]*id="mi-historia"[^>]*>Mi historia, versión corta<\/h3>/);
+test('encuentro de la chinita y Gaucho: arranca en la comunidad (no en Contacto) y "Mi historia, versión corta" ya no está', () => {
+  assert.doesNotMatch(html, /Mi historia, versión corta<\/h3>/);
+  assert.match(html, /id="punto-de-encuentro"/);
   const scriptDeEasterEggs = readFileSync(join(RAIZ_DEL_REPO, 'src', 'scripts', 'easterEggs.js'), 'utf8');
-  assert.match(scriptDeEasterEggs, /getElementById\('mi-historia'\)/);
+  assert.match(scriptDeEasterEggs, /getElementById\('punto-de-encuentro'\)/);
   assert.doesNotMatch(scriptDeEasterEggs, /getElementById\('contacto'\)/);
 });
 

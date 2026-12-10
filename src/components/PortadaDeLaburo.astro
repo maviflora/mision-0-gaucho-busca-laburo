@@ -1,0 +1,20 @@
+---
+// Portada de una tarjeta de laburo: video si el laburo lo trae (con botón de parlante si tiene sonido), si no la foto.
+// Specs: specs/portadaEnVideoHackware.md
+const { laburo } = Astro.props;
+---
+{laburo.video ? (
+  <video data-portada-en-video src={laburo.video.src} poster={laburo.video.portada}
+    muted loop playsinline preload="none" aria-label={laburo.video.textoAlternativo}></video>
+) : (
+  <img src={laburo.foto} alt={laburo.textoAlternativo} loading="lazy">
+)}
+{laburo.video?.conSonido && (
+  <button type="button" class="boton-de-sonido" data-sonido-de-portada aria-label="Activar sonido" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <path d="M3 9v6h4l5 5V4L7 9H3z" />
+      <path class="ondas" d="M14 7.8a5 5 0 0 1 0 8.4v-2.4a3 3 0 0 0 0-3.6V7.8z" />
+      <path class="tachado" d="m15 10 1.4-1.4L18 10.2l1.6-1.6L21 10l-1.6 1.6L21 13.2l-1.4 1.4L18 13l-1.6 1.6L15 13.2l1.6-1.6z" />
+    </svg>
+  </button>
+)}

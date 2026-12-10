@@ -13,6 +13,7 @@ import {
 } from './estadoLlamada.js';
 import { crearGauchoBrain } from './gauchoBrain.js';
 import { armarSaludoParaElFondo, resolverIdDelFondo } from './saludoDelFondo.js';
+import { pideCortar } from './cierreDeLlamada.js';
 import { crearVoz } from './voz.js';
 import { crearGrabadorDeTurnos, codificarWavMono16 } from './grabadorDeTurnos.js';
 import { programarEntradaDeGaucho } from './salaDeVideollamada.js';
@@ -64,6 +65,7 @@ function reproducirAudioDelNavegador(audioBlob) {
 const TEXTOS_DE_CIERRE = {
   colgo: { titulo: 'Se cortó la llamada', texto: 'Gracias por la charla. Guardé la transcripción para que no se pierda ni un chiste.' },
   tiempo: { titulo: 'Se me acabó la batería', texto: 'Pasaron los 5 minutos. Gracias por la charla, la transcripción quedó guardada.' },
+  gauchoCorto: { titulo: 'Gaucho cortó la llamada', texto: 'La transcripción quedó guardada.' },
 };
 const NOMBRES_DE_AUTOR = { visitante: 'Vos', gaucho: 'Gaucho' };
 
@@ -131,6 +133,7 @@ export function montarVideollamada({
   let escuchandoCon = null; // quién está escuchando ahora: 'grabador', 'reconocimiento' o null (ver decidirSiHayQueEscuchar)
   let numeroDeLlamada = 0; // sube al empezar y al terminar cada llamada: una espera vieja (permiso del micrófono) se da cuenta de que ya no vale
   let cvVisible = false;
+  let cortarAlTerminarDeHablar = false; // lo pidieron o entró la excusa: Gaucho corta cuando termina su turno
   let nombreDelVisitante = '';
   // vozPorApi: Gaucho habla con su voz real (reproductor + /api/entrevista/voz). No necesita micrófono.
   //            Pasa a false si el servidor avisa que la API de voz no está disponible: ahí usa la voz del navegador.
@@ -148,7 +151,7 @@ export function montarVideollamada({
     obtenerAudio: audioConRespaldo.obtenerAudio,
     reproducir: audioConRespaldo.reproducir,
     alEmpezarAHablar: () => despachar({ tipo: 'hablando' }),
-    alTerminarTodo: () => despachar({ tipo: 'escuchando' }),
+    alTerminarTodo: () => terminarElTurnoDeGaucho(),
     alFallarOracion: () => {
       if (avisoDeAudioFallidoMostrado) return; // una sola vez por llamada, para no llenar el chat
       avisoDeAudioFallidoMostrado = true;
@@ -301,7 +304,7 @@ export function montarVideollamada({
       return;
     }
     despachar({ tipo: 'hablando' });
-    const volverAEscuchar = () => despachar({ tipo: 'escuchando' });
+    const volverAEscuchar = () => terminarElTurnoDeGaucho();
     if (voz.puedeHablar) {
       voz.hablar(texto, { alTerminar: volverAEscuchar });
     } else {
@@ -309,15 +312,31 @@ export function montarVideollamada({
     }
   }
 
+  /** Gaucho terminó de hablar: vuelve a escuchar o, si quedó pendiente, corta la llamada. */
+  function terminarElTurnoDeGaucho() {
+    if (!cortarAlTerminarDeHablar || !hayLlamadaActiva(estado)) {
+      despachar({ tipo: 'escuchando' });
+      return;
+    }
+    despachar({ tipo: 'gauchoCorta' });
+    cvVisible = false;
+    terminarLaLlamada();
+    pintar();
+  }
+
   /** Manda lo que dijo o escribió el visitante al brain y deja a Gaucho contestar; si falla, avisa con onda. */
   async function responderAlVisitante(texto, origen) {
     if (!hayLlamadaActiva(estado) || estado.subestado !== 'escuchando') return;
     agregarMensaje('visitante', texto, origen);
+    if (pideCortar(texto)) cortarAlTerminarDeHablar = true;
     despachar({ tipo: 'pensando' });
     try {
       const { respuesta, modoRespaldo } = await brain.enviarMensaje(texto);
       if (!hayLlamadaActiva(estado)) return; // colgaron mientras pensaba
-      if (modoRespaldo) despachar({ tipo: 'modoRespaldo' });
+      if (modoRespaldo) {
+        despachar({ tipo: 'modoRespaldo' });
+        cortarAlTerminarDeHablar = true;
+      }
       gauchoDice(respuesta);
     } catch (error) {
       if (!hayLlamadaActiva(estado)) return;
@@ -339,7 +358,10 @@ export function montarVideollamada({
     try {
       const eventos = await brain.enviarTurnoDeVoz(audioWav);
       await procesarEventosDelTurno(eventos, {
-        alTranscript: (texto) => agregarMensaje('visitante', texto, 'voz'),
+        alTranscript: (texto) => {
+          agregarMensaje('visitante', texto, 'voz');
+          if (pideCortar(texto)) cortarAlTerminarDeHablar = true;
+        },
         alOracion: (texto) => {
           agregarMensaje('gaucho', texto);
           ponerEnLaColaDeVoz(texto);
@@ -351,6 +373,7 @@ export function montarVideollamada({
         alBuscando: () => despachar({ tipo: 'buscando' }),
         alRespaldo: ({ excusa }) => {
           despachar({ tipo: 'modoRespaldo' });
+          cortarAlTerminarDeHablar = true;
           if (excusa) {
             agregarMensaje('gaucho', excusa);
             ponerEnLaColaDeVoz(excusa);
@@ -396,6 +419,7 @@ export function montarVideollamada({
   function terminarLaLlamada() {
     numeroDeLlamada += 1; // invalida cualquier espera que siga en pie (permiso del micrófono, turno en curso)
     detenerReloj();
+    cortarAlTerminarDeHablar = false;
     voz.callar();
     reproductor.callar();
     grabador.detener().catch(() => {});

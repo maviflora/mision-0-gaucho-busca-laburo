@@ -2,7 +2,7 @@
 
 Pedido de Mavi (puntos 1, 4, 5 y 6 de su mensaje del 06/12/2026). El punto 2 (agendar una llamada en Google Calendar) va en un spec aparte, porque es independiente. El punto 3 (Gaucho atiende una sola llamada a la vez) ya quedó anotado en `docs/notasDeMavi.md`, tabla "PENDIENTE DEL BRIEF".
 
-**Estado: IMPLEMENTADO PARCIALMENTE (06/12/2026).** Hecho: catálogo de 4 fondos, elección al azar sin repetir (F1, F3 y la parte de navegador de F2) y capa de ojos que titilan (O1, O2). **Backend hecho (06/12/2026): C1, C2, C3, T2 y la parte servidor de F2 (validación del `fondoId`, migración 004).** Falta: T1 y T3 (chat de texto por la API de Gaucho: NO se hace ahora), que el front mande el `fondoId`, el saludo propio de cada fondo (U1) y verificar a mano los resplandores en el navegador.
+**Estado: IMPLEMENTADO PARCIALMENTE (06/12/2026).** Hecho: catálogo de 4 fondos, elección al azar sin repetir (F1, F3 y la parte de navegador de F2) y capa de ojos que titilan (O1, O2). **Backend hecho (06/12/2026): C1, C2, C3, T2 y la parte servidor de F2 (validación del `fondoId`, migración 004).** T1 y T3 (chat de texto por la API de Gaucho) hechos el 08/12/2026, ver "Chat escrito por la API de Gaucho". Falta: que el front mande el `fondoId`, el saludo propio de cada fondo (U1) y verificar a mano los resplandores en el navegador.
 
 ### Lo implementado
 
@@ -16,7 +16,7 @@ Pedido de Mavi (puntos 1, 4, 5 y 6 de su mensaje del 06/12/2026). El punto 2 (ag
 
 - (Actualizado) El `fondoId` ya sale del navegador en `POST /api/entrevista/iniciar`; ver "Estado lado navegador" más abajo.
 - HECHO: el fondo `oficina` sirve `assets/Gaucho/fondosVideollamada/gaucho_fondo_oficina_web.jpg` (1600x1412, JPEG calidad 85, ~208 KB; el original de ~62 MB queda intacto). Se genera con `python scripts/generarCopiasLivianas.py` (Pillow). Misma proporción que el original, así que `ojos` y `radioDeLaLuz` no cambian; `tamanoDeLaImagen` es el de la copia. Test: `tests/imagenesLivianasParaLaWeb.test.mjs`.
-- HECHO: el original de 62 MB queda solo en el repo (no se copia a `public/assets/`, ver `scripts/sincronizarAssets.mjs`); la web sirve copias livianas, incluida la tarjeta "La Ofi" (`src/data/laburos.js`).
+- HECHO: el original de 62 MB queda solo en el repo (no se copia a `public/assets/`, ver `scripts/sincronizarAssets.mjs`); la web sirve copias livianas.
 - Mirar a mano en navegador, en desktop y celu, cómo se ven los resplandores sobre los ojos en los 4 fondos (en la campera, que no desborden los lentes) y ajustar `radioDeLaLuz` y `ojos` si hace falta.
 - `gaucho_fondo_oficina.png` (generado por Codex) quedó sin usar; se publica igual con la carpeta.
 
@@ -112,4 +112,19 @@ Modificados: `src/api/servicioDeEntrevista.js`, `src/api/validaciones.js`, `src/
 
 ## Estado
 
-Backend de C1, C2, C3, T2 y F2 implementado con tests (06/12/2026). Sin implementar: T1 y T3 (chat de texto por la API de Gaucho), a pedido de Mavi no se hacen ahora.
+Backend de C1, C2, C3, T2 y F2 implementado con tests (06/12/2026). T1 y T3 implementados con tests (08/12/2026).
+
+## Chat escrito por la API de Gaucho (T1 y T3, 08/12/2026)
+
+- **Cadena** (`enviarMensaje` y `pedirRespuestaEscritaAGaucho` en `src/api/servicioDeEntrevista.js`): texto -> `/tts` -> mono 16 kHz -> `/audio/converse`; los eventos `sentence` y `sing` se juntan en una respuesta. Si no, Gemini; si Gemini falla, la excusa (único caso con `modoRespaldo: true`, que hace cortar a Gaucho).
+- **Cae a Gemini** (sin error ni corte): sin cliente configurado, otro turno en curso, saldo bajo o 402, tope diario o por llamada agotado, ritmo superado, falla de `/tts`, conversión o `/converse`, evento `error`, stream sin `done`, respuesta vacía o más de 20 s. Una llamada ya en respaldo no vuelve a probar.
+- **Costo:** cada mensaje escrito que va a `/converse` gasta 1 turno del saldo real de Sofi (aunque termine contestando Gemini). Comparte los topes diario y por llamada con la voz y el turno de contexto: escribir deja menos turnos para hablar.
+- **Ritmo:** el límite general de mensajes sigue en 20 por minuto por IP; hacia Gaucho van como máximo 6 por minuto (mismo valor que la voz, contado aparte) y el resto lo contesta Gemini.
+- **Candado:** mientras Gaucho contesta un texto, un turno de voz o una llamada nueva reciben 423.
+- **Base:** se guarda lo que escribió la persona (no la transcripción del audio sintetizado) y una sola respuesta de Gaucho.
+- **Sin verificar con la API real:** latencia (tts + converse, y después la UI pide `/voz` para decir la respuesta), si 20 s alcanzan (sobre todo cuando Gaucho busca algo), si `/tts` acepta mensajes largos y si `/converse` entiende bien su propia voz sintetizada. El peor caso antes de ver respuesta ronda los 35 s (20 de Gaucho + 15 de Gemini).
+- Gaucho no recibe en su memoria lo que haya contestado Gemini.
+
+## Volver a llamar cambia de lugar (08/12/2026)
+
+El fondo se elegía solo al cargar la página, así que "Volver a llamar" repetía el lugar. Ahora `alVolverALaPrevia` (`src/scripts/videollamadaPagina.js`) vuelve a llamar a `montarFondoDeLaSala`, que además desconecta el `ResizeObserver` del fondo anterior para que los ojos no se corran. Tests en `tests/fondosDeGaucho.test.mjs`.

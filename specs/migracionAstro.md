@@ -45,7 +45,7 @@ Un componente por sección en `src/components/`, armados en este orden por `src/
 | `MisLaburos` | Dos tarjetas laterales sobre la palabra gigante y la grilla de los 4 laburos con su relato (carga `tarjetasLaterales.js`) |
 | `Comunidad` | Escenario oscuro, texto que se prende, historia, pelis y juegos, y galería horizontal; sin figuritas (carga `textoQuePrende.js` y `galeriaHorizontal.js`) |
 | `Taller` | Las 3 empresas como carrusel con snap en celu y grilla de 3 columnas |
-| `Entrevista` | Fila de datos, llamada simulada y "Contratame para esto" (carga `entrevista.js` y `contratacion.js`) |
+| `Entrevista` | Fila de datos e invitación a la videollamada. "Contratame para esto" es `FormularioDeContratacion` (carga `contratacion.js`) y se usa en la sala de `/videollamada/` (10/12/2026). Los diálogos de programar y contratar son `DialogoDeAgenda` (ver `agendaDeGaucho.md`) |
 | `Contacto` | "Contactame" con X y LinkedIn y una foto que se desvanece |
 | `Pie` | Footer de 4 columnas |
 
