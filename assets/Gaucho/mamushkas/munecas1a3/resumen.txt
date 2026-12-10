@@ -1,0 +1,8 @@
+muneca 1: 118.5 x 131.4 x 155.0 mm (ancho x fondo x alto), escala 0.4294, corte en y=+0.0 mm, pared 1.6 mm, cascara 140.0 cm3
+   la siguiente es 0.806 de esta y apoya a 2.8 mm del piso
+muneca 2: 95.5 x 105.8 x 124.9 mm (ancho x fondo x alto), escala 0.3459, corte en y=+0.0 mm, pared 1.6 mm, cascara 78.9 cm3
+   la siguiente es 0.801 de esta y apoya a 2.8 mm del piso
+muneca 3: 76.5 x 84.8 x 100.0 mm (ancho x fondo x alto), escala 0.2770, corte en y=+0.0 mm, pared 1.6 mm, cascara 51.2 cm3
+   la siguiente es 0.776 de esta y apoya a 2.8 mm del piso
+muneca 4: 59.3 x 65.8 x 77.6 mm (ancho x fondo x alto), escala 0.2149, corte en y=+0.0 mm, pared 1.6 mm, cascara 30.8 cm3
+pendrive en la ultima muneca: centro (-0.3, -0.2, 32.4) mm, ocupa 15.6 x 10.6 x 60.6 mm
