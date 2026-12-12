@@ -38,6 +38,23 @@ const iconos = {
 
     <!-- ================= Pantalla previa (fase lobby): cámara, micrófono y datos ================= -->
     <section class="previa" aria-labelledby="titulo-previa">
+      <!-- El formulario va primero: en el celu se ve arriba de la cámara; en escritorio el CSS lo deja a la derecha -->
+      <form class="tarjeta-sala" id="formulario-lobby" novalidate>
+        <h1 id="titulo-previa" tabindex="-1">Antes de entrar</h1>
+        <p class="error-general" id="error-del-lobby" role="alert" hidden></p>
+        <label>Tu nombre<input name="nombre" autocomplete="name" required><span class="error-campo" data-error-de="nombre"></span></label>
+        <label>Tu email<input name="email" type="email" autocomplete="email" required><span class="error-campo" data-error-de="email"></span></label>
+        <label>Empresa<input name="empresa" autocomplete="organization" required><span class="error-campo" data-error-de="empresa"></span></label>
+        <label>Puesto<input name="puesto" autocomplete="organization-title" required><span class="error-campo" data-error-de="puesto"></span></label>
+        <label class="consentimiento">
+          <input type="checkbox" name="consentimiento" required>
+          <span>Acepto que se guarde la transcripción de la charla y estos datos. Tu voz se transcribe en un servidor externo (el del backend de Gaucho) y el audio no se guarda: solo queda el texto. Tu navegador va a pedirte permiso para usar el micrófono. Si no querés hablar, escribime en el chat. Tu cámara solo se ve en esta página: no se envía a ningún servidor.</span>
+        </label>
+        <span class="error-campo" data-error-de="consentimiento"></span>
+        <button class="boton boton-lleno" type="submit" id="boton-unirse" aria-label="Unirme a la llamada con Gaucho">Unirse</button>
+        <a class="enlace-volver" href="/" aria-label="Volver a la página principal sin llamar">Volver a la página principal</a>
+      </form>
+
       <div class="previa-medios">
         <div class="marco-de-video">
           <video class="video-del-usuario" id="video-previa" autoplay muted playsinline aria-label="Vista previa de tu cámara (solo la ves vos)"></video>
@@ -54,22 +71,6 @@ const iconos = {
         </div>
         <p class="aviso-de-medios" id="aviso-de-medios" role="status">Prendiendo tu cámara y tu micrófono…</p>
       </div>
-
-      <form class="tarjeta-sala" id="formulario-lobby" novalidate>
-        <h1 id="titulo-previa" tabindex="-1">Antes de entrar</h1>
-        <p class="error-general" id="error-del-lobby" role="alert" hidden></p>
-        <label>Tu nombre<input name="nombre" autocomplete="name" required><span class="error-campo" data-error-de="nombre"></span></label>
-        <label>Tu email<input name="email" type="email" autocomplete="email" required><span class="error-campo" data-error-de="email"></span></label>
-        <label>Empresa<input name="empresa" autocomplete="organization" required><span class="error-campo" data-error-de="empresa"></span></label>
-        <label>Puesto<input name="puesto" autocomplete="organization-title" required><span class="error-campo" data-error-de="puesto"></span></label>
-        <label class="consentimiento">
-          <input type="checkbox" name="consentimiento" required>
-          <span>Acepto que se guarde la transcripción de la charla y estos datos. Tu voz se transcribe en un servidor externo (el del backend de Gaucho) y el audio no se guarda: solo queda el texto. Tu navegador va a pedirte permiso para usar el micrófono. Si no querés hablar, escribime en el chat. Tu cámara solo se ve en esta página: no se envía a ningún servidor.</span>
-        </label>
-        <span class="error-campo" data-error-de="consentimiento"></span>
-        <button class="boton boton-lleno" type="submit" id="boton-unirse" aria-label="Unirme a la llamada con Gaucho">Unirse</button>
-        <a class="enlace-volver" href="/" aria-label="Volver a la página principal sin llamar">Volver a la página principal</a>
-      </form>
     </section>
 
     <!-- ================= La sala (fases conectando, enLlamada y terminada) ================= -->

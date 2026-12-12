@@ -463,6 +463,26 @@ test('el tile de Gaucho encuadra la foto con --encuadre-del-fondo (por defecto a
   assert.match(css, /\.tile-gaucho img[^{]*\{[^}]*object-position:\s*var\(--encuadre-del-fondo/);
 });
 
+test('en celu la foto de Gaucho deja lugar a la barra de dos filas: el escenario reserva --reserva-barra abajo', () => {
+  const css = leer('src', 'styles', 'videollamada.css');
+  // La reserva del celu (barra en dos filas + margen + zona segura) cubre más que los 128 px viejos
+  const reserva = css.match(/--reserva-barra:\s*calc\((\d+)px/);
+  assert.ok(reserva && Number(reserva[1]) >= 150, 'falta --reserva-barra >= 150px para el celu');
+  assert.match(css, /\.escenario-sala\s*\{[^}]*inset:\s*56px 12px var\(--reserva-barra\)/);
+});
+
+test('en la pantalla previa el formulario "Antes de entrar" va ANTES que la cámara y el micrófono', () => {
+  const sala = leer('src', 'components', 'SalaDeVideollamada.astro');
+  const posicionDelFormulario = sala.indexOf('id="formulario-lobby"');
+  const posicionDeLosMedios = sala.indexOf('class="previa-medios"');
+  assert.ok(posicionDelFormulario > -1 && posicionDeLosMedios > -1);
+  assert.ok(posicionDelFormulario < posicionDeLosMedios, 'el formulario tiene que ir primero en el celu');
+  // En escritorio sigue en dos columnas: cámara a la izquierda (columna 1), formulario a la derecha (columna 2)
+  const css = leer('src', 'styles', 'videollamada.css');
+  assert.match(css, /\.previa-medios\s*\{[^}]*grid-column:\s*1/);
+  assert.match(css, /#formulario-lobby\s*\{[^}]*grid-column:\s*2/);
+});
+
 test('las imágenes de la sala no se pueden arrastrar (sin miniatura fantasma)', () => {
   const sala = leer('src', 'components', 'SalaDeVideollamada.astro');
   const css = leer('src', 'styles', 'videollamada.css');

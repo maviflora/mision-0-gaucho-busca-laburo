@@ -59,7 +59,11 @@
 .enlace-volver { display: grid; place-items: center; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: underline; }
 
 /* ---------- El escenario: tiles redondeados, con lugar arriba para el reloj y abajo para la barra ---------- */
-.escenario-sala { position: absolute; inset: 56px 12px 128px; display: none; }
+.escenario-sala {
+  /* Lugar que se reserva abajo para la barra de controles: en el celu la barra puede ocupar dos filas (más el margen y la zona segura) */
+  --reserva-barra: calc(156px + env(safe-area-inset-bottom, 0px));
+  position: absolute; inset: 56px 12px var(--reserva-barra); display: none;
+}
 .sala:not([data-fase="lobby"]) .escenario-sala { display: block; }
 .tile-gaucho, .tile-cv { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radio); background: var(--gaucho-azul-omnibot); }
 /* Encuadre de la foto de Gaucho: los ojos quedan arriba (20-30% desde el borde), así que con cover se ancla a 25% de alto
@@ -156,6 +160,7 @@
 }
 .tarjeta-sala .boton-lleno { background: var(--gaucho-taller); color: var(--gaucho-crema-tomy); border-color: var(--gaucho-taller); }
 /* "Contratame para esto": usa la tarjeta de la sala y sus propios campos (el selector de rol incluido) */
+.contratar [hidden] { display: none; }
 .contratar h3 { font-size: 20px; font-weight: 600; }
 .contratar label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
 .contratar input, .contratar select { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); }
@@ -252,9 +257,11 @@
 /* ---------- Desde 760 px: previa en dos columnas, barra de una fila, chat como panel lateral ---------- */
 @media (min-width: 760px) {
   .previa { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-content: center; align-items: center; gap: 32px; padding: 32px 48px; }
-  .previa-medios { width: 100%; }
+  /* El formulario va primero en el HTML (arriba en el celu); acá se acomodan las columnas a mano: cámara a la izquierda, formulario a la derecha */
+  .previa-medios { width: 100%; grid-column: 1; grid-row: 1; }
+  #formulario-lobby { grid-column: 2; grid-row: 1; }
   .marco-de-video { aspect-ratio: 16 / 10; }
-  .escenario-sala { inset: 64px 24px 96px; }
+  .escenario-sala { --reserva-barra: 96px; inset: 64px 24px var(--reserva-barra); }
   .tile-usuario { width: 220px; aspect-ratio: 16 / 10; }
   .barra-de-controles { bottom: 16px; flex-wrap: nowrap; }
   .barra-derecha { position: absolute; right: 24px; bottom: 0; }

@@ -33,7 +33,13 @@ function respuestaDeError(error) {
   if (error instanceof ErrorDeApi) return respuestaJson({ error: error.message }, error.estado);
   // El mensaje de configuración solo nombra variables faltantes (nunca valores): es seguro mostrarlo.
   if (error instanceof ErrorDeConfiguracion) return respuestaJson({ error: error.message }, 503);
-  console.error('Error inesperado en la API de la entrevista:', error?.name);
+  // Se loguea nombre, mensaje y código (p. ej. 42P01 = tabla inexistente) para poder diagnosticar en los logs de Vercel.
+  // Nunca se loguea el objeto entero: podría arrastrar la cadena de conexión u otros datos. Al visitante solo le llega el genérico.
+  console.error('Error inesperado en la API de la entrevista:', {
+    nombre: error?.name,
+    mensaje: error?.message,
+    codigo: error?.code,
+  });
   return respuestaJson({ error: 'Algo salió mal. Probá de nuevo.' }, 500);
 }
 

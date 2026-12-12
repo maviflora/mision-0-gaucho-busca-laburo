@@ -12,7 +12,7 @@ Fecha: 06/12/2026. Reemplaza la decisión "dentro de la sección, no ruta aparte
 
 | Paso | Qué se ve | Fase (`estadoLlamada.js`) |
 |---|---|---|
-| Pantalla previa (pre-join) | Vista previa de la cámara, selectores de cámara y micrófono, botones de mic y cámara, nivel del micrófono, formulario (nombre, email, empresa, puesto, consentimiento), botón "Unirse" | `lobby` |
+| Pantalla previa (pre-join) | Vista previa de la cámara, selectores de cámara y micrófono, botones de mic y cámara, nivel del micrófono, formulario (nombre, email, empresa, puesto, consentimiento), botón "Unirse". En celu el formulario va ARRIBA de la cámara y el micrófono; desde 760 px vuelve a dos columnas (cámara a la izquierda, formulario a la derecha) | `lobby` |
 | Unirse | Pasa a pantalla completa (Fullscreen API con fallback a CSS). La persona está sola en la sala | `conectando` |
 | 2 s después | Gaucho "se une": aparece su tile | `enLlamada` |
 | En llamada | Tile grande de Gaucho (foto, anillo de voz, subtítulos, aviso de tiempo, "buscando…"); tile de la persona chico abajo a la derecha (video espejado o avatar con inicial); barra con mic (+ flecha de dispositivo), cámara (+ flecha), subtítulos, Ver mi CV, Cortar; reloj arriba a la izquierda; contador de personas (2) arriba a la derecha; chat | `enLlamada` / `modoRespaldo` |
