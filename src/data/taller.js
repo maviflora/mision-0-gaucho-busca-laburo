@@ -8,7 +8,7 @@ export const tuitDelTaller = {
   pregunta: {
     nombre: 'MaVi',
     usuario: '@mavifloraa',
-    texto: '@gauchopaisano estando en paisanos, con que otras empresas te gustaria a vos trabajar o hacer colaboraciones? 👀👀',
+    texto: '@gauchopaisano estando en paisanos, con que otras empresas te gustaria a vos trabajar o hacer colaboraciones?',
   },
   respuesta: {
     nombre: 'gaucho',

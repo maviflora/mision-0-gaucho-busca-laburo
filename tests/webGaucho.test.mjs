@@ -207,7 +207,7 @@ test('por ahora la web no usa las figuritas, pero no se borraron (pedido de Mavi
 });
 
 // Texto exacto del hilo de X (pedido de Mavi): no se corrige ortografía ni voseo.
-const PREGUNTA_DEL_TALLER = '@gauchopaisano estando en paisanos, con que otras empresas te gustaria a vos trabajar o hacer colaboraciones? 👀👀';
+const PREGUNTA_DEL_TALLER = '@gauchopaisano estando en paisanos, con que otras empresas te gustaria a vos trabajar o hacer colaboraciones?';
 const RESPUESTA_DEL_TALLER = 'Me gustaría trabajar con empresas que fabriquen cosas de verdad: autos, herramientas, sensores, fierros con propósito. Si además me dejan meter una Raspberry, negocio cerrado.';
 const URL_DEL_TUIT_DEL_TALLER = 'https://x.com/mavifloraa/status/2124664399986298912';
 
