@@ -20,7 +20,17 @@
   position: fixed; inset: 0; width: 100dvw; height: 100svh; overflow: hidden;
   background: var(--gaucho-taller); color: var(--gaucho-crema-tomy);
 }
-.sala { position: relative; width: 100%; height: 100%; }
+.sala {
+  position: relative; width: 100%; height: 100%;
+  /* Medidas de la barra inferior en celu (375 px de ancho), para reservarle lugar sin que tape nada:
+     cápsula de controles en 2 filas (8+8 de padding + 44 + 8 de gap + 44 = 112) + 8 de separación
+     + cápsula de info y chat (8+8 + 44 = 60) = 180 px de alto */
+  --alto-barra: 180px;
+  /* Distancia de la barra al borde de abajo: 12 px más la zona segura (la raya de inicio del iPhone) */
+  --borde-barra: calc(12px + env(safe-area-inset-bottom, 0px));
+  /* Lugar libre que se deja abajo: borde + alto de la barra + 12 px de aire, así ningún tile, texto ni subtítulo queda debajo */
+  --reserva-barra: calc(var(--alto-barra) + var(--borde-barra) + 12px);
+}
 .sala [hidden] { display: none; }
 
 /* ---------- Pantalla previa (fase lobby): vista previa de la cámara y formulario ---------- */
@@ -60,8 +70,7 @@
 
 /* ---------- El escenario: tiles redondeados, con lugar arriba para el reloj y abajo para la barra ---------- */
 .escenario-sala {
-  /* Lugar que se reserva abajo para la barra de controles: en el celu la barra puede ocupar dos filas (más el margen y la zona segura) */
-  --reserva-barra: calc(156px + env(safe-area-inset-bottom, 0px));
+  /* Abajo se reserva --reserva-barra (definida en .sala): subtítulos, tile del usuario y nombre se ubican dentro de este área libre */
   position: absolute; inset: 56px 12px var(--reserva-barra); display: none;
 }
 .sala:not([data-fase="lobby"]) .escenario-sala { display: block; }
@@ -192,7 +201,7 @@
 
 /* ---------- Barra inferior: píldora redondeada y centrada; chat e info a la derecha ---------- */
 .barra-de-controles {
-  position: absolute; left: 0; right: 0; bottom: 12px; z-index: 5;
+  position: absolute; left: 0; right: 0; bottom: var(--borde-barra); z-index: 5;
   display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; pointer-events: none;
 }
 .sala[data-fase="conectando"] .barra-de-controles,
@@ -226,7 +235,7 @@
 /* Mientras estás solo los controles no hacen nada de la llamada: se ven apagados */
 .sala:not([data-fase="enLlamada"]):not([data-fase="modoRespaldo"]) .barra-centro .boton-icono:disabled { opacity: 0.4; }
 .detalles-llamada {
-  position: absolute; left: 12px; right: 12px; bottom: 136px; z-index: 6; padding: 12px 16px; border-radius: 12px;
+  position: absolute; left: 12px; right: 12px; bottom: var(--reserva-barra); z-index: 6; padding: 12px 16px; border-radius: 12px;
   background: var(--gaucho-crema-tomy); color: var(--gaucho-taller); font-size: 14px;
 }
 .menu-dispositivos {
@@ -236,7 +245,7 @@
 
 /* ---------- Panel de chat: en celu es una hoja que cubre la sala ---------- */
 .panel-chat {
-  position: fixed; inset: 12px 12px 136px; z-index: 40; display: flex; flex-direction: column; gap: 12px;
+  position: fixed; inset: 12px 12px var(--reserva-barra); z-index: 40; display: flex; flex-direction: column; gap: 12px;
   padding: 16px; border-radius: var(--radio); background: var(--gaucho-crema-tomy); color: var(--gaucho-taller);
 }
 .panel-chat[hidden] { display: none; }
@@ -261,9 +270,10 @@
   .previa-medios { width: 100%; grid-column: 1; grid-row: 1; }
   #formulario-lobby { grid-column: 2; grid-row: 1; }
   .marco-de-video { aspect-ratio: 16 / 10; }
-  .escenario-sala { --reserva-barra: 96px; inset: 64px 24px var(--reserva-barra); }
+  .sala { --reserva-barra: 96px; --borde-barra: 16px; } /* una sola fila: la reserva fija de escritorio */
+  .escenario-sala { inset: 64px 24px var(--reserva-barra); }
   .tile-usuario { width: 220px; aspect-ratio: 16 / 10; }
-  .barra-de-controles { bottom: 16px; flex-wrap: nowrap; }
+  .barra-de-controles { flex-wrap: nowrap; }
   .barra-derecha { position: absolute; right: 24px; bottom: 0; }
   .encabezado-de-sala { left: max(24px, calc(env(safe-area-inset-left, 0px) + 12px)); top: max(12px, calc(env(safe-area-inset-top, 0px) + 4px)); }
   .boton-personas { right: max(24px, calc(env(safe-area-inset-right, 0px) + 12px)); top: max(12px, calc(env(safe-area-inset-top, 0px) + 4px)); }

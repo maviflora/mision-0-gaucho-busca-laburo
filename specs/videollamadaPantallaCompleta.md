@@ -18,6 +18,8 @@ Fecha: 06/12/2026. Reemplaza la decisión "dentro de la sección, no ruta aparte
 | En llamada | Tile grande de Gaucho (foto, anillo de voz, subtítulos, aviso de tiempo, "buscando…"); tile de la persona chico abajo a la derecha (video espejado o avatar con inicial); barra con mic (+ flecha de dispositivo), cámara (+ flecha), subtítulos, Ver mi CV, Cortar; reloj arriba a la izquierda; contador de personas (2) arriba a la derecha; chat | `enLlamada` / `modoRespaldo` |
 | Colgar o 5 min | Sale de pantalla completa, se apagan cámara y micrófono (`track.stop()`), tarjeta final con "Volver a llamar" (vuelve a la previa) y link "Volver a la página principal" (`/`) | `terminada` |
 
+**Reserva de la barra en celu (< 760 px):** la barra mide 180 px (`--alto-barra`: cápsula de controles en 2 filas 112 + separación 8 + cápsula de info y chat 60), a `--borde-barra` = 12 px + zona segura del borde. El escenario reserva `--reserva-barra` = 180 + borde + 12 px de aire (204 px + zona segura); el panel de chat y los detalles de la llamada usan la misma reserva. Tile del usuario, subtítulos, "buscando…" y aviso de tiempo van dentro del escenario, no contra la ventana. En escritorio la reserva es fija de 96 px.
+
 ## Decisiones
 
 - **Constante `MILISEGUNDOS_HASTA_QUE_GAUCHO_SE_UNE = 2000`** (`src/scripts/salaDeVideollamada.js`). El reloj de 2 s arranca al unirse y corre en paralelo al `brain.iniciar`: Gaucho entra cuando pasaron los dos (nunca antes de los 2 s). Se prueba con timers falsos.

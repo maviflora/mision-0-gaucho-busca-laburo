@@ -254,3 +254,7 @@ Aplicar la migración 002 a Neon (`node --env-file=.env scripts/migrar.mjs`) con
 ## Contexto de la llamada y fondo (06/12/2026)
 
 Implementado (detalle en `specs/contextoYFondosDeGaucho.md`, C1 a C3, T2 y F2). Como la API de Sofi no acepta contexto, `iniciar` hace un **turno de contexto invisible**: texto de `construirContextoDeLlamada` -> `/tts` -> `convertirWavAMono16k` -> `/audio/converse`, con la respuesta descartada. **Cuesta 1 turno de voz** (suma al tope diario y al de la llamada y Sofi lo descuenta del saldo real). Se apaga con la variable de entorno `GAUCHO_ENVIAR_CONTEXTO=false`. Nunca bloquea `iniciar`: si algo falla (incluido el 402) se anota en el log sin datos personales y la llamada sigue sin contexto. Migración 004: `entrevistas.fondo_id`.
+
+### Audio en iOS (12/12/2026)
+
+La voz de Gaucho no sonaba en iPhone. El desbloqueo existía pero era frágil (silencio de 10 ms) y un `play()` bloqueado se perdía en silencio. Ahora vive en `src/scripts/audioDeLaLlamada.js` (tests: `tests/audioDeLaLlamada.test.mjs`): silencio de 100 ms más `AudioContext.resume()` dentro del submit de "Unirse", un único `<audio>` con `playsinline`, y si `play()` da `NotAllowedError` se abre el chat con un botón "Activar sonido" que reintenta la oración dentro de ese toque. Sin probar en un iPhone real.

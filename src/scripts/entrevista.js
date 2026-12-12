@@ -15,7 +15,8 @@ import { crearGauchoBrain } from './gauchoBrain.js';
 import { armarSaludoParaElFondo, resolverIdDelFondo } from './saludoDelFondo.js';
 import { pideCortar } from './cierreDeLlamada.js';
 import { crearVoz } from './voz.js';
-import { crearGrabadorDeTurnos, codificarWavMono16 } from './grabadorDeTurnos.js';
+import { crearGrabadorDeTurnos } from './grabadorDeTurnos.js';
+import { crearAudioDeLaLlamada } from './audioDeLaLlamada.js';
 import { programarEntradaDeGaucho } from './salaDeVideollamada.js';
 import { crearReproductorDeOraciones } from './reproductorDeOraciones.js';
 import { procesarEventosDelTurno, partirLetraEnOraciones, decidirCierreDelTurno, conRespaldoDeVozDelNavegador } from './despachadorDeTurno.js';
@@ -24,44 +25,7 @@ const MILISEGUNDOS_POR_LETRA_AL_HABLAR_SIN_VOZ = 45;
 const AVISO_VOZ_NO_DISPONIBLE = 'Mi voz no está disponible ahora: charlamos por texto, escribime en el chat.';
 const AVISO_SIN_AUDIO_DE_GAUCHO = 'No pude traer mi voz esta vez, pero lo que digo queda escrito en el chat.';
 
-// Un único <audio> para toda la llamada: Safari/iOS solo deja sonar audios "desbloqueados" por un gesto del usuario,
-// y un <audio> nuevo por oración se bloquearía. Se desbloquea una vez en el submit del lobby y se reutiliza (B6).
-let elementoDeAudio = null;
-const obtenerElementoDeAudio = () => (elementoDeAudio ??= new Audio());
-
-/** Desbloquea el audio del navegador haciendo sonar un silencio de 10 ms. Tiene que llamarse dentro de un gesto del usuario. */
-function desbloquearAudioDelNavegador() {
-  const audio = obtenerElementoDeAudio();
-  const direccionDelSilencio = URL.createObjectURL(new Blob([codificarWavMono16(new Float32Array(160), 16000)], { type: 'audio/wav' }));
-  audio.src = direccionDelSilencio;
-  audio.play().catch(() => {}).finally(() => URL.revokeObjectURL(direccionDelSilencio));
-}
-
-/**
- * Hace sonar un audio (Blob WAV) con el navegador. Devuelve { terminado, detener } como pide el reproductor.
- * Libera la URL temporal del audio cuando termina o se corta.
- */
-function reproducirAudioDelNavegador(audioBlob) {
-  const audio = obtenerElementoDeAudio();
-  const direccion = URL.createObjectURL(audioBlob);
-  let terminarLaEspera;
-  const terminado = new Promise((resolver, rechazar) => {
-    // El <audio> se reutiliza, así que las escuchas se sueltan al terminar para que no se acumulen entre oraciones.
-    const soltarEscuchas = () => {
-      audio.removeEventListener('ended', alTerminar);
-      audio.removeEventListener('error', alFallar);
-    };
-    const alTerminar = () => { soltarEscuchas(); resolver(); };
-    const alFallar = () => { soltarEscuchas(); rechazar(new Error('No se pudo reproducir el audio.')); };
-    terminarLaEspera = alTerminar;
-    audio.addEventListener('ended', alTerminar);
-    audio.addEventListener('error', alFallar);
-    audio.src = direccion;
-    // Si el navegador bloquea el audio, se avisa como falla de esa oración.
-    audio.play().catch((error) => { soltarEscuchas(); rechazar(error); });
-  }).finally(() => URL.revokeObjectURL(direccion));
-  return { terminado, detener: () => { audio.pause(); terminarLaEspera(); } };
-}
+// El audio de la voz (desbloqueo en el gesto de "Unirse", un único <audio> y aviso "Activar sonido") vive en audioDeLaLlamada.js (B6).
 const TEXTOS_DE_CIERRE = {
   colgo: { titulo: 'Se cortó la llamada', texto: 'Gracias por la charla. Guardé la transcripción para que no se pierda ni un chiste.' },
   tiempo: { titulo: 'Se me acabó la batería', texto: 'Pasaron los 5 minutos. Gracias por la charla, la transcripción quedó guardada.' },
@@ -88,12 +52,18 @@ export function montarVideollamada({
   brain = crearGauchoBrain(),
   voz = crearVoz({ ventana: window }),
   crearGrabador = (opciones) => crearGrabadorDeTurnos({ ...opciones, obtenerIdDelMicrofono: () => integracion.obtenerIdDelMicrofono?.() ?? null }),
-  reproducirAudio = reproducirAudioDelNavegador,
-  desbloquearAudio = desbloquearAudioDelNavegador,
+  reproducirAudio = null, // por defecto, el audio real de la llamada (audioDeLaLlamada.js)
+  desbloquearAudio = null,
 } = {}) {
   const sala = documento.querySelector('#sala-videollamada');
   if (!sala) return {};
   const buscar = (selector) => sala.querySelector(selector) ?? documento.querySelector(selector);
+  // Audio real: si iOS bloquea la voz, se muestra en el chat un botón "Activar sonido" (ver mostrarAvisoDeActivarSonido).
+  const audioReal = reproducirAudio && desbloquearAudio ? null : crearAudioDeLaLlamada({
+    alNecesitarActivarElSonido: (reintentar) => mostrarAvisoDeActivarSonido(reintentar),
+  });
+  reproducirAudio ??= audioReal.reproducir;
+  desbloquearAudio ??= audioReal.desbloquear;
 
   const elementos = {
     formularioLobby: buscar('#formulario-lobby'),
@@ -162,6 +132,27 @@ export function montarVideollamada({
   const grabador = crearGrabador({ alTerminarTurno: (audioWav) => hacerTurnoDeVoz(audioWav) });
 
   // ---------- Pintar ----------
+
+  /**
+   * El navegador (iOS) bloqueó la voz de Gaucho: avisa en el chat con un botón "Activar sonido". Al tocarlo se reintenta la
+   * oración pendiente dentro de ese toque, que es el gesto que iOS necesita. El aviso se saca al tocar el botón.
+   */
+  function mostrarAvisoDeActivarSonido(reintentar) {
+    const aviso = documento.createElement('li');
+    aviso.className = 'mensaje es-sistema';
+    const texto = documento.createElement('span');
+    texto.textContent = 'Tu celu no me deja hablar todavía. ';
+    const boton = documento.createElement('button');
+    boton.type = 'button';
+    boton.textContent = 'Activar sonido';
+    boton.addEventListener('click', () => { aviso.remove(); reintentar(); });
+    aviso.append(texto, boton);
+    elementos.listaDeMensajes.append(aviso);
+    // El chat arranca cerrado: se abre (sin darle foco al campo, para que no salte el teclado) para que el botón se vea.
+    elementos.panelChat.hidden = false;
+    elementos.botonChat.setAttribute('aria-expanded', 'true');
+    elementos.listaDeMensajes.scrollTop = elementos.listaDeMensajes.scrollHeight;
+  }
 
   /** Agrega al panel de chat los mensajes nuevos (sin repintar los anteriores). */
   function pintarMensajesNuevos() {

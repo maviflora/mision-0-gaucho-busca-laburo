@@ -465,10 +465,20 @@ test('el tile de Gaucho encuadra la foto con --encuadre-del-fondo (por defecto a
 
 test('en celu la foto de Gaucho deja lugar a la barra de dos filas: el escenario reserva --reserva-barra abajo', () => {
   const css = leer('src', 'styles', 'videollamada.css');
-  // La reserva del celu (barra en dos filas + margen + zona segura) cubre más que los 128 px viejos
-  const reserva = css.match(/--reserva-barra:\s*calc\((\d+)px/);
-  assert.ok(reserva && Number(reserva[1]) >= 150, 'falta --reserva-barra >= 150px para el celu');
+  // Altura medida de la barra en celu (375 px de ancho): cápsula de controles en 2 filas (16 + 44 + 8 + 44 = 112 px)
+  // + 8 px de separación + cápsula de info y chat (16 + 44 = 60 px) = 180 px
+  const alto = css.match(/--alto-barra:\s*(\d+)px/);
+  assert.ok(alto && Number(alto[1]) >= 180, 'falta --alto-barra >= 180px (altura real de la barra en celu)');
+  // La reserva suma alto + separación del borde (con zona segura) + margen, y los paneles que flotan sobre la barra la usan
+  assert.match(css, /--reserva-barra:\s*calc\(var\(--alto-barra\)\s*\+\s*var\(--borde-barra\)\s*\+\s*\d+px\)/);
+  assert.match(css, /--borde-barra:\s*calc\(12px \+ env\(safe-area-inset-bottom/);
   assert.match(css, /\.escenario-sala\s*\{[^}]*inset:\s*56px 12px var\(--reserva-barra\)/);
+  assert.match(css, /\.barra-de-controles\s*\{[^}]*bottom:\s*var\(--borde-barra\)/);
+  assert.match(css, /\.detalles-llamada\s*\{[^}]*bottom:\s*var\(--reserva-barra\)/);
+  assert.match(css, /\.panel-chat\s*\{[^}]*inset:\s*12px 12px var\(--reserva-barra\)/);
+  // Los subtítulos y el recuadro del usuario se ubican dentro del escenario (área libre), nunca contra el borde de la ventana
+  assert.match(css, /\.subtitulos\s*\{[^}]*position:\s*absolute/);
+  assert.match(css, /\.tile-usuario\s*\{[^}]*position:\s*absolute/);
 });
 
 test('en la pantalla previa el formulario "Antes de entrar" va ANTES que la cámara y el micrófono', () => {
