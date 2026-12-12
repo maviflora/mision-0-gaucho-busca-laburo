@@ -7,7 +7,7 @@ import { crearLimitadorDeRitmo } from './limitadorDeRitmo.js';
 import { motivoParaNoLlamar, VENTANA_DE_BUSQUEDA_EN_MS } from './limiteDeLlamadasPorPersona.js';
 import { ErrorDeGauchoApi } from './clienteGauchoApi.js';
 import { construirContextoDeLlamada } from './contextoDeLlamada.js';
-import { convertirWavAMono16k } from './audioWav.js';
+import { convertirWavAMono16k, normalizarWavParaNavegador } from './audioWav.js';
 import { ID_DEL_FONDO_POR_DEFECTO, TEXTOS_DE_LOS_FONDOS } from '../compartido/textosDeLosFondos.js';
 import {
   validarAudioDeTurno,
@@ -339,7 +339,11 @@ export function crearServicioDeEntrevista({
   }
 
   /** Guarda la excusa de Gaucho, marca la entrevista en respaldo y emite el único evento "respaldo". */
-  async function* cerrarEnModoRespaldo(entrevistaId, motivo, { guardarExcusa = true } = {}) {
+  async function* cerrarEnModoRespaldo(entrevistaId, motivo, { guardarExcusa = true, estadoHttp = null } = {}) {
+    // Diagnóstico para los logs de producción: solo motivo y status numérico (nunca cuerpo, URL ni clave).
+    if (guardarExcusa) {
+      registrarAviso(`[entrevista] Turno de voz en modo respaldo (motivo: ${motivo}, status ${estadoHttp ?? 'sin respuesta'}).`);
+    }
     if (guardarExcusa) {
       // Si la base falla igual se avisa al visitante: el evento "respaldo" es lo que destraba su pantalla.
       try {
@@ -410,7 +414,7 @@ export function crearServicioDeEntrevista({
         if (señal?.aborted) return; // el visitante se fue: no es una caída de la API, no hay excusa que guardar (C4)
         // C8: sin créditos, la próxima llamada no tiene que volver a probar con Sofi hasta que se renueve el caché.
         if (error.motivo === 'sin_creditos') creditosRecordados = { instante: ahora(), datos: { activo: false, saldo: 0 } };
-        yield* cerrarEnModoRespaldo(entrevista.id, error.motivo);
+        yield* cerrarEnModoRespaldo(entrevista.id, error.motivo, { estadoHttp: error.estadoHttp });
         return;
       }
       // El stream se cerró sin "done" ni "error": se cortó a mitad de turno.
@@ -669,7 +673,8 @@ export function crearServicioDeEntrevista({
       exigirApiDeGaucho();
       await buscarEntrevistaEnCurso(entrevistaId);
       try {
-        return await clienteGaucho.tts({ texto });
+        // Se normaliza la cabecera/formato: Safari/iOS no reproduce un WAV float32 ni con el largo de datos en 0 o 0xFFFFFFFF.
+        return normalizarWavParaNavegador(await clienteGaucho.tts({ texto }));
       } catch {
         // No se reenvía el error original: la UI cae a la voz del navegador.
         throw new ErrorDeApi(502, 'La voz de Gaucho no está disponible ahora.');

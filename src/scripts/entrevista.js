@@ -17,7 +17,7 @@ import { pideCortar } from './cierreDeLlamada.js';
 import { huboCierreDeContratacion, recordarFelicidad } from './felicidadDeContratacion.js';
 import { crearVoz } from './voz.js';
 import { crearGrabadorDeTurnos } from './grabadorDeTurnos.js';
-import { crearAudioDeLaLlamada } from './audioDeLaLlamada.js';
+import { crearAudioDeLaLlamada, formatearDiagnosticoDeAudio } from './audioDeLaLlamada.js';
 import { programarEntradaDeGaucho } from './salaDeVideollamada.js';
 import { crearReproductorDeOraciones } from './reproductorDeOraciones.js';
 import { procesarEventosDelTurno, partirLetraEnOraciones, decidirCierreDelTurno, conRespaldoDeVozDelNavegador } from './despachadorDeTurno.js';
@@ -56,6 +56,8 @@ export function montarVideollamada({
   crearGrabador = (opciones) => crearGrabadorDeTurnos({ ...opciones, obtenerIdDelMicrofono: () => integracion.obtenerIdDelMicrofono?.() ?? null }),
   reproducirAudio = null, // por defecto, el audio real de la llamada (audioDeLaLlamada.js)
   desbloquearAudio = null,
+  // ?debug=1 en la URL: el chat muestra cada intento de sonar la voz (para leer el motivo en el celu). Sin eso, solo se muestran los fallos.
+  modoDebug = new URLSearchParams(globalThis.location?.search ?? '').get('debug') === '1',
 } = {}) {
   const sala = documento.querySelector('#sala-videollamada');
   if (!sala) return {};
@@ -63,6 +65,7 @@ export function montarVideollamada({
   // Audio real: si iOS bloquea la voz, se muestra en el chat un botón "Activar sonido" (ver mostrarAvisoDeActivarSonido).
   const audioReal = reproducirAudio && desbloquearAudio ? null : crearAudioDeLaLlamada({
     alNecesitarActivarElSonido: (reintentar) => mostrarAvisoDeActivarSonido(reintentar),
+    alDiagnosticar: (datos) => mostrarDiagnosticoDeAudio(datos),
   });
   reproducirAudio ??= audioReal.reproducir;
   desbloquearAudio ??= audioReal.desbloquear;
@@ -114,6 +117,7 @@ export function montarVideollamada({
   let vozPorApi = false;
   let grabadorActivo = false;
   let avisoDeAudioFallidoMostrado = false;
+  let diagnosticosDeFalloMostrados = 0; // tope de diagnósticos de fallo por llamada (ver mostrarDiagnosticoDeAudio)
   let finalizacionPendiente = Promise.resolve(); // el finalizar de la llamada anterior: "Volver a llamar" lo espera para no chocar con uno mismo (B4)
 
   // Reproductor: trae el audio de cada oración (/api/entrevista/voz) y los hace sonar en orden.
@@ -136,6 +140,25 @@ export function montarVideollamada({
   // ---------- Pintar ----------
 
   /**
+   * Muestra en el chat (mensaje de sistema) por qué falló, o cómo salió, un intento de sonar la voz. Con ?debug=1 muestra todos;
+   * sin él, solo los fallos y como mucho 3 por llamada para no llenar el chat. Sin datos personales.
+   */
+  function mostrarDiagnosticoDeAudio(datos) {
+    if (datos.resultado !== 'error' && !modoDebug) return;
+    if (!modoDebug && diagnosticosDeFalloMostrados >= 3) return;
+    if (datos.resultado === 'error') diagnosticosDeFalloMostrados += 1;
+    agregarMensaje('sistema', formatearDiagnosticoDeAudio(datos));
+    abrirElChat();
+  }
+
+  /** Abre el panel de chat sin darle foco al campo (para que no salte el teclado). */
+  function abrirElChat() {
+    elementos.panelChat.hidden = false;
+    elementos.botonChat.setAttribute('aria-expanded', 'true');
+    elementos.listaDeMensajes.scrollTop = elementos.listaDeMensajes.scrollHeight;
+  }
+
+  /**
    * El navegador (iOS) bloqueó la voz de Gaucho: avisa en el chat con un botón "Activar sonido". Al tocarlo se reintenta la
    * oración pendiente dentro de ese toque, que es el gesto que iOS necesita. El aviso se saca al tocar el botón.
    */
@@ -150,10 +173,7 @@ export function montarVideollamada({
     boton.addEventListener('click', () => { aviso.remove(); reintentar(); });
     aviso.append(texto, boton);
     elementos.listaDeMensajes.append(aviso);
-    // El chat arranca cerrado: se abre (sin darle foco al campo, para que no salte el teclado) para que el botón se vea.
-    elementos.panelChat.hidden = false;
-    elementos.botonChat.setAttribute('aria-expanded', 'true');
-    elementos.listaDeMensajes.scrollTop = elementos.listaDeMensajes.scrollHeight;
+    abrirElChat(); // el chat arranca cerrado: se abre para que el botón se vea
   }
 
   /** Agrega al panel de chat los mensajes nuevos (sin repintar los anteriores). */
@@ -491,6 +511,7 @@ export function montarVideollamada({
     // La voz de esta llamada se decide ANTES de 'conectado' (A2): así el reconocimiento del navegador no arranca
     // mientras todavía se espera el permiso del micrófono del grabador.
     avisoDeAudioFallidoMostrado = false;
+    diagnosticosDeFalloMostrados = 0;
     vozPorApi = true;
     grabadorActivo = false;
     despachar({ tipo: 'unirse' });

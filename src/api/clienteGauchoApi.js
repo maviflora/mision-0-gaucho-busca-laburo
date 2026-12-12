@@ -8,13 +8,15 @@ const MILISEGUNDOS_MAXIMOS_DE_ESPERA_POR_DEFECTO = 60_000;
 /**
  * Falla de la API de Gaucho ya traducida a un motivo que el servicio entiende.
  * motivo: 'sin_creditos' (402) | 'api_caida' (cualquier otra falla, corte o timeout).
+ * estadoHttp: status HTTP numérico de la respuesta (diagnóstico), o null si no hubo respuesta (red, timeout, corte).
  * El mensaje es genérico a propósito: no arrastra el cuerpo ni el error original (podrían traer la clave).
  */
 export class ErrorDeGauchoApi extends Error {
-  constructor(motivo) {
+  constructor(motivo, estadoHttp = null) {
     super(motivo === 'sin_creditos' ? 'La API de Gaucho no tiene créditos.' : 'La API de Gaucho no responde.');
     this.name = 'ErrorDeGauchoApi';
     this.motivo = motivo;
+    this.estadoHttp = estadoHttp;
   }
 }
 
@@ -36,8 +38,8 @@ export function crearClienteGauchoApi({ urlBase, clave, fetchInyectado = fetch, 
     } catch {
       throw new ErrorDeGauchoApi('api_caida'); // el error original podría traer la clave: no se reenvía
     }
-    if (respuesta.status === 402) throw new ErrorDeGauchoApi('sin_creditos');
-    if (!respuesta.ok) throw new ErrorDeGauchoApi('api_caida');
+    if (respuesta.status === 402) throw new ErrorDeGauchoApi('sin_creditos', respuesta.status);
+    if (!respuesta.ok) throw new ErrorDeGauchoApi('api_caida', respuesta.status);
     return respuesta;
   }
 

@@ -461,6 +461,41 @@ test('API con timeout: emite "respaldo" api_caida', async () => {
   await verificarRespaldo({ servicio, base, entrevistaId, motivoEsperado: 'api_caida' });
 });
 
+test('diagnóstico: ErrorDeGauchoApi guarda el status HTTP numérico (500) y null si no hubo respuesta (timeout)', async () => {
+  servidorFalso.configurar({ converse: 'caida' });
+  await assert.rejects(armarClienteGaucho().converse({ audio: armarWav() }), (error) => {
+    assert.equal(error.motivo, 'api_caida');
+    assert.equal(error.estadoHttp, 500);
+    return true;
+  });
+  servidorFalso.configurar({ converse: 'sin_creditos' });
+  await assert.rejects(armarClienteGaucho().converse({ audio: armarWav() }), (error) => error.estadoHttp === 402);
+  servidorFalso.configurar({ converse: 'lento' });
+  await assert.rejects(armarClienteGaucho({ esperaMaximaEnMs: 100 }).converse({ audio: armarWav() }), (error) => error.estadoHttp === null);
+});
+
+test('diagnóstico: al caer a respaldo se registra un aviso con motivo y status, sin clave ni cuerpo', async () => {
+  servidorFalso.configurar({ converse: 'caida' });
+  const avisos = [];
+  const { servicio, base } = armarServicio({ registrarAviso: (mensaje) => avisos.push(mensaje) });
+  const entrevistaId = await iniciarLlamada(servicio);
+  await verificarRespaldo({ servicio, base, entrevistaId, motivoEsperado: 'api_caida' });
+  const aviso = avisos.find((mensaje) => mensaje.includes('modo respaldo'));
+  assert.ok(aviso, 'tiene que haber un aviso de modo respaldo');
+  assert.match(aviso, /api_caida/);
+  assert.match(aviso, /status 500/);
+  assert.ok(!aviso.includes(CLAVE_FALSA_DE_PRUEBA));
+});
+
+test('diagnóstico: si el stream se corta sin "done" también se avisa el motivo', async () => {
+  servidorFalso.configurar({ converse: 'corte' });
+  const avisos = [];
+  const { servicio, base } = armarServicio({ registrarAviso: (mensaje) => avisos.push(mensaje) });
+  const entrevistaId = await iniciarLlamada(servicio);
+  await verificarRespaldo({ servicio, base, entrevistaId, motivoEsperado: 'api_caida' });
+  assert.ok(avisos.some((mensaje) => mensaje.includes('modo respaldo') && mensaje.includes('api_caida')));
+});
+
 test('tope de turnos por llamada (D1): al pasarlo emite "respaldo" tope_de_turnos y NO llama a la API', async () => {
   const { servicio, base } = armarServicio({ configuracion: { maximoDeTurnosPorLlamada: 2, maximoDeTurnosPorVentana: 100 } });
   const entrevistaId = await iniciarLlamada(servicio);

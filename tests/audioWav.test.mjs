@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { convertirWavAMono16k, ErrorDeAudioWav } from '../src/api/audioWav.js';
+import { convertirWavAMono16k, normalizarWavParaNavegador, ErrorDeAudioWav } from '../src/api/audioWav.js';
 
 /**
  * Arma un WAV PCM con las muestras indicadas (ya intercaladas por canal).
@@ -128,4 +128,60 @@ test('si el largo declarado de "data" se pasa del archivo (stream cortado), se u
   new DataView(entrada.buffer).setUint32(40, 0xffffffff, true);
   const salida = leerWavDeSalida(convertirWavAMono16k(entrada));
   assert.deepEqual(salida.muestras, [10, 20, 30, 40]);
+});
+
+// ---------------------------------------------------------------------------
+// normalizarWavParaNavegador: deja el WAV de /tts en PCM de 16 bits con cabecera coherente, que Safari/iOS reproduce siempre.
+// ---------------------------------------------------------------------------
+
+/** Arma un WAV de float 32 bits (formato 3) con las muestras dadas, con el tamaño de datos que se pida (por defecto el real). */
+function armarWavFloat32({ canales = 1, frecuencia = 24000, muestras = [], tamanioDeDatosDeclarado = null }) {
+  const datos = Buffer.alloc(muestras.length * 4);
+  muestras.forEach((valor, indice) => datos.writeFloatLE(valor, indice * 4));
+  const cabecera = Buffer.alloc(44);
+  cabecera.write('RIFF', 0);
+  cabecera.writeUInt32LE(36 + datos.length, 4);
+  cabecera.write('WAVEfmt ', 8);
+  cabecera.writeUInt32LE(16, 16);
+  cabecera.writeUInt16LE(3, 20); // float IEEE
+  cabecera.writeUInt16LE(canales, 22);
+  cabecera.writeUInt32LE(frecuencia, 24);
+  cabecera.writeUInt32LE(frecuencia * canales * 4, 28);
+  cabecera.writeUInt16LE(canales * 4, 32);
+  cabecera.writeUInt16LE(32, 34);
+  cabecera.write('data', 36);
+  cabecera.writeUInt32LE(tamanioDeDatosDeclarado ?? datos.length, 40);
+  return new Uint8Array(Buffer.concat([cabecera, datos]));
+}
+
+test('normalizar: un WAV PCM de 16 bits bien formado vuelve con los mismos bytes', () => {
+  const entrada = armarWav({ frecuencia: 24000, muestras: [0, 100, -100, 2000] });
+  assert.deepEqual(Array.from(normalizarWavParaNavegador(entrada)), Array.from(entrada));
+});
+
+test('normalizar: float de 32 bits pasa a PCM de 16 bits conservando canales y frecuencia', () => {
+  const salida = leerWavDeSalida(normalizarWavParaNavegador(armarWavFloat32({ canales: 2, frecuencia: 24000, muestras: [0, 0.5, -0.5, 1, -1, 2] })));
+  assert.deepEqual({ formato: salida.formato, canales: salida.canales, frecuencia: salida.frecuencia, bits: salida.bits }, { formato: 1, canales: 2, frecuencia: 24000, bits: 16 });
+  assert.deepEqual(salida.muestras, [0, 16384, -16384, 32767, -32768, 32767], 'lo que se pasa de 1 se recorta');
+});
+
+test('normalizar: tamaño de datos 0xFFFFFFFF (stream sin cerrar) se corrige al tamaño real', () => {
+  const entrada = armarWavFloat32({ muestras: [0.25, -0.25], tamanioDeDatosDeclarado: 0xffffffff });
+  assert.deepEqual(leerWavDeSalida(normalizarWavParaNavegador(entrada)).muestras, [8192, -8192]);
+});
+
+test('normalizar: tamaño de datos 0 con audio detrás (stream) se corrige al tamaño real', () => {
+  const entrada = armarWavFloat32({ muestras: [0.25, -0.25, 0.5], tamanioDeDatosDeclarado: 0 });
+  assert.deepEqual(leerWavDeSalida(normalizarWavParaNavegador(entrada)).muestras, [8192, -8192, 16384]);
+});
+
+test('normalizar: PCM de 16 bits con tamaño 0xFFFFFFFF también se reescribe con cabecera coherente', () => {
+  const entrada = armarWav({ muestras: [10, -10, 20] });
+  new DataView(entrada.buffer, entrada.byteOffset).setUint32(40, 0xffffffff, true);
+  assert.deepEqual(leerWavDeSalida(normalizarWavParaNavegador(entrada)).muestras, [10, -10, 20]);
+});
+
+test('normalizar: lo que no se puede interpretar vuelve tal cual, sin romper nada', () => {
+  const noEsWav = new Uint8Array(Buffer.from('RIFFvoz-falsa-de-gaucho'));
+  assert.deepEqual(Array.from(normalizarWavParaNavegador(noEsWav)), Array.from(noEsWav));
 });

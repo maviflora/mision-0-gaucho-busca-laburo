@@ -332,7 +332,10 @@ a.boton[aria-disabled="true"], a.boton[aria-disabled="true"]:hover { opacity: 0.
    así los botones y textos que ya existen se leen solos (specs/agendaDeGaucho.md). */
 .llamada-entrante { --fondo: var(--gaucho-taller); --texto: var(--gaucho-crema-tomy); --tenue: var(--gaucho-crema-sucio); max-width: 440px; margin: 28px auto 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--gaucho-crema-tomy) 25%, transparent); border-radius: 24px; background: var(--fondo); color: var(--texto); box-shadow: 0 20px 48px color-mix(in srgb, var(--gaucho-taller) 35%, transparent); }
 .llamada-pantalla { position: relative; aspect-ratio: 4 / 5; max-height: 52svh; width: 100%; }
-.llamada-pantalla-atajo { display: block; width: 100%; height: 100%; }
+/* La foto va anclada a la caja (absolute + inset 0): en iOS Safari, con aspect-ratio + max-height, un height: 100% se
+   calculaba con el alto sin recortar y la foto se salía de la tarjeta (se veía cortada y "glitcheada"). */
+.llamada-pantalla-atajo { display: block; position: absolute; inset: 0; }
+.llamada-pantalla-atajo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Degradé arriba y abajo para que las etiquetas se lean sobre la foto; no tapa el toque */
 .llamada-pantalla::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--gaucho-taller) 55%, transparent), transparent 28% 62%, var(--gaucho-taller)); }
 .entrevista-encabezado .llamada-pantalla p { position: absolute; z-index: 1; margin: 0; pointer-events: none; }

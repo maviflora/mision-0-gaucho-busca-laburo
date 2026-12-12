@@ -218,6 +218,17 @@ test('grabador: un turno de voz entrega un WAV mono 16 kHz y una sola vez', asyn
   assert.ok(bytes.length > 44 + 0.5 * 16000 * 2, 'incluye al menos la voz (0,5 s)');
 });
 
+test('grabador: un turno que quedó con menos de 0,3 s de audio no se entrega (el servidor lo rechazaría y gastaría el intento)', async () => {
+  const { navegador, crearContextoDeAudio, entorno } = crearEntornoDeAudioDePrueba();
+  const turnos = [];
+  const opcionesPermisivas = { umbral: 0.02, segundosMinimosDeVoz: 0.05, segundosDeSilencioFinal: 0.05, framesDeColchon: 0 };
+  const grabador = crearGrabadorDeTurnos({ navegador, crearContextoDeAudio, alTerminarTurno: (wav) => turnos.push(wav), ...opcionesPermisivas });
+  await grabador.iniciar();
+  entorno.entregarFrame(frameConAmplitud(0.3, 0.06)); // 60 ms de voz
+  entorno.entregarFrame(frameConAmplitud(0, 0.06)); // y silencio que cierra el turno
+  assert.equal(turnos.length, 0);
+});
+
 test('grabador: si no se detecta voz no entrega nada', async () => {
   const { navegador, crearContextoDeAudio, entorno } = crearEntornoDeAudioDePrueba();
   const turnos = [];

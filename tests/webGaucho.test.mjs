@@ -390,3 +390,13 @@ test('cada laburo dice a qué proyecto de Gaucho pertenece', () => {
   }
   assert.equal((seccion.match(/Proyecto: /g) ?? []).length, 4);
 });
+
+// iOS Safari: con aspect-ratio + max-height la imagen (height: 100%) se calcula con el alto sin recortar y se sale de la caja.
+// Por eso la foto de la tarjeta de llamada va anclada a la caja (absolute + inset 0), sin depender del alto del padre.
+test('la foto de la tarjeta de llamada de la portada se ancla a su caja (glitch en iOS)', () => {
+  const regla = css.match(/\.llamada-pantalla-atajo\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(regla, /position:\s*absolute/, 'el atajo con la foto tiene que ser absolute');
+  assert.match(regla, /inset:\s*0/, 'el atajo tiene que ocupar toda la caja (inset: 0)');
+  const reglaDeLaFoto = css.match(/\.llamada-pantalla-atajo img\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(reglaDeLaFoto, /object-fit:\s*cover/, 'la foto se recorta con object-fit: cover');
+});

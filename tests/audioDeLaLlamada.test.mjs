@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { crearAudioDeLaLlamada } from '../src/scripts/audioDeLaLlamada.js';
+import { crearAudioDeLaLlamada, formatearDiagnosticoDeAudio } from '../src/scripts/audioDeLaLlamada.js';
 
 /** <audio> falso: guarda qué se le pidió y deja decidir si play() se acepta o se rechaza. */
 function crearAudioFalso({ rechazos = [] } = {}) {
@@ -136,4 +136,113 @@ test('detener: pausa el <audio> y deja terminar la espera sin error', async () =
   detener();
   await terminado;
   assert.equal(audio.pausado, true);
+});
+
+// ---------------------------------------------------------------------------
+// Ruteo de audio en iOS (audioSession) y diagnóstico visible del motivo del fallo
+// ---------------------------------------------------------------------------
+
+/** Arma el audio de la llamada con una sesión de audio falsa (navigator.audioSession) y un registro de diagnósticos. */
+function armarConSesionYDiagnostico({ audio = crearAudioFalso() } = {}) {
+  const sesionDeAudio = { type: 'play-and-record' };
+  const diagnosticos = [];
+  const audioDeLaLlamada = crearAudioDeLaLlamada({
+    crearElementoDeAudio: () => audio,
+    crearContextoDeAudio: () => crearContextoFalso('running'),
+    crearUrl: () => 'blob:falso', revocarUrl() {},
+    armarSilencio: () => new Blob(['s'], { type: 'audio/wav' }),
+    sesionDeAudio,
+    alDiagnosticar: (datos) => diagnosticos.push(datos),
+  });
+  return { audioDeLaLlamada, audio, sesionDeAudio, diagnosticos };
+}
+
+test('el <audio> queda listo para iOS: volumen 1, sin silenciar, en línea y con precarga', () => {
+  const { audioDeLaLlamada, audio } = armarConSesionYDiagnostico();
+  audioDeLaLlamada.desbloquear();
+  assert.equal(audio.volume, 1);
+  assert.equal(audio.muted, false);
+  assert.equal(audio.playsInline, true);
+  assert.equal(audio.preload, 'auto');
+});
+
+test('reproducir: mientras suena la voz la sesión de audio pasa a "playback" (altavoz) y al terminar vuelve a "play-and-record"', async () => {
+  const { audioDeLaLlamada, audio, sesionDeAudio } = armarConSesionYDiagnostico();
+  const { terminado } = audioDeLaLlamada.reproducir(new Blob(['voz'], { type: 'audio/wav' }));
+  assert.equal(sesionDeAudio.type, 'playback');
+  await new Promise((resolver) => setImmediate(resolver));
+  audio.disparar('ended');
+  await terminado;
+  assert.equal(sesionDeAudio.type, 'play-and-record');
+});
+
+test('reproducir: si el navegador no tiene audioSession no pasa nada', async () => {
+  const audio = crearAudioFalso();
+  const sinSesion = crearAudioDeLaLlamada({
+    crearElementoDeAudio: () => audio, crearContextoDeAudio: () => crearContextoFalso('running'),
+    crearUrl: () => 'blob:x', revocarUrl() {}, sesionDeAudio: undefined,
+  });
+  const { terminado } = sinSesion.reproducir(new Blob(['voz']));
+  await new Promise((resolver) => setImmediate(resolver));
+  audio.disparar('ended');
+  await terminado;
+});
+
+test('diagnóstico: un play() rechazado informa nombre, mensaje, bytes y tipo del audio', async () => {
+  const audio = crearAudioFalso({ rechazos: [Object.assign(new Error('no se banca el formato'), { name: 'NotSupportedError' })] });
+  const { audioDeLaLlamada, diagnosticos } = armarConSesionYDiagnostico({ audio });
+  const { terminado } = audioDeLaLlamada.reproducir(new Blob(['12345'], { type: 'audio/wav' }));
+  await assert.rejects(terminado);
+  const falla = diagnosticos.find((datos) => datos.resultado === 'error');
+  assert.equal(falla.nombre, 'NotSupportedError');
+  assert.equal(falla.mensaje, 'no se banca el formato');
+  assert.equal(falla.bytes, 5);
+  assert.equal(falla.tipo, 'audio/wav');
+});
+
+test('diagnóstico: el evento "error" del <audio> informa el código de audio.error', async () => {
+  const { audioDeLaLlamada, audio, diagnosticos } = armarConSesionYDiagnostico();
+  audio.error = { code: 4 }; // MEDIA_ERR_SRC_NOT_SUPPORTED
+  const { terminado } = audioDeLaLlamada.reproducir(new Blob(['voz'], { type: 'audio/wav' }));
+  await new Promise((resolver) => setImmediate(resolver));
+  audio.disparar('error');
+  await assert.rejects(terminado);
+  assert.equal(diagnosticos.find((datos) => datos.resultado === 'error').codigoDeError, 4);
+});
+
+test('diagnóstico: una oración que suena bien también se informa (para el modo ?debug=1)', async () => {
+  const { audioDeLaLlamada, audio, diagnosticos } = armarConSesionYDiagnostico();
+  audio.duration = 1.5;
+  const { terminado } = audioDeLaLlamada.reproducir(new Blob(['voz'], { type: 'audio/wav' }));
+  await new Promise((resolver) => setImmediate(resolver));
+  audio.disparar('ended');
+  await terminado;
+  const bien = diagnosticos.find((datos) => datos.resultado === 'ok');
+  assert.equal(bien.duracion, 1.5);
+});
+
+test('diagnóstico: un silencio de desbloqueo rechazado también se informa', async () => {
+  const audio = crearAudioFalso({ rechazos: [Object.assign(new Error('bloqueado'), { name: 'NotAllowedError' })] });
+  const { audioDeLaLlamada, diagnosticos } = armarConSesionYDiagnostico({ audio });
+  audioDeLaLlamada.desbloquear();
+  await new Promise((resolver) => setImmediate(resolver));
+  assert.equal(diagnosticos[0].etapa, 'desbloqueo');
+  assert.equal(diagnosticos[0].nombre, 'NotAllowedError');
+});
+
+test('formatearDiagnosticoDeAudio: arma una línea legible con el motivo exacto, sin datos personales', () => {
+  const texto = formatearDiagnosticoDeAudio({
+    etapa: 'reproduccion', resultado: 'error', nombre: 'NotSupportedError', mensaje: 'formato', codigoDeError: 4,
+    bytes: 1234, tipo: 'audio/wav', duracion: null, sesion: 'playback',
+  });
+  assert.match(texto, /Audio reproduccion: error/);
+  assert.match(texto, /NotSupportedError/);
+  assert.match(texto, /code 4/);
+  assert.match(texto, /1234 bytes/);
+  assert.match(texto, /audio\/wav/);
+  assert.match(texto, /sesion playback/);
+});
+
+test('formatearDiagnosticoDeAudio: los datos que faltan se muestran como "-"', () => {
+  assert.match(formatearDiagnosticoDeAudio({ etapa: 'desbloqueo', resultado: 'ok' }), /- bytes .*tipo -/);
 });

@@ -7,6 +7,7 @@
 // Se usa ScriptProcessor (corre en cualquier navegador y es fácil de simular en los tests).
 
 export const FRECUENCIA_DEL_WAV = 16000;
+const MUESTRAS_MINIMAS_DE_UN_TURNO = 0.3 * FRECUENCIA_DEL_WAV; // mismo mínimo que valida el servidor
 
 const OPCIONES_POR_DEFECTO = {
   umbral: 0.02, // energía (RMS entre 0 y 1) a partir de la cual consideramos que hay voz
@@ -202,6 +203,8 @@ export function crearGrabadorDeTurnos({
   function entregarTurno() {
     const muestras = remuestrear(unirFrames(framesDelTurno), frecuenciaDelContexto, FRECUENCIA_DEL_WAV);
     descartarLoGrabado();
+    // Menos de 0,3 s no es una frase: el servidor lo rechazaría (400), así que ni se manda.
+    if (muestras.length < MUESTRAS_MINIMAS_DE_UN_TURNO) return;
     alTerminarTurno(new Blob([codificarWavMono16(muestras, FRECUENCIA_DEL_WAV)], { type: 'audio/wav' }));
   }
 

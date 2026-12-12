@@ -258,3 +258,19 @@ Implementado (detalle en `specs/contextoYFondosDeGaucho.md`, C1 a C3, T2 y F2). 
 ### Audio en iOS (12/12/2026)
 
 La voz de Gaucho no sonaba en iPhone. El desbloqueo existía pero era frágil (silencio de 10 ms) y un `play()` bloqueado se perdía en silencio. Ahora vive en `src/scripts/audioDeLaLlamada.js` (tests: `tests/audioDeLaLlamada.test.mjs`): silencio de 100 ms más `AudioContext.resume()` dentro del submit de "Unirse", un único `<audio>` con `playsinline`, y si `play()` da `NotAllowedError` se abre el chat con un botón "Activar sonido" que reintenta la oración dentro de ese toque. Sin probar en un iPhone real.
+
+#### Audio en iOS, segunda vuelta (12/12/2026)
+
+El primer arreglo no alcanzó (no se vio ni el aviso). Se atacan las causas probables restantes:
+
+1. **Formato del WAV.** `/tts` puede devolver WAV float de 32 bits o con el largo de datos en 0 / 0xFFFFFFFF (stream), que Safari/iOS no reproduce. `servicio.voz` pasa el audio por `normalizarWavParaNavegador` (`src/api/audioWav.js`): lo deja PCM de 16 bits con cabecera coherente (mismos canales y frecuencia); si ya está bien o no se puede interpretar, devuelve los mismos bytes. Tests: `tests/audioWav.test.mjs`.
+2. **Ruteo con el micrófono abierto.** Con `getUserMedia` activo iOS usa `play-and-record` y la voz sale baja por el auricular. Mientras suena Gaucho se pone `navigator.audioSession.type = 'playback'` (si existe) y al terminar se restaura. El micrófono ya se ignora mientras Gaucho habla (`grabador.pausar`).
+3. **`<audio>`.** Reutilizado, colgado (oculto) del body, `playsInline`, `preload='auto'`, `volume=1`, `muted=false`. El desbloqueo corre en el submit antes de cualquier `await` (`entrevista.js`, handler de `submit`).
+4. **Diagnóstico visible.** Todo intento de sonar informa `{etapa, resultado, nombre, mensaje, codigoDeError, bytes, tipo, duracion, sesion}` (`alDiagnosticar`). Los fallos se muestran en el chat como mensaje de sistema (máx. 3 por llamada); con `/videollamada/?debug=1` se muestran todos, también los que andan bien.
+
+## Diagnóstico del modo respaldo en producción
+
+- `ErrorDeGauchoApi.estadoHttp` guarda el status HTTP numérico de Sofi (null si no hubo respuesta: red, timeout o corte). Nunca cuerpo, URL ni clave.
+- `cerrarEnModoRespaldo` (servicioDeEntrevista.js) registra con `registrarAviso` una línea `[entrevista] Turno de voz en modo respaldo (motivo: X, status N)`; se ve en los logs de Vercel.
+- El grabador (grabadorDeTurnos.js) no entrega turnos de menos de 0,3 s de audio (el servidor los rechaza con 400).
+- Sofi responde 200 con un evento `error` (no un HTTP de falla) ante silencio puro o audio mal rotulado, y eso NO dispara el respaldo: el respaldo en producción viene de HTTP no 2xx, timeout o stream cortado sin `done`.
