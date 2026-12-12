@@ -1,4 +1,4 @@
-"""Muñeca chica de la matrioshka con encastre rústico: pasadores cuadrados gruesos y sueltos.
+"""Muñecas de la matrioshka con encastre rústico (pasadores cuadrados gruesos y sueltos) y la chica (la 4).
 
 Ver specs/matrioshkaOmnibot.md. Uso (desde la raíz del repo):  python tools/generarMunecaChicaRustica.py
 Reemplaza la lengüeta (0,4 mm) y las espigas (2 mm) que no aguantaron la impresión. Mismo tamaño que antes.
@@ -20,7 +20,6 @@ from tools import generarMatrioshkaOmnibot as matrioshka  # noqa: E402
 from tools import generarOmnibot5402 as omnibot           # noqa: E402
 
 SALIDA = RAIZ / "exports" / "matrioshkaOmnibot_chica"
-ALTURA_MM = 77.6                      # la cuarta muñeca del set de 4
 
 # --- Pasadores (mm) ------------------------------------------------------------------------------
 PASADOR_LADO_MM = 3.5                 # sección cuadrada: se imprime acostado, sin soportes
@@ -36,27 +35,60 @@ PROFUNDIDAD_EN_BRAZO_MM = 3.0
 # --- Engrosados que abrazan los pasadores --------------------------------------------------------
 TACO_LADO_MM = 6.2
 TACO_FONDO_MM = 5.8                   # cuánto avanza el taco desde el corte hacia cada mitad
-TACO_SALIENTE_MM = 5.0                # cuánto se mete hacia adentro desde la pared
-ALTURAS_DE_UNION_MM = (9.0, 51.0)     # un par en la base y otro arriba del torso
+MATERIAL_POR_DENTRO_MM = 0.6          # pared que queda entre el agujero y la cara interna del taco
 
 # --- Brazos --------------------------------------------------------------------------------------
-BRAZO_FACTOR_ESPESOR = 0.55           # fracción del espesor real que se conserva (antes 0,18: salía finito)
-RESPALDO_MM = 2.0                     # placa plana detrás de todo el brazo
-BRAZO_Y_DEL_PASADOR_MM = -4.5         # detrás del corte: el brazo cuelga solo de la espalda
+OJO_ATRAS_MM = 2.5                    # el relleno del ojo arranca esto por detrás del centro del cristal
+PARED_DEL_OJO_MM = 0.8                # margen alrededor del cristal que también se deja macizo
+BRAZO_FACTOR_ESPESOR = 0.8           # fracción del espesor real que se conserva (con 0,55 se rompían)
+RESPALDO_MM = 4.0                     # placa plana detrás de todo el brazo: es el grosor de las partes más finas
+
+
+@dataclass(frozen=True)
+class Medidas:
+    """Lo que cambia de una muñeca a otra; los pasadores y agujeros son iguales en todas."""
+    altura_mm: float
+    taco_saliente_mm: float           # cuánto se mete el taco hacia adentro desde la pared
+    alturas_de_union_mm: tuple        # un par de pasadores a cada una de estas alturas
+    brazo_y_del_pasador_mm: float     # negativo = detrás del corte: el brazo cuelga solo de la espalda
+    con_pendrive: bool = False
+    ojos_macizos: bool = False        # no vaciar los lentes: a este tamaño el vaciado los deja como casquetes sueltos
+
+
+def _sin_hueco_en_los_ojos(hueco: np.ndarray, grilla: matrioshka.Grilla, escala: float) -> np.ndarray:
+    """Copia del hueco sin los vóxeles del visor: cada lente queda maciza y soldada a la placa de la cabeza."""
+    eje_x, eje_z = np.meshgrid(*(grilla.origen[i] + np.arange(grilla.forma[i]) * grilla.paso for i in (0, 2)),
+                               indexing="ij")
+    y_del_hueco = grilla.origen[1] + np.arange(grilla.forma[1]) * grilla.paso
+    desde_y = omnibot.OJO_Y * escala - OJO_ATRAS_MM           # un poco por detrás de la cara de la placa
+    en_algun_ojo = np.zeros(hueco.shape[::2], dtype=bool)      # forma (x, z)
+    for lado in (-1.0, 1.0):
+        distancia = np.hypot(eje_x - lado * omnibot.OJO_X * escala, eje_z - omnibot.OJO_Z * escala)
+        en_algun_ojo |= distancia < omnibot.OJO_RADIO * escala + PARED_DEL_OJO_MM
+    sin_hueco = hueco.copy()
+    sin_hueco[en_algun_ojo[:, None, :] & (y_del_hueco >= desde_y)[None, :, None]] = False
+    return sin_hueco
+
+
+MEDIDAS_CHICA = Medidas(altura_mm=77.6,              # la cuarta muñeca del set de 4
+                        taco_saliente_mm=5.0,
+                        alturas_de_union_mm=(9.0, 51.0),
+                        brazo_y_del_pasador_mm=-4.5,
+                        con_pendrive=True)
 
 
 @dataclass
-class MunecaChica:
+class MunecaRustica:
     frente: trimesh.Trimesh
     espalda: trimesh.Trimesh
     brazos: list
     pasadores: list                   # 4 de unión + 2 de brazo
     centros_de_union: list            # centro de cada agujero entre mitades, sobre el plano de corte
     centros_de_brazo: list            # centro de cada agujero de brazo, sobre la cara donde apoya
-    pendrive: matrioshka.Bolsillo
+    pendrive: matrioshka.Bolsillo | None
 
 
-def caja_del_pendrive(muneca: MunecaChica) -> trimesh.Trimesh:
+def caja_del_pendrive(muneca: MunecaRustica) -> trimesh.Trimesh:
     return matrioshka._caja_del_pendrive(muneca.pendrive)
 
 
@@ -117,35 +149,42 @@ def _agujero(centro, largo_x: float = 0.0, largo_y: float = 0.0) -> trimesh.Trim
     return omnibot.caja(x - mx, x + mx, y - my, y + my, z - medio, z + medio)
 
 
-def construir_muneca_chica(paso: float = 0.4) -> MunecaChica:
+def construir_muneca_chica(paso: float = 0.4) -> MunecaRustica:
+    return construir_muneca_rustica(MEDIDAS_CHICA, paso)
+
+
+def construir_muneca_rustica(medidas: Medidas, paso: float = 0.4) -> MunecaRustica:
     completo_real, cuerpo_real, _ = matrioshka.construir_modelo_compacto()
-    escala = ALTURA_MM / completo_real.extents[2]
+    escala = medidas.altura_mm / completo_real.extents[2]
     cuerpo = matrioshka.escalar(cuerpo_real, escala)
 
     # 1. Vaciado, igual que en el set: pared constante
     grilla = matrioshka.Grilla.alrededor_de(cuerpo, paso)
     profundidad = matrioshka.profundidad_bajo_la_superficie(grilla.voxelizar(cuerpo), paso)
     hueco = matrioshka.mascara_del_hueco(profundidad)
+    if medidas.ojos_macizos:
+        hueco = _sin_hueco_en_los_ojos(hueco, grilla, escala)
     cascara = omnibot.restar(cuerpo, matrioshka.malla_del_hueco(profundidad, hueco, grilla))
-    pendrive = matrioshka.buscar_bolsillo_del_pendrive(hueco, grilla)
+    pendrive = matrioshka.buscar_bolsillo_del_pendrive(hueco, grilla) if medidas.con_pendrive else None
 
     # 2. Tacos para los pasadores de unión (recortados con la silueta: nunca asoman por fuera)
     tacos, agujeros, centros_de_union = [], [], []
     medio = TACO_LADO_MM / 2
-    for z in ALTURAS_DE_UNION_MM:
+    for z in medidas.alturas_de_union_mm:
         for lado in (-1.0, 1.0):
             pared = _x_de_la_pared_interior(cascara, z, lado)
-            bloque = omnibot.caja(*sorted((lado * (pared - TACO_SALIENTE_MM), lado * (pared + 3.0))),
+            bloque = omnibot.caja(*sorted((lado * (pared - medidas.taco_saliente_mm), lado * (pared + 3.0))),
                                   -TACO_FONDO_MM, TACO_FONDO_MM, z - medio, z + medio)
             tacos.append(omnibot.interseccion(bloque, cuerpo))
-            centro = (lado * (pared - TACO_SALIENTE_MM / 2), 0.0, z)
+            x_del_agujero = pared - medidas.taco_saliente_mm + MATERIAL_POR_DENTRO_MM + AGUJERO_LADO_MM / 2
+            centro = (lado * x_del_agujero, 0.0, z)
             centros_de_union.append(centro)
             agujeros.append(_agujero(centro, largo_y=PROFUNDIDAD_DE_UNION_MM))
 
     # 3. Asiento plano para cada brazo, con su agujero (solo en la espalda)
     x_apoyo = omnibot.TORSO_RADIO * escala
     z_brazo = ((omnibot.PLACA_Z0 + omnibot.PLACA_Z1) / 2 - omnibot.ELEVACION) * escala
-    y_brazo = BRAZO_Y_DEL_PASADOR_MM
+    y_brazo = medidas.brazo_y_del_pasador_mm
     brazos, centros_de_brazo = [], []
     for brazo_real in brazos_reales_sin_comprimir():
         lado = 1.0 if brazo_real.bounds[1][0] > 0 else -1.0
@@ -164,7 +203,7 @@ def construir_muneca_chica(paso: float = 0.4) -> MunecaChica:
     espalda = _sin_trocitos_sueltos(omnibot.interseccion(cascara, omnibot.caja(-500, 500, -500, 0, -1, 500)))
     pasadores = ([pasador(PASADOR_LADO_MM, LARGO_DE_UNION_MM) for _ in range(4)]
                  + [pasador(PASADOR_LADO_MM, LARGO_DE_BRAZO_MM) for _ in range(2)])
-    return MunecaChica(frente, espalda, brazos, pasadores, centros_de_union, centros_de_brazo, pendrive)
+    return MunecaRustica(frente, espalda, brazos, pasadores, centros_de_union, centros_de_brazo, pendrive)
 
 
 def brazos_reales_sin_comprimir() -> list[trimesh.Trimesh]:
@@ -192,8 +231,12 @@ def _prueba_de_encastre() -> trimesh.Trimesh:
 
 
 def exportar(carpeta: Path = SALIDA, paso: float = 0.4) -> None:
+    exportar_muneca(construir_muneca_chica(paso), carpeta)
+
+
+def exportar_muneca(muneca: MunecaRustica, carpeta: Path) -> None:
+    """STL de las piezas, los pasadores, la prueba de encastre y una vista."""
     carpeta.mkdir(parents=True, exist_ok=True)
-    muneca = construir_muneca_chica(paso)
     piezas = {"muneca_frente": muneca.frente, "muneca_espalda": muneca.espalda,
               "brazo1": muneca.brazos[0], "brazo2": muneca.brazos[1],
               "pasadores": _tira_de_pasadores(PASADOR_LADO_MM),

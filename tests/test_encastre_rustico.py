@@ -6,6 +6,21 @@ import numpy as np
 from tools import generarMunecaChicaRustica as chica
 
 
+def grosor_de_las_partes_finas(brazo) -> float:
+    """Grosor (en x) por debajo del cual queda solo el 2 % de la superficie del brazo vista de costado."""
+    (_, y0, z0), (_, y1, z1) = brazo.bounds
+    y, z = np.meshgrid(np.arange(y0 + 0.37, y1, 0.8), np.arange(z0 + 0.41, z1, 0.8))
+    origenes = np.c_[np.full(y.size, -300.0), y.ravel(), z.ravel()]
+    toques, rayo, _ = brazo.ray.intersects_location(origenes, np.tile([1.0, 0.0, 0.0], (y.size, 1)))
+    grosores = []
+    for i in np.unique(rayo):
+        x = np.sort(toques[rayo == i, 0])
+        x = x[np.r_[True, np.diff(x) > 1e-4]]                # un rayo por una arista toca dos veces
+        if len(x) % 2 == 0:
+            grosores.append((x[1::2] - x[::2]).sum())
+    return float(np.percentile(grosores, 2))
+
+
 class EncastreRusticoTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -42,7 +57,7 @@ class EncastreRusticoTest(unittest.TestCase):
 
     def test_los_brazos_son_gruesos_y_apoyan_plano(self):
         for brazo in self.muneca.brazos:
-            self.assertGreaterEqual(brazo.extents[0], 3.5)
+            self.assertGreaterEqual(grosor_de_las_partes_finas(brazo), 3.9)   # reforzados, igual que la 3
             cara = np.abs(brazo.vertices[:, 0]).min()
             apoyados = brazo.vertices[np.abs(np.abs(brazo.vertices[:, 0]) - cara) < 0.01]
             self.assertGreater(np.ptp(apoyados[:, 2]), 0.8 * brazo.extents[2])   # la cara plana abarca el brazo
