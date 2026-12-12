@@ -1,0 +1,9 @@
+---
+// Rol con el que se contrata a Gaucho: los de siempre o uno escrito a mano. Lo muestra/esconde formularioDeAgenda.js
+import { ROLES_DE_CONTRATACION, OPCION_DE_OTRO_ROL } from '../data/rolesDeContratacion.js';
+---
+<label>Rol<select name="rol">
+  {ROLES_DE_CONTRATACION.map((rol) => <option>{rol}</option>)}
+  <option value={OPCION_DE_OTRO_ROL}>Otro rol…</option>
+</select></label>
+<label data-campo-otro-rol hidden>¿Qué rol?<input name="otroRol" maxlength="120" autocomplete="off"></label>

@@ -23,7 +23,7 @@ Fecha: 01/12/2026. Pedido de Mavi: que la sección "Entrevista" sea una videolla
 7. **A7.** Si el navegador no puede grabar (sin `getUserMedia`) o el usuario niega el micrófono, la llamada sigue funcionando solo por texto y se avisa con un mensaje claro. Si la voz real de Gaucho no está disponible usa `speechSynthesis`; si tampoco hay, Gaucho responde solo por texto.
 8. **A8.** `modoRespaldo`: cuando la API responde `modoRespaldo: true`, Gaucho dice una excusa del personaje (se cortó la señal en el campo, escribime por mail) y se muestran los canales de contacto de `src/data/contacto.js`. La web no se rompe y la llamada puede terminar con normalidad.
 9. **A9.** `terminada`: pantalla de cierre con agradecimiento, la oferta que entendió Gaucho (si hay) y el botón "Volver a llamar" (que vuelve al lobby). La llamada termina por colgar, por llegar a los 5 minutos o por modo respaldo.
-10. **A10.** Mobile first: el CSS base es el del celu, el panel de mensajes se abre como cajón y solo hay `@media (min-width)`. El diseño respeta la paleta `--gaucho-*` y el estilo de EVASION (`specs/webGaucho.md`).
+10. **A10.** Mobile first: el CSS base es el del celu, el panel de mensajes se abre como cajón y solo hay `@media (min-width)`. El diseño respeta la paleta `--gaucho-*` y el estilo de la web (`specs/webGaucho.md`).
 11. **A11.** Accesibilidad: los botones tienen nombre accesible, la transcripción es una región `aria-live="polite"`, y todo lo que Gaucho dice por voz también aparece escrito.
 
 ### B. Datos (Postgres en Neon)

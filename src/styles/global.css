@@ -1,9 +1,7 @@
 /* ============================================================
-   Web de Gaucho con el estilo de EVASION (https://v0-evasion-website.vercel.app/).
-   Copia la estructura y las mecánicas de scroll del template de EVASION (01/12/2026) con los colores
-   de la paleta de Gaucho (docs/designKits/paletas.md). Mobile first: solo @media (min-width).
-   El diseño anterior (108 Supply) quedó archivado en docs/designKits/archivo/web108Supply/.
-   Specs: specs/webGaucho.md y specs/estiloEvasionPropuestas.md
+   Web de Gaucho.
+   Colores de la paleta de Gaucho (docs/designKits/paletas.md). Mobile first: solo @media (min-width).
+   Specs: specs/webGaucho.md
    ============================================================ */
 
 :root {
@@ -20,7 +18,7 @@
   --gaucho-naranja-sunset: #F28409;
   --gaucho-marron-sombrero: #523823;
 
-  /* Roles de color (los de EVASION: background, foreground, muted, secondary, border) hechos con la paleta */
+  /* Roles de color (fondo, texto, tenue, superficie y borde) hechos con la paleta */
   --fondo: var(--gaucho-crema-tomy);
   --texto: var(--gaucho-taller);
   --tenue: var(--gaucho-marron-sombrero);
@@ -162,7 +160,7 @@ a.boton[aria-disabled="true"], a.boton[aria-disabled="true"]:hover { opacity: 0.
 .nav-menu .boton-lleno { justify-content: center; margin-top: 8px; font-size: 14px; }
 
 /* ---------- Escenario que se expande (el hero y la sección oscura de la comunidad) ----------
-   Estructura de EVASION: un escenario sticky de 100 % de alto y 200 % de recorrido. La lógica está en src/scripts/escenarios.js. */
+   Un escenario sticky de 100 % de alto y 200 % de recorrido. La lógica está en src/scripts/escenarios.js. */
 .expande { position: relative; }
 .expande--oscuro { background: var(--oscuro); color: var(--texto-oscuro); }
 .expande-escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; }
@@ -317,7 +315,7 @@ a.boton[aria-disabled="true"], a.boton[aria-disabled="true"]:hover { opacity: 0.
 .tuit-respuesta { padding-top: 16px; font-size: 20px; line-height: 1.5; }
 .tuit-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--borde); font-size: 14px; color: var(--tenue); }
 
-/* ---------- Datos en fila y entrevista (en EVASION: las specs y el video ancho) ---------- */
+/* ---------- Datos en fila y entrevista ---------- */
 .datos { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--borde); }
 .dato { padding: 32px; text-align: center; border-right: 1px solid var(--borde); border-bottom: 1px solid var(--borde); }
 .dato:nth-child(2n) { border-right: 0; }
@@ -364,7 +362,7 @@ a.boton[aria-disabled="true"], a.boton[aria-disabled="true"]:hover { opacity: 0.
 .pantalla.compartida img { object-fit: contain; background: var(--gaucho-crema-tomy); }
 .pantalla[hidden] { display: none; }
 
-/* ---------- Contactame: frase grande y foto que se desvanece contra el fondo (en EVASION: el "About") ---------- */
+/* ---------- Contactame: frase grande y foto que se desvanece contra el fondo ---------- */
 .contacto-frase { padding: 96px 24px; }
 .contacto-frase p { max-width: 1024px; margin-inline: auto; font-size: 24px; line-height: 1.625; }
 .contacto-frase h2 { max-width: 1024px; margin: 0 auto 24px; font-size: 30px; font-weight: 500; letter-spacing: -0.025em; }
@@ -387,7 +385,7 @@ a.boton[aria-disabled="true"], a.boton[aria-disabled="true"]:hover { opacity: 0.
 .pie-final nav { display: flex; align-items: center; gap: 16px; }
 .pie-final nav a { display: inline-flex; align-items: center; min-height: 44px; }
 
-/* ---------- Desde 760 px (md de EVASION) ---------- */
+/* ---------- Desde 760 px ---------- */
 @media (min-width: 760px) {
   .nav-links, .nav-cta { display: flex; }
   .nav-menu-boton { display: none; }
@@ -425,7 +423,7 @@ a.boton[aria-disabled="true"], a.boton[aria-disabled="true"]:hover { opacity: 0.
   .pie-final { flex-direction: row; padding-inline: 48px; }
 }
 
-/* ---------- Desde 1024 px (lg de EVASION) ---------- */
+/* ---------- Desde 1024 px ---------- */
 @media (min-width: 1024px) {
   .tagline { padding: 224px 80px 176px; }
   .tagline p { font-size: 40px; line-height: 1.375; }
@@ -561,4 +559,23 @@ body.modo-omnibot .nav-cta { background: var(--gaucho-rojo-ojos); color: var(--g
   .galeria-escenario { position: relative; height: auto; padding-block: 64px; }
   .galeria-fila { overflow-x: auto; scroll-snap-type: x mandatory; touch-action: auto; }
   .galeria-item { scroll-snap-align: center; }
+}
+
+/* ---------- Festejo: contrataron a Gaucho en la llamada (specs/felicidadDeContratacion.md) ---------- */
+.festejo[hidden] { display: none; }
+.festejo-papelitos { position: fixed; z-index: 60; inset: 0; overflow: hidden; pointer-events: none; }
+.festejo-papelitos span { position: absolute; top: -16px; width: 9px; height: 15px; border-radius: 2px; }
+.festejo-cartel { position: fixed; z-index: 61; left: 16px; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; max-width: 640px; margin-inline: auto; padding: 16px 24px; border-radius: var(--radio); background: var(--gaucho-taller); color: var(--gaucho-crema-tomy); box-shadow: 0 20px 48px color-mix(in srgb, var(--gaucho-taller) 40%, transparent); }
+.festejo-cartel p { flex: 1 1 240px; }
+.festejo-cartel strong { display: block; font-size: 20px; }
+.festejo-cartel button { min-height: 44px; padding: 0 20px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.festejo-gaucho svg { display: block; width: 56px; height: 56px; }
+@keyframes cae-un-papelito { to { transform: translate3d(30px, 105vh, 0) rotate(720deg); } }
+@keyframes salto-de-alegria { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14px) rotate(-8deg); } 60% { transform: translateY(0) rotate(6deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .festejo-papelitos span { animation: cae-un-papelito linear infinite; }
+  .festejo-gaucho svg { animation: salto-de-alegria 0.9s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festejo-papelitos { display: none; }
 }

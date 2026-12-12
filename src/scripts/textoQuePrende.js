@@ -1,4 +1,4 @@
-// Texto que se prende palabra por palabra mientras se scrollea (el "ScrollRevealText" de EVASION).
+// Texto que se prende palabra por palabra mientras se scrollea.
 // El progreso va de 0 a 1 mientras el párrafo sube del 90 % al 10 % de la altura de la pantalla;
 // una palabra se prende cuando el progreso supera su posición dentro del texto.
 import { limitar, alScrollear, pidioMovimientoReducido } from './utilidades.js';

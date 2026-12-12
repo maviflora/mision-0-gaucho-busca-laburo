@@ -1,4 +1,4 @@
-// Nav en píldora (el "Header" de EVASION): transparente con letras claras sobre la foto del hero y sólida
+// Nav en píldora: transparente con letras claras sobre la foto del hero y sólida
 // después de 50 px de scroll. En celu, el botón de menú abre y cierra un desplegable con los links.
 import { alScrollear } from './utilidades.js';
 

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 // PAUSADAS el 01/12/2026 (pedido de Mavi): la web volvió a mostrar imágenes y por ahora no usa el mazo de figuritas.
-// El mazo (src/data/figuritas.js, public/figuritas/, el componente y el CSS archivados en docs/designKits/archivo/web108Supply/)
+// El mazo (src/data/figuritas.js, public/figuritas/, el componente y el CSS archivados en docs/designKits/archivo/webAnterior/)
 // se conserva para usarlo después: al reponerlo, quitar el `skip` de abajo.
 const MOTIVO_DE_LA_PAUSA = 'figuritas pausadas el 01/12/2026: la web usa imágenes (ver specs/figuritasComunidad.md)';
 const test = (nombre, funcion) => testDeNode(nombre, { skip: MOTIVO_DE_LA_PAUSA }, funcion);

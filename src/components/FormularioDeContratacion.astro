@@ -4,15 +4,15 @@
 // Reserva el día en la agenda de Gaucho (base Postgres). La lógica está en src/scripts/contratacion.js.
 // Specs: specs/agendaDeGaucho.md, specs/videollamadaPantallaCompleta.md y specs/cierreYLimitesDeLlamada.md
 import CamposDeReserva from './CamposDeReserva.astro';
-import { ROLES_DE_CONTRATACION } from '../data/rolesDeContratacion.js';
+import CampoDeRol from './CampoDeRol.astro';
 ---
 <form class="contratar tarjeta-sala" id="formulario-contratacion">
   <h3>Contratame para esto</h3>
   <label>Empresa<input name="empresa" required autocomplete="organization"></label>
-  <label>Rol<select name="rol">{ROLES_DE_CONTRATACION.map((rol) => <option>{rol}</option>)}</select></label>
+  <CampoDeRol />
   <CamposDeReserva tipo="contratacion" />
   <button class="boton boton-lleno" type="submit">Contratame</button>
-  <p class="estado" id="estado-contratacion" data-estado role="status">Elegí el día y queda anotado en mi agenda.</p>
+  <p class="estado" id="estado-contratacion" data-estado role="status">Escribí la fecha y queda anotado en mi agenda.</p>
 </form>
 
 <script>

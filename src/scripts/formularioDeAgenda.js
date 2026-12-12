@@ -2,6 +2,7 @@
 // formulario del fin de la llamada. Los campos salen de src/components/CamposDeReserva.astro.
 import { textoDeConfirmacion } from './clienteDeAgenda.js';
 import { conectarSelectorDeTurnos } from './selectorDeTurnos.js';
+import { OPCION_DE_OTRO_ROL } from '../data/rolesDeContratacion.js';
 
 export const MENSAJE_DE_AGENDA_LLENA = 'No me queda nada libre en los próximos 30 días. Probá más adelante.';
 
@@ -15,6 +16,15 @@ export function conectarFormularioDeAgenda(formulario, { tipo, cliente, alReserv
   const botonEnviar = buscar('button[type="submit"]');
   const textoDeEstado = buscar('[data-estado]');
   const leerCampo = (nombre) => buscar(`[name="${nombre}"]`)?.value.trim() ?? '';
+
+  // "Otro rol…" muestra el campo para escribirlo
+  const selectorDeRol = buscar('[name="rol"]');
+  selectorDeRol?.addEventListener?.('change', () => {
+    const esOtro = selectorDeRol.value === OPCION_DE_OTRO_ROL;
+    buscar('[data-campo-otro-rol]').hidden = !esOtro;
+    buscar('[name="otroRol"]').required = esOtro;
+  });
+  const leerRol = () => (leerCampo('rol') === OPCION_DE_OTRO_ROL ? leerCampo('otroRol') : leerCampo('rol'));
 
   let enviando = false;
   const selector = conectarSelectorDeTurnos(formulario, { tipo, alElegir: revisarBoton });
@@ -54,7 +64,7 @@ export function conectarFormularioDeAgenda(formulario, { tipo, cliente, alReserv
       nombre: leerCampo('nombre'),
       email: leerCampo('email'),
       empresa: leerCampo('empresa'),
-      ...(tipo === 'contratacion' && { rol: leerCampo('rol') }),
+      ...(tipo === 'contratacion' && { rol: leerRol() }),
       consentimiento: Boolean(buscar('[name="consentimiento"]')?.checked),
       sitioWeb: leerCampo('sitioWeb'),
     };

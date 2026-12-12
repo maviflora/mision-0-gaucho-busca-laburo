@@ -6,7 +6,8 @@ export const TIPOS_DE_RESERVA = ['reunion', 'contratacion'];
 export const HORA_DE_ENTRADA = 10;
 export const HORA_DE_SALIDA = 18;
 export const DURACION_DE_REUNION_EN_MINUTOS = 15;
-export const DIAS_QUE_SE_OFRECEN = 30; // contando hoy
+export const DIAS_QUE_SE_OFRECEN = 30; // reuniones, contando hoy
+export const DIAS_PARA_CONTRATAR = 365; // la fecha de una contratación se escribe a mano
 export const MAXIMO_DE_RESERVAS_FUTURAS = 2; // por email
 
 const ZONA_DE_ARGENTINA = 'America/Argentina/Buenos_Aires';
@@ -33,7 +34,8 @@ export function turnosPosibles(tipo, ahoraEnMs) {
   if (!TIPOS_DE_RESERVA.includes(tipo)) return [];
   const hoyEnArgentina = new Date(ahoraEnMs - HORAS_DETRAS_DE_UTC * HORA_EN_MS);
   const turnos = [];
-  for (let diasDesdeHoy = 0; diasDesdeHoy < DIAS_QUE_SE_OFRECEN; diasDesdeHoy += 1) {
+  const diasOfrecidos = tipo === 'contratacion' ? DIAS_PARA_CONTRATAR : DIAS_QUE_SE_OFRECEN;
+  for (let diasDesdeHoy = 0; diasDesdeHoy < diasOfrecidos; diasDesdeHoy += 1) {
     const medianocheUtc = Date.UTC(
       hoyEnArgentina.getUTCFullYear(), hoyEnArgentina.getUTCMonth(), hoyEnArgentina.getUTCDate() + diasDesdeHoy,
     );
@@ -57,11 +59,12 @@ export function turnosLibres(tipo, ahoraEnMs, reservas) {
 }
 
 const formatoDeDia = new Intl.DateTimeFormat('es-AR', { timeZone: ZONA_DE_ARGENTINA, weekday: 'long', day: 'numeric', month: 'long' });
+const formatoDeDiaConAnio = new Intl.DateTimeFormat('es-AR', { timeZone: ZONA_DE_ARGENTINA, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const formatoDeHora = new Intl.DateTimeFormat('es-AR', { timeZone: ZONA_DE_ARGENTINA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-/** "viernes, 11 de diciembre a las 10:00" para una reunión; solo el día para una contratación. */
+/** "viernes, 11 de diciembre a las 10:00" para una reunión; para una contratación, el día con el año. */
 export function textoDelTurno(tipo, inicio) {
   const fecha = new Date(inicio);
   const dia = formatoDeDia.format(fecha);
-  return tipo === 'reunion' ? `${dia} a las ${formatoDeHora.format(fecha)}` : dia;
+  return tipo === 'reunion' ? `${dia} a las ${formatoDeHora.format(fecha)}` : formatoDeDiaConAnio.format(fecha);
 }

@@ -561,6 +561,7 @@ function crearFormularioFalso(valores) {
   ]));
   for (const marca of ['[data-dias]', '[data-horarios]', '[data-campo-horarios]', '[data-elegido]', '[data-estado]']) campos[marca] = crearElementoDeDom();
   campos['button[type="submit"]'] = { disabled: true };
+  campos['[data-fecha]'] = { value: '' };
   const oyentes = {};
   return {
     campos,
@@ -620,8 +621,8 @@ test('reunión: al elegir el día aparecen los horarios, y recién con horario s
 
 test('contratación: se elige solo el día, reserva, confirma y queda deshabilitado hasta elegir otro', async () => {
   const { formulario, registro } = await armarFormulario({ tipo: 'contratacion', libres: [turnoDePrueba] });
-  elegir(formulario, 'inicio', turnoDePrueba.inicio);
-  assert.equal(resumenDe(formulario), 'Elegiste: viernes, 11 de diciembre');
+  elegir(formulario, 'fecha', '11/12/2026');
+  assert.equal(resumenDe(formulario), 'Elegiste: viernes, 11 de diciembre de 2026');
   await enviarFormulario(formulario);
   assert.deepEqual(registro.pedidos[0], {
     tipo: 'contratacion', inicio: turnoDePrueba.inicio, nombre: 'Ana', email: 'ana@empresa.com', empresa: 'Empresa SA',
@@ -632,6 +633,31 @@ test('contratación: se elige solo el día, reserva, confirma y queda deshabilit
   assert.equal(botonDe(formulario).disabled, true);
   await enviarFormulario(formulario);
   assert.equal(registro.pedidos.length, 1);
+});
+
+test('contratación: la fecha se escribe a mano y un día que no está libre no se puede reservar', async () => {
+  const { formulario, registro } = await armarFormulario({ tipo: 'contratacion', libres: [turnoDePrueba] });
+  elegir(formulario, 'fecha', '12/12/2026'); // sábado
+  assert.match(resumenDe(formulario), /no lo tengo libre/);
+  assert.equal(botonDe(formulario).disabled, true);
+  await enviarFormulario(formulario);
+  assert.equal(registro.pedidos.length, 0);
+});
+
+test('contratación: se puede escribir un rol que no está en la lista', async () => {
+  const { formulario, registro } = await armarFormulario({ tipo: 'contratacion', libres: [turnoDePrueba] });
+  formulario.campos['[name="rol"]'].value = 'otro';
+  formulario.campos['[name="otroRol"]'] = { value: ' Cebador de mates ' };
+  elegir(formulario, 'fecha', '11/12/2026');
+  await enviarFormulario(formulario);
+  assert.equal(registro.pedidos[0].rol, 'Cebador de mates');
+});
+
+test('para contratar se puede anotar una fecha de acá a un año; las reuniones siguen a 30 días', () => {
+  const ultimo = (tipo) => Date.parse(turnosPosibles(tipo, AHORA).at(-1).inicio) - AHORA;
+  const unDia = 24 * 60 * 60 * 1000;
+  assert.ok(ultimo('contratacion') > 360 * unDia);
+  assert.ok(ultimo('reunion') < 31 * unDia);
 });
 
 test('al recargar los turnos se conserva la elección si sigue libre, y se suelta si ya no está', async () => {

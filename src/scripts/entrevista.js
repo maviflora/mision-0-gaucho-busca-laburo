@@ -14,6 +14,7 @@ import {
 import { crearGauchoBrain } from './gauchoBrain.js';
 import { armarSaludoParaElFondo, resolverIdDelFondo } from './saludoDelFondo.js';
 import { pideCortar } from './cierreDeLlamada.js';
+import { huboCierreDeContratacion, recordarFelicidad } from './felicidadDeContratacion.js';
 import { crearVoz } from './voz.js';
 import { crearGrabadorDeTurnos } from './grabadorDeTurnos.js';
 import { crearAudioDeLaLlamada } from './audioDeLaLlamada.js';
@@ -31,6 +32,7 @@ const TEXTOS_DE_CIERRE = {
   tiempo: { titulo: 'Se me acabó la batería', texto: 'Pasaron los 5 minutos. Gracias por la charla, la transcripción quedó guardada.' },
   gauchoCorto: { titulo: 'Gaucho cortó la llamada', texto: 'La transcripción quedó guardada.' },
 };
+const CIERRE_FELIZ = { titulo: '¡Me contrataste!', texto: 'Estoy feliz, con los ojos a full. Abajo podés anotar el día que arranco.' };
 const NOMBRES_DE_AUTOR = { visitante: 'Vos', gaucho: 'Gaucho' };
 
 /**
@@ -217,7 +219,9 @@ export function montarVideollamada({
     elementos.botonEnviar.disabled = !puedeEscribir || !elementos.campoMensaje.value.trim();
 
     if (estado.fase === 'terminada') {
-      const cierre = TEXTOS_DE_CIERRE[estado.motivoDeCierre] ?? TEXTOS_DE_CIERRE.colgo;
+      const cierre = huboCierreDeContratacion(estado.mensajes)
+        ? CIERRE_FELIZ
+        : TEXTOS_DE_CIERRE[estado.motivoDeCierre] ?? TEXTOS_DE_CIERRE.colgo;
       elementos.tituloDeCierre.textContent = cierre.titulo;
       elementos.textoDeCierre.textContent = cierre.texto;
     }
@@ -416,6 +420,10 @@ export function montarVideollamada({
     grabador.detener().catch(() => {});
     finalizacionPendiente = brain.finalizar().catch(() => {});
     olvidarComoSeHablabaEnLaLlamada();
+    // Si lo contrataron, la portada festeja (specs/felicidadDeContratacion.md)
+    if (huboCierreDeContratacion(estado.mensajes)) {
+      recordarFelicidad({ empresa: String(new FormData(elementos.formularioLobby).get('empresa') ?? '').trim() });
+    }
     integracion.alTerminarLaLlamada?.(); // apaga cámara y micrófono y sale de pantalla completa
   }
 

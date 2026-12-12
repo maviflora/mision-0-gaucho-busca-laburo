@@ -65,7 +65,7 @@ for (const { archivo, pidePorRegla, descripcion } of PROPUESTAS) {
     assert.deepEqual(externos.filter((etiqueta) => !/fonts\.(googleapis|gstatic)\.com/.test(etiqueta)), []);
     const hexUsados = [...new Set((html.match(/#[0-9a-fA-F]{6}\b/g) ?? []).map((hex) => hex.toUpperCase()))];
     assert.deepEqual(hexUsados.filter((hex) => !HEX_DE_LA_PALETA.includes(hex)), [], 'colores que no están en paletas.md');
-    assert.doesNotMatch(html, /--gaucho-lima/, 'la lima es de 108 Supply');
+    assert.doesNotMatch(html, /--gaucho-lima/, 'la lima no es de la paleta');
     assert.doesNotMatch(html, /shrek|dreamworks/i, 'no se copian marcas de Shrek ni DreamWorks');
   });
 

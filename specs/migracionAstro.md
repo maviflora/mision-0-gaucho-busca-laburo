@@ -10,7 +10,7 @@ La web es contenido y presentación (hero, tarjetas, cinta, fichas). Astro permi
 
 - **No cambió con la migración (28/11/2026)**: el contenido, los textos, la voz de Gaucho, los links, el diseño ni el comportamiento. `specs/webGaucho.md` sigue siendo la fuente de verdad del diseño y el contenido.
 - **Cambia**: dónde vive el código y cómo se arma.
-- **Actualización del 01/12/2026**: el diseño pasó al estilo de EVASION (ver `specs/webGaucho.md`). La estructura de Astro (carpetas, datos, build, despliegue) no cambió; cambiaron los componentes, los scripts y el CSS que se listan abajo. El diseño anterior (108 Supply) quedó archivado en `docs/designKits/archivo/web108Supply/`.
+- **Actualización del 01/12/2026**: cambió el diseño (ver `specs/webGaucho.md`). La estructura de Astro (carpetas, datos, build, despliegue) no cambió; cambiaron los componentes, los scripts y el CSS que se listan abajo. El diseño anterior quedó archivado en `docs/designKits/archivo/webAnterior/`.
 
 ## Estructura nueva (raíz del repo)
 
@@ -49,7 +49,7 @@ Un componente por sección en `src/components/`, armados en este orden por `src/
 | `Contacto` | "Contactame" con X y LinkedIn y una foto que se desvanece |
 | `Pie` | Footer de 4 columnas |
 
-`EnlaceExterno` es el único componente que no es una sección: lo usan los links externos. **`VistoEn` y `AvisoFlotante` quedaron archivados** en `docs/designKits/archivo/web108Supply/` (junto con el CSS y el `index.astro` anteriores); `src/data/vistoEn.js` sigue en `src/data/`.
+`EnlaceExterno` es el único componente que no es una sección: lo usan los links externos. **`VistoEn` y `AvisoFlotante` quedaron archivados** en `docs/designKits/archivo/webAnterior/` (junto con el CSS y el `index.astro` anteriores); `src/data/vistoEn.js` sigue en `src/data/`.
 
 Scripts de `src/scripts/`: `utilidades.js` (funciones compartidas), `escenarios.js` (hero y sección oscura), `tarjetasLaterales.js`, `textoQuePrende.js`, `galeriaHorizontal.js`, `navegacion.js`, `entrevista.js`, `contratacion.js` y `figuritas.js` (**sin usar**: las figuritas están pausadas, ver `specs/figuritasComunidad.md`). `src/data/fotosDelEscenario.js` tiene las fotos del hero y de la sección oscura.
 
@@ -57,7 +57,7 @@ Scripts de `src/scripts/`: `utilidades.js` (funciones compartidas), `escenarios.
 
 1. Existe un proyecto Astro en la raíz (`package.json` con `astro`, `astro.config.mjs`, `src/pages/index.astro`) y **no** existe la carpeta `webGaucho/`.
 2. La página tiene un componente por sección en `src/components/` (los de la tabla de arriba) y los datos repetidos (laburos, línea de tiempo, piezas, taller, links del pie, contacto, fotos de los escenarios) salen de `src/data/`, no de HTML copiado.
-3. `npm run build` genera `dist/index.html`; los tests de `tests/webGaucho.test.mjs` leen `dist/index.html` (HTML), `src/styles/global.css` (CSS) y `src/scripts/` (lógica de scroll). Con la migración tenía el mismo contenido que `webGaucho/index.html`; desde el 01/12/2026 los tests son los del diseño EVASION.
+3. `npm run build` genera `dist/index.html`; los tests de `tests/webGaucho.test.mjs` leen `dist/index.html` (HTML), `src/styles/global.css` (CSS) y `src/scripts/` (lógica de scroll). Con la migración tenía el mismo contenido que `webGaucho/index.html`; desde el 01/12/2026 los tests son los del diseño actual.
 4. `astro.config.mjs` usa `compressHTML: false` y `vite.build.cssMinify: false`: el HTML y el CSS construidos quedan legibles y los tests pueden inspeccionarlos.
 5. Se elimina `vercel.json` (solo servía para redirigir `/` a `/webGaucho/`): la página sale en `/` y Vercel detecta Astro solo. Si vuelve a existir, no puede redirigir `/`.
 6. `.vercelignore` sigue dejando afuera docs, specs, tests, tools, videos y capturas, **pero no** ignora nada de lo que necesita el build (`src/`, `public/`, `scripts/`, `package.json`, `astro.config.mjs`, `assets/Gaucho/fotitos`, `assets/Gaucho/cvFalso/gaucho_bikini_cv_falso.png`).
@@ -83,7 +83,7 @@ npm test           # construye y corre todos los tests
 
 - `npm test` (corre `astro build` y después `node --test tests/*.test.mjs`).
 - Tests nuevos: `tests/migracionAstro.test.mjs` (estructura, config y assets; la lista de componentes esperados es la de la tabla de arriba).
-- Tests adaptados: `tests/webGaucho.test.mjs` (reescrito el 01/12/2026 para el diseño EVASION) y `tests/despliegueVercel.test.mjs`.
+- Tests adaptados: `tests/webGaucho.test.mjs` (reescrito el 01/12/2026 para el diseño actual) y `tests/despliegueVercel.test.mjs`.
 
 ## Fuera de alcance (a propósito)
 

@@ -1,4 +1,4 @@
-// Dos tarjetas que entran desde los costados sobre una palabra gigante (la sección "Meet Alpine & Forest" de EVASION).
+// Dos tarjetas que entran desde los costados sobre una palabra gigante.
 // La pista mide 200 % de alto y el escenario es sticky: el progreso va de 0 a 1 en el 100 % de scroll sobrante.
 // Una tarjeta viene de -100 % (izquierda) y la otra de +100 % (derecha) hasta quedar en su lugar; la palabra se desvanece.
 import { limitar, alScrollear, pidioMovimientoReducido } from './utilidades.js';

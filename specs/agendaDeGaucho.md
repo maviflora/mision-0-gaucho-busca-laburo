@@ -66,3 +66,7 @@ Que se entienda de un vistazo (celu primero) que ahí se hace una videollamada c
 
 ## Si falla la base
 "Llamar ahora" sigue habilitado (la sala ya valida). Programar y Contratar avisan con un mensaje amable en la voz de Gaucho; nunca simulan que se guardó.
+
+## Cambios (Mavi, 10/12/2026)
+- Contratar: la fecha (día, mes y año) se escribe a mano, hasta un año para adelante. Las reuniones siguen igual (30 días).
+- Contratar: además de los roles de la lista se puede escribir otro ("Otro rol…").

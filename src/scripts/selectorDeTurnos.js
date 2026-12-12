@@ -17,10 +17,12 @@ export function conectarSelectorDeTurnos(formulario, { tipo, alElegir }) {
   const contenedorDeHorarios = buscar('[data-horarios]');
   const resumen = buscar('[data-elegido]');
   const esReunion = tipo === 'reunion';
+  const campoDeFecha = buscar('[data-fecha]'); // solo en las contrataciones: la fecha se escribe a mano
 
   let dias = []; // lo que se está mostrando
   let claveDelDiaElegido = null;
   let inicioElegido = null; // se recuerda entre recargas: vale solo si el turno sigue en la lista
+  let fechaEscrita = ''; // 'AAAA-MM-DD', o '' mientras no esté completa
 
   const turnoElegido = () => (dias.some(({ turnos }) => turnos.some(({ inicio }) => inicio === inicioElegido)) ? inicioElegido : '');
 
@@ -38,14 +40,9 @@ export function conectarSelectorDeTurnos(formulario, { tipo, alElegir }) {
   }
 
   function dibujarDias() {
-    contenedorDeDias.replaceChildren(...dias.map(({ clave, etiqueta, turnos }) => {
-      // En una contratación el día ya es el turno; en una reunión falta elegir el horario.
-      if (!esReunion) {
-        const [{ inicio }] = turnos;
-        return crearOpcion({ nombre: 'inicio', valor: inicio, texto: etiqueta, marcada: inicio === inicioElegido });
-      }
-      return crearOpcion({ nombre: 'dia', valor: clave, texto: etiqueta, marcada: clave === claveDelDiaElegido });
-    }));
+    if (!esReunion) return; // en una contratación no hay lista: la fecha se escribe
+    contenedorDeDias.replaceChildren(...dias.map(({ clave, etiqueta }) =>
+      crearOpcion({ nombre: 'dia', valor: clave, texto: etiqueta, marcada: clave === claveDelDiaElegido })));
   }
 
   function dibujarHorarios() {
@@ -60,15 +57,33 @@ export function conectarSelectorDeTurnos(formulario, { tipo, alElegir }) {
     const inicio = turnoElegido();
     if (inicio) resumen.textContent = `Elegiste: ${textoDelTurno(tipo, inicio)}`;
     else if (dias.length === 0) resumen.textContent = TEXTO_SIN_TURNOS;
-    else if (!esReunion) resumen.textContent = 'Todavía no elegiste el día.';
+    else if (!esReunion && fechaEscrita) resumen.textContent = 'Ese día no lo tengo libre (trabajo de lunes a viernes). Probá otro.';
+    else if (!esReunion) resumen.textContent = 'Todavía no escribiste la fecha.';
     else resumen.textContent = claveDelDiaElegido ? 'Ahora elegí el horario.' : 'Todavía no elegiste día y horario.';
   }
+
+  /** 'dd/mm/aaaa' escrito a mano -> el turno de ese día, si está libre. */
+  function anotarFecha(texto) {
+    const partes = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(texto.trim());
+    fechaEscrita = partes ? `${partes[3]}-${partes[2].padStart(2, '0')}-${partes[1].padStart(2, '0')}` : '';
+    inicioElegido = dias.find(({ clave }) => clave === fechaEscrita)?.turnos[0].inicio ?? null;
+  }
+
+  // Mientras se escribe, así el botón se habilita apenas la fecha está completa (sin tener que salir del campo)
+  formulario.addEventListener('input', ({ target }) => {
+    if (target.name !== 'fecha') return;
+    anotarFecha(target.value);
+    escribirResumen();
+    alElegir();
+  });
 
   formulario.addEventListener('change', ({ target }) => {
     if (target.name === 'dia') {
       claveDelDiaElegido = target.value;
       inicioElegido = null;
       dibujarHorarios(); // los días no se redibujan, así el foco del teclado no se pierde
+    } else if (target.name === 'fecha') {
+      anotarFecha(target.value);
     } else if (target.name === 'inicio') {
       inicioElegido = target.value;
     } else {
@@ -100,6 +115,8 @@ export function conectarSelectorDeTurnos(formulario, { tipo, alElegir }) {
     /** Después de reservar hay que elegir otro turno. El día de una reunión queda a la vista. */
     soltarEleccion() {
       inicioElegido = null;
+      fechaEscrita = '';
+      if (campoDeFecha) campoDeFecha.value = '';
     },
     anunciarCarga() {
       resumen.textContent = 'Cargando mi agenda…';

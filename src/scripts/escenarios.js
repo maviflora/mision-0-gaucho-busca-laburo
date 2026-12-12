@@ -1,11 +1,11 @@
 // Escenarios que se expanden: el hero y la sección oscura de la comunidad.
-// Es la lógica del hero y de la sección "Technology" del template de EVASION, con las mismas fórmulas:
+// Fórmulas:
 //  - el escenario es sticky y tiene 200 % de alto de recorrido: progreso = scrolleado / (2 pantallas)
 //  - el texto se va primero (progreso de 0 a 0.2) y la foto se transforma después (de 0.2 a 1)
 //  - foto central: de 100 a 42 % de ancho; en el hero también de 100 a 70 % de alto
 //  - columnas de 2 fotos: de 0 a 22 % de ancho, entran desde los costados y (en el hero) suben 15 %
 //  - esquinas de 0 a 24 px, separación y relleno de 0 a 16 px (en el hero, 60 a 100 px abajo)
-//  - margen superior del hero (propio, no es de EVASION): de 0 a 96 px, para que el collage no quede cortado ni bajo la nav
+//  - margen superior del hero: de 0 a 96 px, para que el collage no quede cortado ni bajo la nav
 import { limitar, alScrollear, pidioMovimientoReducido } from './utilidades.js';
 
 // Nav flotante (16 px de separación + 60 px de alto) más 20 px de aire.

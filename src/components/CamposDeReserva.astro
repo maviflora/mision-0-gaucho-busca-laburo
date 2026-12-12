@@ -5,11 +5,16 @@ const esReunion = tipo === 'reunion';
 ---
 <label>Tu nombre<input name="nombre" required autocomplete="name"></label>
 <label>Tu email<input name="email" type="email" required autocomplete="email"></label>
-<!-- Turno: días libres y, en una reunión, horarios del día elegido. Los radios los pone selectorDeTurnos.js -->
-<fieldset class="selector-de-turno">
-  <legend>{esReunion ? 'Día' : 'Día que arranco'}</legend>
-  <div class="dias" data-dias></div>
-</fieldset>
+<!-- Turno. Reunión: días libres y horarios del día elegido (radios que pone selectorDeTurnos.js).
+     Contratación: la fecha (día, mes y año) se escribe a mano. -->
+{esReunion ? (
+  <fieldset class="selector-de-turno">
+    <legend>Día</legend>
+    <div class="dias" data-dias></div>
+  </fieldset>
+) : (
+  <label>Día que arranco<input name="fecha" data-fecha required inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></label>
+)}
 {esReunion && (
   <fieldset class="selector-de-turno" data-campo-horarios hidden>
     <legend>Horario (Argentina)</legend>

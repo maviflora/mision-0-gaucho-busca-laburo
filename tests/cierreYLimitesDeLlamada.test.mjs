@@ -37,10 +37,11 @@ test('el formulario de contratación conserva sus textos, ids y script', () => {
   assert.match(formulario, /id="formulario-contratacion"/);
   assert.match(formulario, /<h3>Contratame para esto<\/h3>/);
   assert.match(formulario, /<label>Empresa<input name="empresa" required autocomplete="organization"><\/label>/);
-  assert.match(formulario, /<label>Rol<select name="rol">/);
+  assert.match(formulario, /<CampoDeRol \/>/);
+  assert.match(leer('src/components/CampoDeRol.astro'), /<label>Rol<select name="rol">/);
   assert.match(leer('src/data/rolesDeContratacion.js'), /\['DevRel', 'Presentador de eventos', 'Anfitrión de comunidad', 'Maker de hardware'\]/);
   assert.match(formulario, /<button class="boton boton-lleno" type="submit">Contratame<\/button>/);
-  assert.ok(formulario.includes('Elegí el día y queda anotado en mi agenda.'));
+  assert.ok(formulario.includes('Escribí la fecha y queda anotado en mi agenda.'));
   assert.doesNotMatch(formulario, /Demo: se guarda solo en este navegador/);
   assert.match(formulario, /import '\.\.\/scripts\/contratacion\.js'/);
 });

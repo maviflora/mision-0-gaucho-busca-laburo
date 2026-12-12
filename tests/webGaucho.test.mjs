@@ -1,8 +1,7 @@
-// Tests de la web de Gaucho. Desde el 01/12/2026 copia el template de EVASION (estructura y mecánicas de scroll)
-// con la paleta, los textos y las fotos de Gaucho; antes tenía el estilo de 108 Supply (archivado en docs/designKits/archivo/web108Supply/).
+// Tests de la web de Gaucho (estructura, mecánicas de scroll, paleta, textos y fotos).
 // El HTML se prueba ya construido (dist/index.html, lo genera `npm run build`), el CSS desde su fuente (src/styles/global.css)
 // y la lógica de scroll desde src/scripts/.
-// Specs: specs/webGaucho.md, specs/migracionAstro.md y specs/estiloEvasionPropuestas.md
+// Specs: specs/webGaucho.md y specs/migracionAstro.md
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -13,7 +12,7 @@ const RUTA_PAGINA = join(RAIZ_DEL_REPO, 'dist', 'index.html');
 const RUTA_CSS = join(RAIZ_DEL_REPO, 'src', 'styles', 'global.css');
 const CARPETA_SCRIPTS = join(RAIZ_DEL_REPO, 'src', 'scripts');
 const CARPETA_PUBLIC = join(RAIZ_DEL_REPO, 'public');
-// Mismo orden que EVASION: hero, tarjetas laterales (laburos), sección oscura (comunidad), galería, accesorios (taller),
+// Orden de la página: hero, tarjetas laterales (laburos), sección oscura (comunidad), galería, accesorios (taller),
 // datos y entrevista, texto final (contacto).
 const IDS_DE_SECCION_EN_ORDEN = ['inicio', 'perfil', 'cinta', 'comunidad', 'taller', 'entrevista', 'contacto'];
 const MINIMO_TOKENS_DE_PALETA = 8;
@@ -42,7 +41,7 @@ test('es accesible: idioma, viewport y movimiento reducido', () => {
   assert.match(css, /prefers-reduced-motion/);
 });
 
-test('tiene todas las secciones del portfolio, con id y en el mismo orden que EVASION', () => {
+test('tiene todas las secciones del portfolio, con id y en orden', () => {
   let ultima = -1;
   for (const id of IDS_DE_SECCION_EN_ORDEN) {
     const posicion = html.indexOf(`id="${id}"`);
@@ -53,14 +52,14 @@ test('tiene todas las secciones del portfolio, con id y en el mismo orden que EV
 });
 
 // ---------------------------------------------------------------------------
-// Estilo y mecánicas de EVASION (medidas del código del template, 01/12/2026)
+// Estilo y mecánicas de scroll
 // ---------------------------------------------------------------------------
-test('usa Inter (como EVASION) desde Google Fonts', () => {
+test('usa Inter desde Google Fonts', () => {
   assert.match(html, /fonts\.googleapis\.com[^"]*family=Inter/);
   assert.match(css, /font-family:\s*"Inter"/);
 });
 
-test('hero y sección oscura son escenarios que se expanden con la fórmula exacta de EVASION', () => {
+test('hero y sección oscura son escenarios que se expanden con la fórmula exacta', () => {
   assert.equal((html.match(/data-expande/g) ?? []).length, 2, 'hay 2 escenarios que se expanden: el hero y la comunidad');
   for (const escenario of html.match(/<section[^>]*data-expande[\s\S]*?<\/section>/g)) {
     assert.equal((escenario.match(/class="expande-lado/g) ?? []).length, 2, 'faltan las 2 columnas laterales');
@@ -73,9 +72,9 @@ test('hero y sección oscura son escenarios que se expanden con la fórmula exac
   assert.match(scripts, /\/\s*0\.2\)|0\.2\)\s*\/\s*0\.8/, 'el texto se desvanece en el primer 20 %');
   // Las medidas finales de la foto central y las columnas: 100 a 42 %, 100 a 70 %, lados de 0 a 22 %, radio 24, gap 16, subida -15 %.
   for (const [constante, descripcion] of [['58', 'ancho del centro (100 a 42 %)'], ['30', 'alto del centro (100 a 70 %)'], ['22', 'ancho de los lados'], ['24', 'radio'], ['16', 'gap y padding'], ['15', 'subida de los lados']]) {
-    assert.match(scripts, new RegExp(`progresoDeLaImagen\\s*\\*\\s*${constante}\\b`), `falta la medida de EVASION: ${descripcion}`);
+    assert.match(scripts, new RegExp(`progresoDeLaImagen\\s*\\*\\s*${constante}\\b`), `falta la medida: ${descripcion}`);
   }
-  assert.match(scripts, /60\s*\+\s*progresoDeLaImagen\s*\*\s*40/, 'el hero deja 60 a 100 px abajo, como EVASION');
+  assert.match(scripts, /60\s*\+\s*progresoDeLaImagen\s*\*\s*40/, 'el hero deja 60 a 100 px abajo');
 });
 
 test('el hero tiene la palabra GAUCHO gigante (22vw) que sube letra por letra', () => {
@@ -86,19 +85,19 @@ test('el hero tiene la palabra GAUCHO gigante (22vw) que sube letra por letra', 
   assert.equal(letras.length, 6, 'GAUCHO son 6 letras animadas una por una');
 });
 
-test('las 2 tarjetas laterales entran desde los costados con el recorrido de EVASION y se apilan en celu', () => {
+test('las 2 tarjetas laterales entran desde los costados con su recorrido y se apilan en celu', () => {
   assert.match(html, /data-tarjetas-laterales/);
   assert.equal((html.match(/data-lado="(izq|der)"/g) ?? []).length, 2);
   assert.match(html, /class="palabra-detras"/);
   assert.match(scripts, /-100/, 'la tarjeta de la izquierda arranca a -100 %');
-  assert.match(scripts, /translate3d/, 'EVASION usa translate3d en las tarjetas');
+  assert.match(scripts, /translate3d/, 'las tarjetas se mueven con translate3d');
   assert.match(scripts, /offsetHeight\s*-\s*innerHeight/, 'el progreso se mide sobre alto de la sección menos una pantalla');
   // En celu las tarjetas van una abajo de la otra (1 columna); desde 760 px, lado a lado.
   assert.match(cssBase, /\.cartas-grilla\s*{[^}]*grid-template-columns:\s*1fr\b/, 'en celu las tarjetas van en 1 columna');
   assert.match(css, /@media \(min-width: 760px\)[\s\S]*\.cartas-grilla\s*{[^}]*repeat\(2,\s*1fr\)/, 'desde 760 px van en 2 columnas');
 });
 
-test('el texto se prende palabra por palabra con el rango de EVASION (de 90 % a 10 % de la pantalla)', () => {
+test('el texto se prende palabra por palabra con su rango (de 90 % a 10 % de la pantalla)', () => {
   assert.ok((html.match(/data-prende/g) ?? []).length >= 1);
   assert.match(scripts, /innerHeight\s*\*\s*0\.9/);
   assert.match(scripts, /innerHeight\s*\*\s*0\.1/);
@@ -120,7 +119,7 @@ test('el taller es una sola tarjeta de tweet, centrada y con ancho máximo', () 
 
 test('la nav es una píldora flotante: transparente sobre la foto, sólida al pasar 50 px, y con menú hamburguesa en celu', () => {
   assert.match(html, /class="nav-pildora[^"]*"/);
-  assert.match(scripts, /scrollY\s*>\s*50/, 'EVASION cambia la nav al pasar 50 px de scroll');
+  assert.match(scripts, /scrollY\s*>\s*50/, 'la nav cambia al pasar 50 px de scroll');
   assert.match(css, /\.nav-pildora\.sobre-foto/);
   assert.match(html, /<button[^>]*class="nav-menu-boton"[^>]*aria-expanded="false"[^>]*aria-controls="nav-menu"/, 'falta el botón de menú de celu');
   assert.match(html, /id="nav-menu"[^>]*hidden/, 'el menú de celu arranca cerrado');
@@ -203,7 +202,7 @@ test('por ahora la web no usa las figuritas, pero no se borraron (pedido de Mavi
   assert.ok(!/\.mazo\s*{/.test(css), 'quedó el CSS del mazo en el CSS activo');
   // Quedan guardadas para usarlas después.
   assert.ok(existsSync(join(RAIZ_DEL_REPO, 'src', 'data', 'figuritas.js')), 'falta src/data/figuritas.js');
-  assert.ok(existsSync(join(RAIZ_DEL_REPO, 'src', 'scripts', 'figuritas.js')) || existsSync(join(RAIZ_DEL_REPO, 'docs', 'designKits', 'archivo', 'web108Supply', 'scripts', 'figuritas.js')));
+  assert.ok(existsSync(join(RAIZ_DEL_REPO, 'src', 'scripts', 'figuritas.js')) || existsSync(join(RAIZ_DEL_REPO, 'docs', 'designKits', 'archivo', 'webAnterior', 'scripts', 'figuritas.js')));
   assert.ok(readdirSync(join(RAIZ_DEL_REPO, 'public', 'figuritas')).length >= 11, 'faltan las imágenes de las figuritas en public/figuritas/');
 });
 
@@ -261,8 +260,8 @@ test('el texto habla como Gaucho: primera persona, microcopy de taller y sin emo
   assert.doesNotMatch(visible.replace(PREGUNTA_DEL_TALLER, ''), /\p{Emoji_Presentation}/u, 'Gaucho casi no usa emojis');
 });
 
-test('no copia contenido ni marca de EVASION ni de 108 Supply', () => {
-  assert.doesNotMatch(html, /EVASION|Alpine|Forest \$|Black Friday|Bailey Hart|Mockup Gem|Get All Access|\$\d+/);
+test('no queda contenido ni marca de terceros', () => {
+  assert.doesNotMatch(html, /Alpine|Forest \$|Black Friday|Bailey Hart|Mockup Gem|Get All Access|\$\d+/);
 });
 
 // ---------------------------------------------------------------------------

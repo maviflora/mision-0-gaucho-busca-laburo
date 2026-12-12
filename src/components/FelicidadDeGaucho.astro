@@ -1,0 +1,22 @@
+---
+// El festejo de la portada cuando contratan a Gaucho en la llamada: papelitos, Gaucho saltando y un cartel.
+// Arranca escondido; lo muestra src/scripts/felicidadEnLaPortada.js. Spec: specs/felicidadDeContratacion.md
+import { PIXEL_ART_DE_OMNIBOT, dibujarPixelArt } from '../scripts/logicaDeEasterEggs.js';
+
+const gaucho = dibujarPixelArt(PIXEL_ART_DE_OMNIBOT.mapa, PIXEL_ART_DE_OMNIBOT.paleta, 6);
+const COLORES = ['var(--gaucho-celeste)', 'var(--gaucho-sol)', 'var(--gaucho-rojo-ojos)', 'var(--gaucho-crema-tomy)', 'var(--gaucho-azul-omnibot)'];
+const papelitos = Array.from({ length: 40 }, (_, i) =>
+  `left:${(i * 37) % 100}%; background:${COLORES[i % COLORES.length]}; animation-delay:-${((i * 13) % 50) / 10}s; animation-duration:${4 + (i % 4)}s`);
+---
+<aside class="festejo" data-festejo hidden>
+  <div class="festejo-papelitos" aria-hidden="true">{papelitos.map((estilo) => <span style={estilo}></span>)}</div>
+  <div class="festejo-cartel" role="status">
+    <span class="festejo-gaucho" aria-hidden="true" set:html={gaucho}></span>
+    <p><strong>¡Me contrataron!</strong> <span data-quien-contrato>Alguien</span> me quiere en el equipo y estoy que me salgo de la carcasa.</p>
+    <button type="button" data-cerrar-festejo>Seguir mirando</button>
+  </div>
+</aside>
+
+<script>
+  import '../scripts/felicidadEnLaPortada.js';
+</script>

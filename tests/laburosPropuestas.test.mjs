@@ -113,7 +113,7 @@ test('son modo claro, accesibles y con la paleta de Gaucho', () => {
     const tokens = new Set(html.match(/--gaucho-[a-z-]+/g) ?? []);
     assert.ok(tokens.size >= MINIMO_TOKENS_DE_PALETA, `${nombre}: pocos tokens --gaucho-*`);
     assert.doesNotMatch(sinBloqueRoot(html), /#[0-9a-fA-F]{6}\b/, `${nombre}: hay un hex fuera de :root`);
-    assert.doesNotMatch(html, /lima/i, `${nombre}: no usa la lima de 108 Supply`);
+    assert.doesNotMatch(html, /lima/i, `${nombre}: no usa la lima`);
   }
 });
 

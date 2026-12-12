@@ -1,6 +1,6 @@
 # Spec: "Comunidad e historia" como mazo de figuritas (web real)
 
-> **PAUSADO el 01/12/2026 (pedido de Mavi).** Al pasar la web al estilo de EVASION (`specs/webGaucho.md`), la comunidad vuelve a mostrarse con **imágenes** y por ahora no usa el mazo. No se borró nada para usarlo después: siguen `src/data/figuritas.js`, `src/scripts/figuritas.js`, `public/figuritas/` (las 11 imágenes WebP) y las herramientas de `tools/`; el componente (`Comunidad.astro` con el mazo) y su CSS están archivados en `docs/designKits/archivo/web108Supply/` (`componentes/Comunidad.astro` y `global108Supply.css`).
+> **PAUSADO el 01/12/2026 (pedido de Mavi).** Al cambiar el diseño de la web (`specs/webGaucho.md`), la comunidad vuelve a mostrarse con **imágenes** y por ahora no usa el mazo. No se borró nada para usarlo después: siguen `src/data/figuritas.js`, `src/scripts/figuritas.js`, `public/figuritas/` (las 11 imágenes WebP) y las herramientas de `tools/`; el componente (`Comunidad.astro` con el mazo) y su CSS están archivados en `docs/designKits/archivo/webAnterior/` (`componentes/Comunidad.astro` y `global.css`).
 >
 > **Tests:** `tests/figuritasComunidad.test.mjs` está en `skip` (constante `MOTIVO_DE_LA_PAUSA`). `tests/webGaucho.test.mjs` verifica que la página no use las figuritas y que sus archivos sigan en el repo.
 >

@@ -1,6 +1,5 @@
 ---
-// Página única de Gaucho: arma la web con un componente por sección, en el mismo orden que el template de EVASION
-// (spec: specs/webGaucho.md). Antes de 01/12/2026 tenía el estilo de 108 Supply (archivado en docs/designKits/archivo/web108Supply/).
+// Página única de Gaucho: arma la web con un componente por sección (spec: specs/webGaucho.md).
 import Layout from '../layouts/Layout.astro';
 import BarraDeNavegacion from '../components/BarraDeNavegacion.astro';
 import Hero from '../components/Hero.astro';
@@ -13,6 +12,7 @@ import Entrevista from '../components/Entrevista.astro';
 import Contacto from '../components/Contacto.astro';
 import Pie from '../components/Pie.astro';
 import EasterEggs from '../components/EasterEggs.astro';
+import FelicidadDeGaucho from '../components/FelicidadDeGaucho.astro';
 ---
 <Layout
   titulo="Gaucho busca laburo"
@@ -36,4 +36,5 @@ import EasterEggs from '../components/EasterEggs.astro';
 
   <Pie />
   <EasterEggs />
+  <FelicidadDeGaucho />
 </Layout>

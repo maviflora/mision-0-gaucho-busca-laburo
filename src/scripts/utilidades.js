@@ -1,6 +1,6 @@
-// Utilidades compartidas por las mecánicas de scroll (la lógica sale del template de EVASION, 01/12/2026).
+// Utilidades compartidas por las mecánicas de scroll.
 
-/** Mantiene un número entre 0 y 1 (en EVASION: Math.max(0, Math.min(1, x))). */
+/** Mantiene un número entre 0 y 1. */
 export function limitar(numero) {
   return Math.max(0, Math.min(1, numero));
 }
@@ -12,7 +12,7 @@ export function pidioMovimientoReducido() {
 
 /**
  * Ejecuta `actualizar` al empezar, al scrollear y al cambiar el tamaño de la ventana.
- * Igual que el hero de EVASION, actualiza directo en el evento de scroll (pasivo): son pocos elementos y así
+ * Actualiza directo en el evento de scroll (pasivo): son pocos elementos y así
  * el efecto sigue al dedo sin esperar al siguiente cuadro.
  */
 export function alScrollear(actualizar) {

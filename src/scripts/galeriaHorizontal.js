@@ -1,4 +1,4 @@
-// Galerías horizontales con zoom (la "GallerySection" de EVASION): "Chusmeate quién soy" y "Lo que me dibujaron,
+// Galerías horizontales con zoom: "Chusmeate quién soy" y "Lo que me dibujaron,
 // renderizaron y estamparon". Cada .galeria se mide y se mueve por su cuenta.
 // Al llegar a la sección el escenario queda fijo (sticky) y, mientras se baja, pasan tres tramos:
 //   1) zoom in: la fila se agranda hasta que una foto ocupa toda la pantalla,
